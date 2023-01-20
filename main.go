@@ -1,0 +1,56 @@
+package main
+
+import (
+	"context"
+	"demo/common"
+	component "demo/components"
+	"demo/middleware"
+	"demo/pubsub/pblocal"
+	"demo/redis/appredis"
+	"demo/redis/cache"
+	"github.com/gin-gonic/gin"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
+	"gorm.io/driver/mysql"
+	"gorm.io/gorm"
+	"log"
+	"net/http"
+	"os"
+)
+
+func main() {
+	dsn := os.Getenv("DBConnectionString")
+	secretKey := os.Getenv("SecretKey")
+
+	mongodb, err := mongo.Connect(context.TODO(), options.Client().ApplyURI(os.Getenv("MongoDBString")))
+	defer func() {
+		if err = mongodb.Disconnect(context.TODO()); err != nil {
+			panic(err)
+		}
+	}()
+
+	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{})
+
+	if err != nil {
+		log.Fatalln(err)
+	}
+
+	db = db.Debug()
+
+	if err := runService(db, secretKey, mongodb); err != nil {
+		log.Fatalln(err)
+	}
+}
+
+func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client) error {
+	redis := appredis.NewRedis(common.RedisPort, "", 0)
+	appCtx := component.NewAppContext(db, secretKey, pblocal.NewPubSub(), cache.NewCache(redis), mongoDB)
+	r := gin.Default()
+	r.Use(middleware.Recover(appCtx))
+	r.GET("/ping", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{
+			"message": "pong",
+		})
+	})
+	return r.Run()
+}
