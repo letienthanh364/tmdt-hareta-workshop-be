@@ -8,7 +8,6 @@ import (
 	usergin "demo/modules/user/transport/gin"
 	"demo/pubsub/pblocal"
 	"demo/redis/appredis"
-	"demo/redis/cache"
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -45,7 +44,7 @@ func main() {
 
 func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client) error {
 	redis := appredis.NewRedis(common.RedisPort, "", 0)
-	appCtx := component.NewAppContext(db, secretKey, pblocal.NewPubSub(), cache.NewCache(redis), mongoDB)
+	appCtx := component.NewAppContext(db, secretKey, pblocal.NewPubSub(), redis, mongoDB)
 	r := gin.Default()
 	r.Use(middleware.Recover(appCtx))
 	r.GET("/ping", func(c *gin.Context) {

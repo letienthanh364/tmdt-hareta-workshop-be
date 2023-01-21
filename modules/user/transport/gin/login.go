@@ -8,7 +8,6 @@ import (
 	"demo/modules/user/userbiz"
 	"demo/modules/user/usermodel"
 	"demo/modules/user/userstorage"
-	"fmt"
 	"github.com/gin-gonic/gin"
 	"net/http"
 )
@@ -28,7 +27,6 @@ func Login(appCtx component.AppContext) gin.HandlerFunc {
 		account, err := biz.Login(c.Request.Context(), &user)
 
 		if err != nil {
-			fmt.Println(err)
 			panic(err)
 		}
 		c.JSON(http.StatusOK, gin.H{

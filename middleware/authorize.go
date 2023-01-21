@@ -61,8 +61,10 @@ func RequiredAuth(appCtx component.AppContext) func(c *gin.Context) {
 			panic(common.ErrNoPermission(errors.New("user has been deleted or banned")))
 		}
 
-		if user.SessionID != payload.SessionID {
-			panic(errors.New("session id did not match the current one"))
+		rdc := appCtx.GetRedis()
+		value, _ := rdc.Get(c.Request.Context(), fmt.Sprintf("%s:%d:%s", common.CurrentUser, user.Id, token))
+		if value == nil {
+			panic(common.ErrInvalidRequest(errors.New("session expired")))
 		}
 		user.Mask(false)
 

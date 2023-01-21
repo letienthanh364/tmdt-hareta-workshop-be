@@ -42,7 +42,7 @@ func (s *ChangePasswordBiz) ChangePassword(ctx context.Context, data *usermodel.
 	}
 	newPassword := s.hash.Hash(data.Password + user.Salt)
 	if err := s.store.Update(ctx, map[string]interface{}{"email": data.Email}, map[string]interface{}{"password": newPassword}); err != nil {
-		return usermodel.ErrCannotChangePassword
+		return common.ErrCannotUpdateEntity(usermodel.EntityName, err)
 	}
 	return nil
 }
