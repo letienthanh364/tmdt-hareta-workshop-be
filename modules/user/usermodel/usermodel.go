@@ -10,13 +10,14 @@ const EntityName = "user"
 
 type UserModel struct {
 	common.SQLModel `json:",inline"`
-	Role            string `json:"role" gorm:"column:role;"`
+	Role            string `json:"-" gorm:"column:role;"`
 	Name            string `json:"name" gorm:"column:name;"`
-	Password        string `json:"-" gorm:"column:gorm"`
+	Password        string `json:"password" gorm:"column:password"`
 	Email           string `json:"email" gorm:"column:email"`
-	Avatar          string `json:"avatar" gorm:"column:avatar"`
+	Avatar          string `json:"avatar,omitempty" gorm:"column:avatar"`
 	Salt            string `json:"-" gorm:"column:salt"`
 	Phone           string `json:"phone" gorm:"column:phone"`
+	SessionID       int    `json:"session_id" gorm:"column:session_id"`
 }
 
 func (UserModel) TableName() string {
@@ -29,12 +30,17 @@ type Account struct {
 }
 
 func (u *UserModel) Mask(isAdmin bool) {
-	u.GenUID(4)
+	u.GenUID(common.DbTypeUser)
 }
 
 type UserLogin struct {
 	Email    string `json:"email" form:"email" gorm:"column:email;"`
 	Password string `json:"password" form:"password" gorm:"column:password;"`
+}
+type UserChangePassword struct {
+	Email       string `json:"email" gorm:"column:email"`
+	Password    string `json:"password" gorm:"column:password"`
+	OldPassword string `json:"old_password"`
 }
 
 func NewAccount(at, rt *tokenprovider.Token) *Account {
@@ -55,5 +61,16 @@ var (
 		errors.New("email has already existed"),
 		"email has already existed",
 		"ErrEmailExisted",
+	)
+
+	ErrIncorrectOldPassword = common.NewCustomError(
+		errors.New("old password incorrect"),
+		"old password incorrect",
+		"ErrIncorrectOldPassword",
+	)
+	ErrCannotChangePassword = common.NewCustomError(
+		errors.New("can not change password"),
+		"can not change password",
+		"ErrCannotChangePassword",
 	)
 )

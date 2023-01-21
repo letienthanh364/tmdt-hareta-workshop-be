@@ -50,8 +50,9 @@ func (business *loginBusiness) Login(ctx context.Context, data *usermodel.UserLo
 	}
 
 	payload := tokenprovider.TokenPayload{
-		UserId: user.Id,
-		Role:   user.Role,
+		UserId:    user.Id,
+		Role:      user.Role,
+		SessionID: user.SessionID,
 	}
 
 	accessToken, err := business.tokenProvider.Generate(payload, business.expiry)

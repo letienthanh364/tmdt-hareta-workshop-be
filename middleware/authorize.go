@@ -61,6 +61,9 @@ func RequiredAuth(appCtx component.AppContext) func(c *gin.Context) {
 			panic(common.ErrNoPermission(errors.New("user has been deleted or banned")))
 		}
 
+		if user.SessionID != payload.SessionID {
+			panic(errors.New("session id did not match the current one"))
+		}
 		user.Mask(false)
 
 		c.Set(common.CurrentUser, user)

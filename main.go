@@ -5,6 +5,7 @@ import (
 	"demo/common"
 	component "demo/components"
 	"demo/middleware"
+	usergin "demo/modules/user/transport/gin"
 	"demo/pubsub/pblocal"
 	"demo/redis/appredis"
 	"demo/redis/cache"
@@ -52,5 +53,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client) error {
 			"message": "pong",
 		})
 	})
+	r.POST("/register", usergin.Register(appCtx))
+	r.POST("/login", usergin.Login(appCtx))
 	return r.Run()
 }

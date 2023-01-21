@@ -4,7 +4,6 @@ import (
 	"demo/common"
 	component "demo/components"
 	"demo/components/hasher"
-	"demo/components/tokenprovider/jwt"
 	"demo/modules/user/userbiz"
 	"demo/modules/user/usermodel"
 	"demo/modules/user/userstorage"
@@ -12,25 +11,20 @@ import (
 	"net/http"
 )
 
-func Login(appCtx component.AppContext) gin.HandlerFunc {
+func Register(appCtx component.AppContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		var user usermodel.UserLogin
-		if err := c.ShouldBind(&user); err != nil {
-			panic(common.ErrInvalidRequest(err))
-		}
 		db := appCtx.GetMainDBConnection()
-		tokenProvider := jwt.NewTokenJWTProvider(appCtx.SecretKey())
-		store := userstorage.NewSqlStore(db)
-		md5 := hasher.NewMd5Hash()
-
-		biz := userbiz.NewLoginBusiness(store, tokenProvider, md5, 60*60*24*30)
-		account, err := biz.Login(c.Request.Context(), &user)
-
-		if err != nil {
+		var data usermodel.UserModel
+		if err := c.ShouldBind(&data); err != nil {
 			panic(err)
 		}
-		c.JSON(http.StatusOK, gin.H{
-			"access_token": account.Token,
-		})
+		store := userstorage.NewSqlStore(db)
+		md5 := hasher.NewMd5Hash()
+		biz := userbiz.NewRegisterBusiness(store, md5)
+		if err := biz.Register(c.Request.Context(), &data); err != nil {
+			panic(err)
+		}
+		data.Mask(false)
+		c.JSON(http.StatusOK, common.SimpleSuccessResponse(data.FakeId.String()))
 	}
 }
