@@ -38,5 +38,5 @@ type Token struct {
 type TokenPayload struct {
 	UserId    int    `json:"user_id"`
 	Role      string `json:"role"`
-	SessionID int    `json:"session_id"`
+	SessionID string `json:"session_id"`
 }

@@ -6,6 +6,9 @@ import (
 	component "demo/components"
 	"demo/components/tokenprovider"
 	"demo/modules/user/usermodel"
+	"demo/redis/appredis"
+	"fmt"
+	"time"
 )
 
 type LoginStorage interface {
@@ -36,7 +39,7 @@ func NewLoginBusiness(storeUser LoginStorage, tokenProvider tokenprovider.Provid
 // 3.1. Access token and refresh token
 // 4. Return token(s)
 
-func (business *loginBusiness) Login(ctx context.Context, data *usermodel.UserLogin) (*tokenprovider.Token, error) {
+func (business *loginBusiness) Login(ctx context.Context, data *usermodel.UserLogin, redis *appredis.Redis) (*tokenprovider.Token, error) {
 	user, err := business.storeUser.Find(ctx, map[string]interface{}{"email": data.Email})
 
 	if err != nil {
@@ -52,20 +55,15 @@ func (business *loginBusiness) Login(ctx context.Context, data *usermodel.UserLo
 	payload := tokenprovider.TokenPayload{
 		UserId:    user.Id,
 		Role:      user.Role,
-		SessionID: user.SessionID,
+		SessionID: common.GenSessionID(30),
 	}
-
+	if err := redis.Set(ctx, fmt.Sprintf("%s:%d:%s", common.CurrentUser, user.Id, payload.SessionID), 1, time.Hour*24*3); err != nil {
+		return nil, common.ErrInternal(err)
+	}
 	accessToken, err := business.tokenProvider.Generate(payload, business.expiry)
 	if err != nil {
 		return nil, common.ErrInternal(err)
 	}
-
-	//refreshToken, err := business.tokenProvider.Generate(payload, business.tkCfg.GetRtExp())
-	//if err != nil {
-	//	return nil, common.ErrInternal(err)
-	//}
-
-	//account := usermodel.NewAccount(accessToken, refreshToken)
 
 	return accessToken, nil
 }

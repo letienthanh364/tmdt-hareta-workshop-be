@@ -22,9 +22,9 @@ func Login(appCtx component.AppContext) gin.HandlerFunc {
 		tokenProvider := jwt.NewTokenJWTProvider(appCtx.SecretKey())
 		store := userstorage.NewSqlStore(db)
 		md5 := hasher.NewMd5Hash()
-
+		redis := appCtx.GetRedis()
 		biz := userbiz.NewLoginBusiness(store, tokenProvider, md5, 60*60*24*30)
-		account, err := biz.Login(c.Request.Context(), &user)
+		account, err := biz.Login(c.Request.Context(), &user, redis)
 
 		if err != nil {
 			panic(err)

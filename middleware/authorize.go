@@ -64,7 +64,7 @@ func RequiredAuth(appCtx component.AppContext) func(c *gin.Context) {
 		rdc := appCtx.GetRedis()
 		value, _ := rdc.Get(c.Request.Context(), fmt.Sprintf("%s:%d:%s", common.CurrentUser, user.Id, token))
 		if value == nil {
-			panic(common.ErrInvalidRequest(errors.New("session expired")))
+			panic(common.ErrNoPermission(errors.New("no permissions")))
 		}
 		user.Mask(false)
 

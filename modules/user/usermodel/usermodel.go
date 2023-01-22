@@ -17,7 +17,6 @@ type UserModel struct {
 	Avatar          string `json:"avatar,omitempty" gorm:"column:avatar"`
 	Salt            string `json:"-" gorm:"column:salt"`
 	Phone           string `json:"phone" gorm:"column:phone"`
-	SessionID       int    `json:"session_id" gorm:"column:session_id"`
 }
 
 func (UserModel) TableName() string {
@@ -40,7 +39,7 @@ type UserLogin struct {
 type UserChangePassword struct {
 	Email       string `json:"email" gorm:"column:email"`
 	Password    string `json:"password" gorm:"column:password"`
-	OldPassword string `json:"old_password"`
+	NewPassword string `json:"new_password"`
 }
 
 func NewAccount(at, rt *tokenprovider.Token) *Account {

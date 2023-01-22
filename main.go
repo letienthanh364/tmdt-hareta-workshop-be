@@ -54,5 +54,6 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client) error {
 	})
 	r.POST("/register", usergin.Register(appCtx))
 	r.POST("/login", usergin.Login(appCtx))
+	r.POST("/change-password", usergin.ChangePassword(appCtx))
 	return r.Run()
 }

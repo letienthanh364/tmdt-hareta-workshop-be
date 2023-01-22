@@ -4,6 +4,8 @@ import (
 	"context"
 	"demo/common"
 	"demo/modules/user/usermodel"
+	"demo/redis/appredis"
+	"fmt"
 )
 
 type ChangePasswordStore interface {
@@ -23,7 +25,7 @@ func NewChangePasswordBiz(store ChangePasswordStore, hash ChangePasswordHash) *C
 	return &ChangePasswordBiz{store: store, hash: hash}
 }
 
-func (s *ChangePasswordBiz) ChangePassword(ctx context.Context, data *usermodel.UserChangePassword) error {
+func (s *ChangePasswordBiz) ChangePassword(ctx context.Context, data *usermodel.UserChangePassword, redis *appredis.Redis) error {
 	user, err := s.store.Find(ctx, map[string]interface{}{
 		"email": data.Email,
 	})
@@ -37,10 +39,13 @@ func (s *ChangePasswordBiz) ChangePassword(ctx context.Context, data *usermodel.
 		return common.ErrEntityNotFound(usermodel.EntityName, nil)
 	}
 
-	if user.Password != s.hash.Hash(data.OldPassword+user.Salt) {
-		return usermodel.ErrIncorrectOldPassword
+	if err := redis.DeleteAllSessionID(ctx, fmt.Sprintf("%s:%d:%s", common.CurrentUser, user.Id, "*")); err != nil {
+		return common.ErrInternal(err)
 	}
-	newPassword := s.hash.Hash(data.Password + user.Salt)
+	if user.Password != s.hash.Hash(data.Password+user.Salt) {
+		return usermodel.ErrUsernameOrPasswordInvalid
+	}
+	newPassword := s.hash.Hash(data.NewPassword + user.Salt)
 	if err := s.store.Update(ctx, map[string]interface{}{"email": data.Email}, map[string]interface{}{"password": newPassword}); err != nil {
 		return common.ErrCannotUpdateEntity(usermodel.EntityName, err)
 	}

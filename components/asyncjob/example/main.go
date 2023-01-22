@@ -8,13 +8,14 @@ import (
 )
 
 func main() {
-	job1 := asyncjob.NewJob(func(ctx context.Context) error {
+	ahihi := func(ctx context.Context) error {
 		time.Sleep(time.Second)
 		log.Println("I am job 1")
 
 		return nil
 		//return errors.New("something went wrong at job 1")
-	})
+	}
+	job1 := asyncjob.NewJob(ahihi)
 
 	job2 := asyncjob.NewJob(func(ctx context.Context) error {
 		time.Sleep(time.Second * 1)
