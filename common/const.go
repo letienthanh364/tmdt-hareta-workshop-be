@@ -10,7 +10,7 @@ const (
 )
 
 var (
-	Host      = "smtp.mailer.com"
+	Host      = "smtp.gmail.com"
 	Port      = "587"
 	RedisPort = "localhost:6379"
 	Username  = os.Getenv("username")

@@ -38,11 +38,11 @@ func (biz *SendCodeBiz) SendVerifyCode(ctx context.Context, email string) error 
 		Username: common.Username,
 		Password: common.Password,
 	}
+	if err := biz.store.Update(ctx, map[string]interface{}{"email": email}, map[string]interface{}{"code": code, "last_send": time.Now()}); err != nil {
+		return common.ErrCannotUpdateEntity(usermodel.EntityName, err)
+	}
 	if err := mail.SendMail(content); err != nil {
 		return common.ErrInternal(err)
-	}
-	if err := biz.store.Update(ctx, map[string]interface{}{"email": email}, map[string]interface{}{"code": code, "time": time.Now()}); err != nil {
-		return common.ErrCannotUpdateEntity(usermodel.EntityName, err)
 	}
 	return nil
 }

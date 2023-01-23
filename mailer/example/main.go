@@ -13,7 +13,7 @@ func main() {
 	//toEmailAddress := "thanhthaofirecrush@mailer.com"
 	//to := []string{toEmailAddress}
 	//
-	host := "smtp.mailer.com"
+	host := "smtp.gmail.com"
 	port := "587"
 	//address := host + ":" + port
 	//
@@ -32,7 +32,7 @@ func main() {
 	data := mailer.Mail{
 		Subject:  "hello toan le day",
 		Body:     "test",
-		Receiver: "thanhthaofirecrush@mailer.com",
+		Receiver: "thanhthaofirecrush@gmail.com",
 		Username: "toan.le3008biot@hcmut.edu.vn",
 		Password: "oktofnfqqmfhledm",
 	}

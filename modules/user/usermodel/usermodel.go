@@ -12,17 +12,17 @@ const AuthenticationName = "authentication"
 
 type UserModel struct {
 	common.SQLModel `json:",inline"`
-	Role            string    `json:"-" gorm:"column:role;"`
-	Name            string    `json:"name" gorm:"column:name;"`
-	Password        string    `json:"password" gorm:"column:password"`
-	Email           string    `json:"email" gorm:"column:email"`
-	Avatar          string    `json:"avatar,omitempty" gorm:"column:avatar"`
-	Salt            string    `json:"-" gorm:"column:salt"`
-	Phone           string    `json:"phone" gorm:"column:phone"`
-	Verified        bool      `json:"-" gorm:"column:verified, default:0"`
-	Code            string    `json:"code" gorm:"column:code"`
-	Attempt         int       `json:"attempt" gorm:"column:attempt, default: 0"`
-	LastSend        time.Time `json:"last_send" gorm:"column:last_send"`
+	Role            string     `json:"-" gorm:"column:role;"`
+	Name            string     `json:"name" gorm:"column:name;"`
+	Password        string     `json:"password" gorm:"column:password"`
+	Email           string     `json:"email" gorm:"column:email"`
+	Avatar          string     `json:"avatar,omitempty" gorm:"column:avatar"`
+	Salt            string     `json:"-" gorm:"column:salt"`
+	Phone           string     `json:"phone" gorm:"column:phone"`
+	Verified        bool       `json:"-" gorm:"column:verified;default:0;"`
+	Code            string     `json:"code" gorm:"column:code"`
+	Attempt         int        `json:"attempt" gorm:"column:attempt;default:0;"`
+	LastSend        *time.Time `json:"last_send" gorm:"column:last_send"`
 }
 
 type UserVerify struct {
