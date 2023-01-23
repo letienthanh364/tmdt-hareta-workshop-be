@@ -41,7 +41,7 @@ func (biz *AuthMail) AuthenticateEmail(ctx context.Context, data usermodel.UserV
 			return nil, common.ErrCannotUpdateEntity(usermodel.EntityName, err)
 		}
 	} else {
-		if user.Attempt == 5 {
+		if user.Attempt == 4 {
 			if err := biz.store.Update(ctx, map[string]interface{}{"email": data.Email}, map[string]interface{}{
 				"verified": 0,
 				"code":     "",
@@ -50,6 +50,7 @@ func (biz *AuthMail) AuthenticateEmail(ctx context.Context, data usermodel.UserV
 				return nil, common.ErrCannotUpdateEntity(usermodel.EntityName, err)
 			}
 			res.Success = false
+			res.Attempt++
 		} else {
 			if err := biz.store.Update(ctx, map[string]interface{}{"email": data.Email}, map[string]interface{}{
 				"verified": 0,

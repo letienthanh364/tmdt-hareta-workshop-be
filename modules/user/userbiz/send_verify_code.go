@@ -28,6 +28,9 @@ func (biz *SendCodeBiz) SendVerifyCode(ctx context.Context, email string) error 
 	if err != nil || user == nil {
 		return common.ErrEntityNotFound(usermodel.EntityName, err)
 	}
+	if user.Verified {
+		return usermodel.EmailHasBeenVerified
+	}
 	code := common.GenVerifiedCode(6)
 
 	mail := mailer.NewMailSender(common.Host, common.Port)
