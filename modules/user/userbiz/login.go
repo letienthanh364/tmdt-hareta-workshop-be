@@ -43,9 +43,17 @@ func (business *loginBusiness) Login(ctx context.Context, data *usermodel.UserLo
 	user, err := business.storeUser.Find(ctx, map[string]interface{}{"email": data.Email})
 
 	if err != nil {
-		return nil, usermodel.ErrUsernameOrPasswordInvalid
+		if err == common.RecordNotFound {
+			return nil, common.ErrEntityNotFound(usermodel.EntityName, err)
+		}
+		return nil, err
 	}
-
+	if user == nil {
+		return nil, common.ErrEntityNotFound(usermodel.EntityName, err)
+	}
+	if user.Verified == false {
+		return nil, usermodel.EmailIsNotVerified
+	}
 	passHashed := business.hasher.Hash(data.Password + user.Salt)
 
 	if user.Password != passHashed {

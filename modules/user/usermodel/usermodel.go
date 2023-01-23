@@ -4,19 +4,35 @@ import (
 	"demo/common"
 	"demo/components/tokenprovider"
 	"errors"
+	"time"
 )
 
 const EntityName = "user"
+const AuthenticationName = "authentication"
 
 type UserModel struct {
 	common.SQLModel `json:",inline"`
-	Role            string `json:"-" gorm:"column:role;"`
-	Name            string `json:"name" gorm:"column:name;"`
-	Password        string `json:"password" gorm:"column:password"`
-	Email           string `json:"email" gorm:"column:email"`
-	Avatar          string `json:"avatar,omitempty" gorm:"column:avatar"`
-	Salt            string `json:"-" gorm:"column:salt"`
-	Phone           string `json:"phone" gorm:"column:phone"`
+	Role            string    `json:"-" gorm:"column:role;"`
+	Name            string    `json:"name" gorm:"column:name;"`
+	Password        string    `json:"password" gorm:"column:password"`
+	Email           string    `json:"email" gorm:"column:email"`
+	Avatar          string    `json:"avatar,omitempty" gorm:"column:avatar"`
+	Salt            string    `json:"-" gorm:"column:salt"`
+	Phone           string    `json:"phone" gorm:"column:phone"`
+	Verified        bool      `json:"-" gorm:"column:verified, default:0"`
+	Code            string    `json:"code" gorm:"column:code"`
+	Attempt         int       `json:"attempt" gorm:"column:attempt, default: 0"`
+	LastSend        time.Time `json:"last_send" gorm:"column:last_send"`
+}
+
+type UserVerify struct {
+	Email string `json:"email"`
+	Code  string `json:"code"`
+}
+
+type VerifyResData struct {
+	Attempt int  `json:"attempt"`
+	Success bool `json:"success"`
 }
 
 func (UserModel) TableName() string {
@@ -72,4 +88,16 @@ var (
 		"can not change password",
 		"ErrCannotChangePassword",
 	)
+	EmailIsNotVerified = common.NewCustomError(
+		errors.New("Email is not verified"),
+		"Email is not verified", "EmailIsNotVerified")
+	EmailHasBeenVerified = common.NewCustomError(
+		errors.New("Email has been verified"),
+		"Email has been verified", "EmailHasBeenVerified")
+	CodeIsNotCorrectOrExpired = common.NewCustomError(
+		errors.New("Your code is not correct or expired"),
+		"Your code is not correct or expired", "CodeIsNotCorrectOrExpired")
+	NumberOfTriesExceed = common.NewCustomError(errors.New("User have tried 3 times"),
+		"User have tried 3 times",
+		"NumberOfTriesExceed")
 )
