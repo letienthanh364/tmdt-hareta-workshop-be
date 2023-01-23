@@ -97,7 +97,7 @@ var (
 	CodeIsNotCorrectOrExpired = common.NewCustomError(
 		errors.New("Your code is not correct or expired"),
 		"Your code is not correct or expired", "CodeIsNotCorrectOrExpired")
-	NumberOfTriesExceed = common.NewCustomError(errors.New("User have tried 3 times"),
-		"User have tried 3 times",
+	NumberOfTriesExceed = common.NewCustomError(errors.New("User has tried 3 times"),
+		"User has tried 3 times",
 		"NumberOfTriesExceed")
 )
