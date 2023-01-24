@@ -23,7 +23,8 @@ func ChangePassword(appCtx component.AppContext) gin.HandlerFunc {
 		biz := userbiz.NewChangePasswordBiz(store, md5)
 		redis := appCtx.GetRedis()
 
-		if err := biz.ChangePassword(c.Request.Context(), &data, redis); err != nil {
+		user := c.MustGet(common.CurrentUser).(*usermodel.UserModel)
+		if err := biz.ChangePassword(c.Request.Context(), user, &data, redis); err != nil {
 			panic(err)
 		}
 		c.JSON(http.StatusOK, common.SimpleSuccessResponse("password changed"))

@@ -53,7 +53,6 @@ type UserLogin struct {
 	Password string `json:"password" form:"password" gorm:"column:password;"`
 }
 type UserChangePassword struct {
-	Email       string `json:"email" gorm:"column:email"`
 	Password    string `json:"password" gorm:"column:password"`
 	NewPassword string `json:"new_password"`
 }

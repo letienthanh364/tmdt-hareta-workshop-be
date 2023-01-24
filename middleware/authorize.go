@@ -62,12 +62,11 @@ func RequiredAuth(appCtx component.AppContext) func(c *gin.Context) {
 		}
 
 		rdc := appCtx.GetRedis()
-		value, _ := rdc.Get(c.Request.Context(), fmt.Sprintf("%s:%d:%s", common.CurrentUser, user.Id, token))
-		if value == nil {
+		value, err := rdc.Get(c.Request.Context(), fmt.Sprintf("%s:%d:%s", common.CurrentUser, user.Id, payload.SessionID))
+		if value == nil || err != nil {
 			panic(common.ErrNoPermission(errors.New("no permissions")))
 		}
 		user.Mask(false)
-
 		c.Set(common.CurrentUser, user)
 		c.Next()
 	}
