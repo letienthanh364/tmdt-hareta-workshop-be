@@ -31,12 +31,19 @@ func (biz *SendCodeBiz) SendVerifyCode(ctx context.Context, email string) error 
 	if user.Verified {
 		return usermodel.EmailHasBeenVerified
 	}
+
+	if user.LastSend != nil {
+		value := common.CalcTimeDiff(*user.LastSend, time.Now())
+		if value.Seconds() < 60 {
+			return usermodel.ErrDurationTooShort
+		}
+	}
 	code := common.GenVerifiedCode(6)
 
 	mail := mailer.NewMailSender(common.Host, common.Port)
 	content := mailer.Mail{
 		Subject:  "Your verification code for website keyboard",
-		Body:     fmt.Sprintf("%s %s", "Your verification code is", code),
+		Body:     fmt.Sprintf("%s %s %s", "Your verification code is", code, ". Your code will be expired in 30 minutes"),
 		Receiver: email,
 		Username: common.Username,
 		Password: common.Password,

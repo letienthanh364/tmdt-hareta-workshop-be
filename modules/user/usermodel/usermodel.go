@@ -23,6 +23,9 @@ type UserModel struct {
 	Code            string     `json:"code" gorm:"column:code"`
 	Attempt         int        `json:"attempt" gorm:"column:attempt;default:0;"`
 	LastSend        *time.Time `json:"last_send" gorm:"column:last_send"`
+	LastRequired    *time.Time `json:"last_required" gorm:"column:last_required"`
+	CodeRefreshPass string     `json:"code_refresh_pass" gorm:"column:code_refresh_pass"`
+	AttemptRefresh  int        `json:"attempt_refresh" gorm:"column:attempt_refresh;default:0"`
 }
 
 type UserVerify struct {
@@ -99,4 +102,7 @@ var (
 	NumberOfTriesExceed = common.NewCustomError(errors.New("User has tried 3 times"),
 		"User has tried 3 times",
 		"NumberOfTriesExceed")
+	ErrDurationTooShort = common.NewCustomError(errors.New("Duration required too short"),
+		"duration required too short",
+		"ErrDurationTooShort")
 )

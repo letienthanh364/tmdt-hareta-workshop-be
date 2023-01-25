@@ -46,7 +46,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client) error {
 	redis := appredis.NewRedis(common.RedisPort, "", 0)
 	appCtx := component.NewAppContext(db, secretKey, pblocal.NewPubSub(), redis, mongoDB)
 	r := gin.Default()
-	r.Use(middleware.Recover(appCtx))
+	r.Use(middleware.Recover(appCtx), middleware.AllowCORS())
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"message": "pong",

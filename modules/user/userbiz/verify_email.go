@@ -4,6 +4,7 @@ import (
 	"context"
 	"demo/common"
 	"demo/modules/user/usermodel"
+	"time"
 )
 
 type AuthMailStorage interface {
@@ -33,6 +34,13 @@ func (biz *AuthMail) AuthenticateEmail(ctx context.Context, data usermodel.UserV
 	res := usermodel.VerifyResData{
 		Attempt: user.Attempt,
 		Success: true,
+	}
+
+	if user.LastSend != nil {
+		val := common.CalcTimeDiff(*user.LastSend, time.Now())
+		if val.Minutes() > 30 {
+			return nil, usermodel.CodeIsNotCorrectOrExpired
+		}
 	}
 	if user.Code == data.Code {
 		if err := biz.store.Update(ctx, map[string]interface{}{"email": data.Email}, map[string]interface{}{
