@@ -52,6 +52,8 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client) error {
 			"message": "pong",
 		})
 	})
+	r.POST("/password-recovery", usergin.SendRefreshPassCode(appCtx))
+	r.POST("/verify-password-recovery", usergin.VerifyRefreshPasscode(appCtx))
 	r.POST("/register", usergin.Register(appCtx))
 	r.POST("/login", usergin.Login(appCtx))
 	r.POST("/verify-email", usergin.VerifyEmail(appCtx))
