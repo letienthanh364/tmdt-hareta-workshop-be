@@ -39,9 +39,14 @@ func NewLoginBusiness(storeUser LoginStorage, tokenProvider tokenprovider.Provid
 // 3.1. Access token and refresh token
 // 4. Return token(s)
 
-func (business *loginBusiness) Login(ctx context.Context, data *usermodel.UserLogin, redis *appredis.Redis) (*tokenprovider.Token, error) {
+func (business *loginBusiness) Login(ctx context.Context, data *usermodel.UserLogin, redis *appredis.Redis) (*usermodel.Account, error) {
 	user, err := business.storeUser.Find(ctx, map[string]interface{}{"email": data.Email})
-
+	if err != nil {
+		if err != common.RecordNotFound {
+			return nil, err
+		}
+	}
+	user, err = business.storeUser.Find(ctx, map[string]interface{}{"username": data.Email})
 	if err != nil {
 		if err == common.RecordNotFound {
 			return nil, common.ErrEntityNotFound(usermodel.EntityName, err)
@@ -68,10 +73,12 @@ func (business *loginBusiness) Login(ctx context.Context, data *usermodel.UserLo
 	if err := redis.Set(ctx, fmt.Sprintf("%s:%d:%s", common.CurrentUser, user.Id, payload.SessionID), 1, time.Hour*24*3); err != nil {
 		return nil, common.ErrInternal(err)
 	}
-	accessToken, err := business.tokenProvider.Generate(payload, business.expiry)
+	accessToken, err := business.tokenProvider.Generate(payload, common.ExpiryAccessToken)
+	refreshToken, err := business.tokenProvider.Generate(payload, common.ExpiryRefreshToken)
 	if err != nil {
 		return nil, common.ErrInternal(err)
 	}
 
-	return accessToken, nil
+	account := usermodel.NewAccount(accessToken, refreshToken)
+	return account, nil
 }

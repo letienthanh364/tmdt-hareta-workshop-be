@@ -12,6 +12,7 @@ const AuthenticationName = "authentication"
 
 type UserModel struct {
 	common.SQLModel `json:",inline"`
+	Username        string     `json:"username" gorm:"column:username"`
 	Role            string     `json:"-" gorm:"column:role;"`
 	Name            string     `json:"name" gorm:"column:name;"`
 	Password        string     `json:"password" gorm:"column:password"`
@@ -79,7 +80,11 @@ var (
 		"email has already existed",
 		"ErrEmailExisted",
 	)
-
+	ErrUsernameExisted = common.NewCustomError(
+		errors.New("username has already existed"),
+		"username has already existed",
+		"ErrUsernameExisted",
+	)
 	ErrIncorrectOldPassword = common.NewCustomError(
 		errors.New("old password incorrect"),
 		"old password incorrect",

@@ -34,6 +34,10 @@ func (business *registerBusiness) Register(ctx context.Context, data *usermodel.
 	if user != nil {
 		return usermodel.ErrEmailExisted
 	}
+	user, _ = business.registerStorage.Find(ctx, map[string]interface{}{"username": data.Username})
+	if user != nil {
+		return usermodel.ErrUsernameExisted
+	}
 
 	salt := common.GenSalt(50)
 

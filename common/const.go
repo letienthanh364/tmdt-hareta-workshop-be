@@ -18,5 +18,7 @@ var (
 )
 
 const (
-	CurrentUser = "user"
+	ExpiryAccessToken  = 60 * 30
+	ExpiryRefreshToken = 60 * 30 * 24 * 7
+	CurrentUser        = "user"
 )

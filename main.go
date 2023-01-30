@@ -58,6 +58,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client) error {
 	r.POST("/login", usergin.Login(appCtx))
 	r.POST("/verify-email", usergin.VerifyEmail(appCtx))
 	r.POST("/send-verify-code", usergin.SendVerifyCode(appCtx))
+	r.POST("/get-new-access-token", usergin.GetNewAccessToken(appCtx))
 
 	v1 := r.Group("/v1", middleware.RequiredAuth(appCtx))
 	v1.POST("/change-password", usergin.ChangePassword(appCtx))

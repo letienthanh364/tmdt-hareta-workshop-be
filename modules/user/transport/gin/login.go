@@ -30,7 +30,8 @@ func Login(appCtx component.AppContext) gin.HandlerFunc {
 			panic(err)
 		}
 		c.JSON(http.StatusOK, gin.H{
-			"access_token": account.Token,
+			"access_token":  account.AccessToken,
+			"refresh_token": account.RefreshToken,
 		})
 	}
 }
