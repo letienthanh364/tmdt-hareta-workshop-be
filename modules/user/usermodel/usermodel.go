@@ -99,9 +99,9 @@ var (
 	EmailHasBeenVerified = common.NewCustomError(
 		errors.New("Email has been verified"),
 		"Email has been verified", "EmailHasBeenVerified")
-	CodeIsNotCorrectOrExpired = common.NewCustomError(
-		errors.New("Your code is not correct or expired"),
-		"Your code is not correct or expired", "CodeIsNotCorrectOrExpired")
+	LinkIsExpired = common.NewCustomError(
+		errors.New("Link is expired"),
+		"Link is expired", "LinkIsExpired")
 	NumberOfTriesExceed = common.NewCustomError(errors.New("User has tried 3 times"),
 		"You have tried 5 times",
 		"NumberOfTriesExceed")
