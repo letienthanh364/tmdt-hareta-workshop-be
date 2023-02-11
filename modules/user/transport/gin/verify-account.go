@@ -5,22 +5,21 @@ import (
 	component "demo/components"
 	"demo/modules/user/userbiz"
 	"demo/modules/user/userstorage"
+	"errors"
 	"github.com/gin-gonic/gin"
 	"net/http"
 )
 
-func SendVerifyCode(appCtx component.AppContext) gin.HandlerFunc {
+func VerifyAccount(appCtx component.AppContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		var data struct {
-			Email string `json:"email"`
-		}
-		if err := c.ShouldBind(&data); err != nil {
-			panic(common.ErrInvalidRequest(err))
+		slug := c.Param("slug")
+		if slug == "" {
+			panic(common.ErrInvalidRequest(errors.New("link does not exist")))
 		}
 		db := appCtx.GetMainDBConnection()
 		store := userstorage.NewSqlStore(db)
-		biz := userbiz.NewSendCodeBiz(store)
-		if err := biz.SendVerifyCode(c.Request.Context(), data.Email); err != nil {
+		biz := userbiz.NewVerifyAccountBiz(store)
+		if err := biz.VerifyAccount(c.Request.Context(), slug); err != nil {
 			panic(err)
 		}
 		c.JSON(http.StatusOK, common.SimpleSuccessResponse("success"))

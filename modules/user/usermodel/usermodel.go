@@ -11,22 +11,20 @@ const EntityName = "user"
 const AuthenticationName = "authentication"
 
 type UserModel struct {
-	common.SQLModel `json:",inline"`
-	Username        string     `json:"username" gorm:"column:username"`
-	Role            string     `json:"-" gorm:"column:role;"`
-	Name            string     `json:"name" gorm:"column:name;"`
-	Password        string     `json:"password" gorm:"column:password"`
-	Email           string     `json:"email" gorm:"column:email"`
-	Avatar          string     `json:"avatar,omitempty" gorm:"column:avatar"`
-	Salt            string     `json:"-" gorm:"column:salt"`
-	Phone           string     `json:"phone" gorm:"column:phone"`
-	Verified        bool       `json:"-" gorm:"column:verified;default:0;"`
-	Code            string     `json:"code" gorm:"column:code"`
-	Attempt         int        `json:"attempt" gorm:"column:attempt;default:0;"`
-	LastSend        *time.Time `json:"last_send" gorm:"column:last_send"`
-	LastRequired    *time.Time `json:"last_required" gorm:"column:last_required"`
-	CodeRefreshPass string     `json:"code_refresh_pass" gorm:"column:code_refresh_pass"`
-	AttemptRefresh  int        `json:"attempt_refresh" gorm:"column:attempt_refresh;default:0"`
+	common.SQLModel     `json:",inline"`
+	Username            string     `json:"username" gorm:"column:username" binding:"required,min=6,max=50"`
+	Role                string     `json:"-" gorm:"column:role;"`
+	Name                string     `json:"name" gorm:"column:name;" binding:"required,min=3,max=50"`
+	Password            string     `json:"password" gorm:"column:password" binding:"required,min=6,max=50"`
+	Email               string     `json:"email" gorm:"column:email" binding:"required,email"`
+	Avatar              string     `json:"avatar,omitempty" gorm:"column:avatar"`
+	Salt                string     `json:"-" gorm:"column:salt"`
+	Phone               string     `json:"phone" gorm:"column:phone"`
+	Verified            bool       `json:"-" gorm:"column:verified;default:0;"`
+	VerifySlug          string     `json:"-" gorm:"column:verify_slug"`
+	TimeResend          *time.Time `json:"-" gorm:"column:time_resend"`
+	RefreshPasswordSlug string     `json:"-" gorm:"column:refresh_password_slug"`
+	TimeResendPassword  *time.Time `json:"-" gorm:"column:time_resend_password"`
 }
 
 type UserVerify struct {
@@ -71,28 +69,28 @@ func NewAccount(at, rt *tokenprovider.Token) *Account {
 var (
 	ErrUsernameOrPasswordInvalid = common.NewCustomError(
 		errors.New("username or password invalid"),
-		"username or password invalid",
+		"Username or password invalid",
 		"ErrUsernameOrPasswordInvalid",
 	)
 
 	ErrEmailExisted = common.NewCustomError(
 		errors.New("email has already existed"),
-		"email has already existed",
+		"Email has already existed",
 		"ErrEmailExisted",
 	)
 	ErrUsernameExisted = common.NewCustomError(
 		errors.New("username has already existed"),
-		"username has already existed",
+		"Username has already existed",
 		"ErrUsernameExisted",
 	)
 	ErrIncorrectOldPassword = common.NewCustomError(
 		errors.New("old password incorrect"),
-		"old password incorrect",
+		"Old password incorrect",
 		"ErrIncorrectOldPassword",
 	)
 	ErrCannotChangePassword = common.NewCustomError(
 		errors.New("can not change password"),
-		"can not change password",
+		"Can not change password",
 		"ErrCannotChangePassword",
 	)
 	EmailIsNotVerified = common.NewCustomError(
@@ -105,9 +103,9 @@ var (
 		errors.New("Your code is not correct or expired"),
 		"Your code is not correct or expired", "CodeIsNotCorrectOrExpired")
 	NumberOfTriesExceed = common.NewCustomError(errors.New("User has tried 3 times"),
-		"User has tried 3 times",
+		"You have tried 5 times",
 		"NumberOfTriesExceed")
 	ErrDurationTooShort = common.NewCustomError(errors.New("Duration required too short"),
-		"duration required too short",
+		"You must wait for 1 minute to resend your code",
 		"ErrDurationTooShort")
 )

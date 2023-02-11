@@ -4,6 +4,7 @@ import (
 	"context"
 	"demo/common"
 	component "demo/components"
+	"demo/mailer"
 	"demo/middleware"
 	usergin "demo/modules/user/transport/gin"
 	"demo/pubsub/pblocal"
@@ -36,15 +37,15 @@ func main() {
 	}
 
 	db = db.Debug()
-
-	if err := runService(db, secretKey, mongodb); err != nil {
+	mail := mailer.NewMailSender(common.Host, common.Port)
+	if err := runService(db, secretKey, mongodb, mail); err != nil {
 		log.Fatalln(err)
 	}
 }
 
-func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client) error {
+func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mailer.MailSender) error {
 	redis := appredis.NewRedis(common.RedisPort, "", 0)
-	appCtx := component.NewAppContext(db, secretKey, pblocal.NewPubSub(), redis, mongoDB)
+	appCtx := component.NewAppContext(db, secretKey, pblocal.NewPubSub(), redis, mongoDB, mail)
 	r := gin.Default()
 	r.Use(middleware.Recover(appCtx), middleware.AllowCORS())
 	r.GET("/ping", func(c *gin.Context) {
@@ -52,14 +53,11 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client) error {
 			"message": "pong",
 		})
 	})
-	r.POST("/password-recovery", usergin.SendRefreshPassCode(appCtx))
-	r.POST("/verify-password-recovery", usergin.VerifyRefreshPasscode(appCtx))
 	r.POST("/register", usergin.Register(appCtx))
 	r.POST("/login", usergin.Login(appCtx))
-	r.POST("/verify-email", usergin.VerifyEmail(appCtx))
-	r.POST("/send-verify-code", usergin.SendVerifyCode(appCtx))
 	r.POST("/get-new-access-token", usergin.GetNewAccessToken(appCtx))
-
+	r.GET("/verifyAccount/:slug", usergin.VerifyAccount(appCtx))
+	r.POST("/SendLinkVerifyAccount", usergin.SendLinkVerifyAccount(appCtx))
 	v1 := r.Group("/v1", middleware.RequiredAuth(appCtx))
 	v1.POST("/change-password", usergin.ChangePassword(appCtx))
 	return r.Run()

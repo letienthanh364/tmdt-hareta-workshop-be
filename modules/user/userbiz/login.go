@@ -43,16 +43,19 @@ func (business *loginBusiness) Login(ctx context.Context, data *usermodel.UserLo
 	user, err := business.storeUser.Find(ctx, map[string]interface{}{"email": data.Email})
 	if err != nil {
 		if err != common.RecordNotFound {
+			return nil, common.ErrEntityNotFound(usermodel.EntityName, err)
+		}
+	}
+	if user == nil {
+		user, err = business.storeUser.Find(ctx, map[string]interface{}{"username": data.Email})
+		if err != nil {
+			if err == common.RecordNotFound {
+				return nil, common.ErrEntityNotFound(usermodel.EntityName, err)
+			}
 			return nil, err
 		}
 	}
-	user, err = business.storeUser.Find(ctx, map[string]interface{}{"username": data.Email})
-	if err != nil {
-		if err == common.RecordNotFound {
-			return nil, common.ErrEntityNotFound(usermodel.EntityName, err)
-		}
-		return nil, err
-	}
+
 	if user == nil {
 		return nil, common.ErrEntityNotFound(usermodel.EntityName, err)
 	}

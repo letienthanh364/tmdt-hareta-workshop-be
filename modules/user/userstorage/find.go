@@ -4,6 +4,7 @@ import (
 	"context"
 	"demo/common"
 	"demo/modules/user/usermodel"
+	"gorm.io/gorm"
 )
 
 func (s *sqlStore) Find(ctx context.Context, conditions map[string]interface{}, moreInfo ...string) (*usermodel.UserModel, error) {
@@ -13,7 +14,7 @@ func (s *sqlStore) Find(ctx context.Context, conditions map[string]interface{}, 
 	}
 	var user usermodel.UserModel
 	if err := db.Where(conditions).First(&user).Error; err != nil {
-		if err == common.RecordNotFound {
+		if err == gorm.ErrRecordNotFound {
 			return nil, common.RecordNotFound
 		}
 		return nil, common.ErrDB(err)

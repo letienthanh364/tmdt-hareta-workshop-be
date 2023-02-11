@@ -9,20 +9,21 @@ import (
 	"net/http"
 )
 
-type Data struct {
-	Email string `json:"email"`
+type SendLinkVerifyData struct {
+	Username string `json:"username" binding:"required"`
 }
 
-func SendRefreshPassCode(appCtx component.AppContext) gin.HandlerFunc {
+func SendLinkVerifyAccount(appCtx component.AppContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		var data Data
+		var data SendLinkVerifyData
 		if err := c.ShouldBind(&data); err != nil {
 			panic(common.ErrInvalidRequest(err))
 		}
 		db := appCtx.GetMainDBConnection()
+		mail := appCtx.GetMail()
 		store := userstorage.NewSqlStore(db)
-		biz := userbiz.NewSendPasswordCode(store)
-		if err := biz.SendPasswordCode(c.Request.Context(), data.Email); err != nil {
+		biz := userbiz.NewSendLinkVerifyBiz(store)
+		if err := biz.SendLinkVerify(c.Request.Context(), data.Username, mail); err != nil {
 			panic(err)
 		}
 		c.JSON(http.StatusOK, common.SimpleSuccessResponse("success"))
