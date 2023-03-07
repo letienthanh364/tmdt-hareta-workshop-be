@@ -14,10 +14,11 @@ type ForgotPasswordStore interface {
 
 type ForgotPasswordBiz struct {
 	store ForgotPasswordStore
+	hash  Hasher
 }
 
-func NewForgotPasswordBiz(store ForgotPasswordStore) *ForgotPasswordBiz {
-	return &ForgotPasswordBiz{store: store}
+func NewForgotPasswordBiz(store ForgotPasswordStore, hash Hasher) *ForgotPasswordBiz {
+	return &ForgotPasswordBiz{store: store, hash: hash}
 }
 
 func (biz *ForgotPasswordBiz) ChangePassword(ctx context.Context, slug, password string) error {
@@ -31,6 +32,7 @@ func (biz *ForgotPasswordBiz) ChangePassword(ctx context.Context, slug, password
 	if common.CalcTimeDiff(*user.TimeResendPassword, time.Now()) > time.Minute*30 {
 		return usermodel.LinkIsExpired
 	}
+	password = biz.hash.Hash(password + user.Salt)
 	if err := biz.store.Update(ctx, map[string]interface{}{"id": user.Id}, map[string]interface{}{
 		"password":              password,
 		"refresh_password_slug": "",

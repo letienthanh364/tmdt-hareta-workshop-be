@@ -3,6 +3,7 @@ package usergin
 import (
 	"demo/common"
 	component "demo/components"
+	"demo/components/hasher"
 	"demo/modules/user/userbiz"
 	"demo/modules/user/userstorage"
 	"errors"
@@ -28,7 +29,8 @@ func ForgotPassword(appCtx component.AppContext) gin.HandlerFunc {
 		}
 		db := appCtx.GetMainDBConnection()
 		store := userstorage.NewSqlStore(db)
-		biz := userbiz.NewForgotPasswordBiz(store)
+		hash := hasher.NewMd5Hash()
+		biz := userbiz.NewForgotPasswordBiz(store, hash)
 		if err := biz.ChangePassword(c.Request.Context(), slug, data.Password); err != nil {
 			panic(err)
 		}

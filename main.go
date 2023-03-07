@@ -6,6 +6,7 @@ import (
 	component "demo/components"
 	"demo/mailer"
 	"demo/middleware"
+	itemgin "demo/modules/item/itemtransport/gin"
 	usergin "demo/modules/user/transport/gin"
 	"demo/pubsub/pblocal"
 	"demo/redis/appredis"
@@ -61,7 +62,9 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	r.GET("/passwordRecovery/:slug", usergin.VerifyForgotPasswordSlug(appCtx))
 	r.POST("/passwordRecovery/:slug", usergin.ForgotPassword(appCtx))
 	r.POST("/GetLinkPasswordRecovery", usergin.SendPasswordRecoveryLink(appCtx))
+
 	v1 := r.Group("/v1", middleware.RequiredAuth(appCtx))
 	v1.POST("/change-password", usergin.ChangePassword(appCtx))
+	r.POST("/list-item", itemgin.ListItem(appCtx))
 	return r.Run()
 }
