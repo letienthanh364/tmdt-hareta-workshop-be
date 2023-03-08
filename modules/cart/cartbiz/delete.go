@@ -3,7 +3,7 @@ package cartbiz
 import "context"
 
 type DeleteStore interface {
-	Delete(ctx context.Context, userID int, itemID int) error
+	SoftDelete(ctx context.Context, userID int, itemID int) error
 }
 
 type DeleteBiz struct {
@@ -17,5 +17,5 @@ func NewDeleteBiz(store DeleteStore) *DeleteBiz {
 }
 
 func (s *DeleteBiz) Delete(ctx context.Context, userID int, itemID int) error {
-	return s.store.Delete(ctx, userID, itemID)
+	return s.store.SoftDelete(ctx, userID, itemID)
 }
