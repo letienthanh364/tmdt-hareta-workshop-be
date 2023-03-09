@@ -23,5 +23,8 @@ func (s *ListBiz) ListItem(ctx context.Context, paging *common.Paging) ([]itemmo
 	if err != nil {
 		return nil, err
 	}
+	for i := range items {
+		items[i].Mask()
+	}
 	return items, err
 }

@@ -20,5 +20,8 @@ func NewListBiz(store ListStore) *ListBiz {
 
 func (s *ListBiz) List(ctx context.Context, paging *common.Paging, userID int) ([]cartmodel.CartModel, error) {
 	data, err := s.store.List(ctx, map[string]interface{}{"user_id": userID, "status": 1}, paging, "Item")
+	for i := range data {
+		data[i].Item.Mask()
+	}
 	return data, err
 }

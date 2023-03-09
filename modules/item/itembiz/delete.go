@@ -17,5 +17,5 @@ func NewDeleteBiz(store DeleteStore) *DeleteBiz {
 }
 
 func (s *DeleteBiz) Delete(ctx context.Context, itemID uint32) error {
-	return s.store.SoftDelete(ctx, map[string]interface{}{"item_id": itemID})
+	return s.store.SoftDelete(ctx, map[string]interface{}{"id": itemID})
 }

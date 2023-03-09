@@ -14,7 +14,7 @@ type CartModel struct {
 	Status    int                  `json:"status" gorm:"column:status"`
 	CreatedAt *time.Time           `json:"created_at,omitempty" gorm:"created_at"`
 	UpdatedAt *time.Time           `json:"updated_at,omitempty" gorm:"updated_at"`
-	Item      *itemmodel.ItemModel `gorm:"foreignKey:Id;references:ItemID"`
+	Item      *itemmodel.ItemModel `json:"item" gorm:"foreignKey:Id;references:ItemID"`
 }
 
 func (CartModel) TableName() string {
