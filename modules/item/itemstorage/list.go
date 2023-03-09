@@ -22,7 +22,7 @@ func (s *sqlStore) List(ctx context.Context, conditions map[string]interface{}, 
 	}
 	var items []itemmodel.ItemModel
 	if err := db.Limit(paging.Limit).Find(&items).Error; err != nil {
-		return nil, err
+		return nil, common.ErrDB(err)
 	}
 	return items, nil
 }
