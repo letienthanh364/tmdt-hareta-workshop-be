@@ -6,6 +6,7 @@ import (
 	component "demo/components"
 	"demo/mailer"
 	"demo/middleware"
+	cartgin "demo/modules/cart/carttransport/gin"
 	itemgin "demo/modules/item/itemtransport/gin"
 	usergin "demo/modules/user/transport/gin"
 	"demo/pubsub/pblocal"
@@ -65,6 +66,14 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 
 	v1 := r.Group("/v1", middleware.RequiredAuth(appCtx))
 	v1.POST("/change-password", usergin.ChangePassword(appCtx))
+
+	// list item
 	r.POST("/list-item", itemgin.ListItem(appCtx))
+
+	// cart item
+	User := v1.Group("/user")
+	User.POST("/add-cart-item", cartgin.Add(appCtx))
+	User.POST("/delete-cart-item", cartgin.Delete(appCtx))
+	User.GET("/list-cart-item", cartgin.List(appCtx))
 	return r.Run()
 }

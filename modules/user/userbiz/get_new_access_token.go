@@ -19,6 +19,9 @@ func (biz *GetAccessTokenBiz) GetNewAccessToken(ctx context.Context, refreshToke
 	if err != nil {
 		return nil, err
 	}
+	if !payload.IsRefreshToken {
+		return nil, tokenprovider.ErrInvalidToken
+	}
 	accessToken, err := biz.tokenProvider.Generate(*payload, common.ExpiryAccessToken)
 	if err != nil {
 		return nil, err

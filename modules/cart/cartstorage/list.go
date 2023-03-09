@@ -8,7 +8,7 @@ import (
 
 func (s *sqlStore) List(ctx context.Context, conditions map[string]interface{}, paging *common.Paging, moreInfo ...string) ([]cartmodel.CartModel, error) {
 	db := s.db
-	db = db.Table(cartmodel.CartModel{}.TableName()).Where(conditions)
+	db = db.Table(cartmodel.CartModel{}.TableName()).Where(conditions).Where("quantity > ?", 0)
 
 	if paging.NextCursor != "" {
 		uid, err := common.FromBase58(paging.NextCursor)

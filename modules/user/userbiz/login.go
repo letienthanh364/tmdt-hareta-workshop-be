@@ -68,16 +68,23 @@ func (business *loginBusiness) Login(ctx context.Context, data *usermodel.UserLo
 		return nil, usermodel.ErrUsernameOrPasswordInvalid
 	}
 
-	payload := tokenprovider.TokenPayload{
+	sessionID := common.GenSessionID(30)
+	payload_access := tokenprovider.TokenPayload{
 		UserId:    user.Id,
 		Role:      user.Role,
-		SessionID: common.GenSessionID(30),
+		SessionID: sessionID,
 	}
-	if err := redis.Set(ctx, fmt.Sprintf("%s:%d:%s", common.CurrentUser, user.Id, payload.SessionID), 1, time.Hour*24*3); err != nil {
+	payload_refresh := tokenprovider.TokenPayload{
+		UserId:         user.Id,
+		Role:           user.Role,
+		SessionID:      sessionID,
+		IsRefreshToken: true,
+	}
+	if err := redis.Set(ctx, fmt.Sprintf("%s:%d:%s", common.CurrentUser, user.Id, sessionID), 1, time.Hour*24*3); err != nil {
 		return nil, common.ErrInternal(err)
 	}
-	accessToken, err := business.tokenProvider.Generate(payload, common.ExpiryAccessToken)
-	refreshToken, err := business.tokenProvider.Generate(payload, common.ExpiryRefreshToken)
+	accessToken, err := business.tokenProvider.Generate(payload_access, common.ExpiryAccessToken)
+	refreshToken, err := business.tokenProvider.Generate(payload_refresh, common.ExpiryRefreshToken)
 	if err != nil {
 		return nil, common.ErrInternal(err)
 	}
