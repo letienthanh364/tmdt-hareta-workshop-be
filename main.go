@@ -43,13 +43,15 @@ func main() {
 	if err := runService(db, secretKey, mongodb, mail); err != nil {
 		log.Fatalln(err)
 	}
+
 }
 
 func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mailer.MailSender) error {
 	redis := appredis.NewRedis(common.RedisPort, "", 0)
 	appCtx := component.NewAppContext(db, secretKey, pblocal.NewPubSub(), redis, mongoDB, mail)
 	r := gin.Default()
-	r.Use(middleware.Recover(appCtx), middleware.AllowCORS())
+
+	r.Use(middleware.Recover(appCtx), middleware.AllowCORS(), middleware.RateLimit(appCtx))
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"message": "pong",
@@ -76,6 +78,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	User.POST("/delete-cart-item", cartgin.Delete(appCtx))
 	User.GET("/list-cart-item", cartgin.List(appCtx))
 
+	//admin only
 	Admin := v1.Group("/admin", middleware.AdminAuthorize(appCtx))
 	Admin.POST("/add-item", itemgin.Create(appCtx))
 	Admin.POST("/delete-item", itemgin.Delete(appCtx))

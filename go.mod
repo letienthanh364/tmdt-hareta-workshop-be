@@ -19,6 +19,7 @@ require (
 	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
 	github.com/rogpeppe/go-internal v1.8.0 // indirect
 	github.com/ugorji/go/codec v1.2.8 // indirect
+	github.com/ulule/limiter/v3 v3.11.0 // indirect
 	go.mongodb.org/mongo-driver v1.11.1
 	golang.org/x/crypto v0.5.0 // indirect
 	gopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c // indirect
