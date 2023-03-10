@@ -57,6 +57,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 			"message": "pong",
 		})
 	})
+	r.GET("/profile/:id", usergin.GetProfile(appCtx))
 	r.POST("/register", usergin.Register(appCtx))
 	r.POST("/login", usergin.Login(appCtx))
 	r.POST("/get-new-access-token", usergin.GetNewAccessToken(appCtx))
@@ -82,5 +83,6 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	Admin := v1.Group("/admin", middleware.AdminAuthorize(appCtx))
 	Admin.POST("/add-item", itemgin.Create(appCtx))
 	Admin.POST("/delete-item", itemgin.Delete(appCtx))
+	Admin.POST("/list-user", usergin.ListUsers(appCtx))
 	return r.Run()
 }

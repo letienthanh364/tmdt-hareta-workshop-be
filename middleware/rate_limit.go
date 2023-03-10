@@ -10,14 +10,14 @@ import (
 	"time"
 )
 
-const rateLimit = 5
+const rateLimit = 40
 
 func RateLimit(appCtx component.AppContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		rdc := appCtx.GetRedis().Redis
 
 		ip := c.ClientIP()
-		key := fmt.Sprintf("ip:%s", ip)
+		key := fmt.Sprintf("LIMIT_RATE_IP_%s", ip)
 		//rdc.Del(c.Request.Context(), key)
 		err := rdc.Watch(c.Request.Context(), func(tx *redis.Tx) error {
 			_ = rdc.SetNX(c.Request.Context(), key, 0, time.Minute)
