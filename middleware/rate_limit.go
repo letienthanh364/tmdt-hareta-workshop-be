@@ -6,32 +6,32 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
+	"github.com/go-redis/redis/v8"
 	"time"
 )
 
+const rateLimit = 5
+
 func RateLimit(appCtx component.AppContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		redis := appCtx.GetRedis()
-		ip := c.ClientIP()
+		rdc := appCtx.GetRedis().Redis
 
+		ip := c.ClientIP()
 		key := fmt.Sprintf("ip:%s", ip)
-		data, err := redis.Get(c.Request.Context(), key)
+		//rdc.Del(c.Request.Context(), key)
+		err := rdc.Watch(c.Request.Context(), func(tx *redis.Tx) error {
+			_ = rdc.SetNX(c.Request.Context(), key, 0, time.Minute)
+			count, err := rdc.Incr(c.Request.Context(), key).Result()
+			if count > rateLimit {
+				panic(common.ErrInvalidRequest(errors.New("You have requested so many")))
+			}
+			if err != nil {
+				return err
+			}
+			return nil
+		}, key)
 		if err != nil {
 			panic(common.ErrInternal(err))
-		}
-
-		value := data.(int)
-		if data == nil {
-			if err := redis.Set(c.Request.Context(), key, int(1), time.Minute); err != nil {
-				panic(common.ErrInternal(err))
-			}
-		} else {
-			if value == 50 {
-				panic(common.ErrInvalidRequest(errors.New("You have reach the limit of number requests")))
-			}
-			if err := redis.Set(c.Request.Context(), key, value+1, 0); err != nil {
-				panic(common.ErrInternal(err))
-			}
 		}
 		c.Next()
 	}

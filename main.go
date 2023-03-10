@@ -65,12 +65,12 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	r.GET("/passwordRecovery/:slug", usergin.VerifyForgotPasswordSlug(appCtx))
 	r.POST("/passwordRecovery/:slug", usergin.ForgotPassword(appCtx))
 	r.POST("/GetLinkPasswordRecovery", usergin.SendPasswordRecoveryLink(appCtx))
+	r.POST("/list-item", itemgin.ListItem(appCtx))
 
 	v1 := r.Group("/v1", middleware.RequiredAuth(appCtx))
 	v1.POST("/change-password", usergin.ChangePassword(appCtx))
 
 	// list item
-	r.POST("/list-item", itemgin.ListItem(appCtx))
 
 	// cart item
 	User := v1.Group("/user")
