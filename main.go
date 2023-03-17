@@ -74,15 +74,16 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	// list item
 
 	// cart item
-	User := v1.Group("/user")
-	User.POST("/add-cart-item", cartgin.Add(appCtx))
-	User.POST("/delete-cart-item", cartgin.Delete(appCtx))
-	User.GET("/list-cart-item", cartgin.List(appCtx))
+	UserCart := v1.Group("/user/cart")
+	UserCart.POST("/delete-one-item", cartgin.DeleteOneItem(appCtx))
+	UserCart.POST("/add-cart-item", cartgin.Add(appCtx))
+	UserCart.POST("/delete-cart-item", cartgin.Delete(appCtx))
+	UserCart.GET("/list-cart-item", cartgin.List(appCtx))
 
 	//admin only
 	Admin := v1.Group("/admin", middleware.AdminAuthorize(appCtx))
 	Admin.POST("/add-item", itemgin.Create(appCtx))
 	Admin.POST("/delete-item", itemgin.Delete(appCtx))
-	Admin.POST("/list-user", usergin.ListUsers(appCtx))
+	Admin.GET("/list-user", usergin.ListUsers(appCtx))
 	return r.Run()
 }

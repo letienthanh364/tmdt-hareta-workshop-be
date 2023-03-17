@@ -15,7 +15,7 @@ type UserModel struct {
 	Username            string     `json:"username" gorm:"column:username" binding:"required,min=6,max=50"`
 	Role                string     `json:"-" gorm:"column:role;"`
 	Name                string     `json:"name" gorm:"column:name;" binding:"required,min=3,max=50"`
-	Password            string     `json:"password" gorm:"column:password" binding:"required,min=6,max=50"`
+	Password            string     `json:"-" gorm:"column:password" binding:"required,min=6,max=50"`
 	Email               string     `json:"email" gorm:"column:email" binding:"required,email"`
 	Avatar              string     `json:"avatar,omitempty" gorm:"column:avatar"`
 	Salt                string     `json:"-" gorm:"column:salt"`
@@ -25,6 +25,23 @@ type UserModel struct {
 	TimeResend          *time.Time `json:"-" gorm:"column:time_resend"`
 	RefreshPasswordSlug string     `json:"-" gorm:"column:refresh_password_slug"`
 	TimeResendPassword  *time.Time `json:"-" gorm:"column:time_resend_password"`
+}
+
+type SimpleUser struct {
+	common.SQLModel `json:",inline"`
+	Role            string `json:"-" gorm:"column:role;"`
+	Name            string `json:"name" gorm:"column:name;" binding:"required,min=3,max=50"`
+	Email           string `json:"email" gorm:"column:email" binding:"required,email"`
+	Avatar          string `json:"avatar,omitempty" gorm:"column:avatar"`
+	Phone           string `json:"phone" gorm:"column:phone"`
+}
+
+func (SimpleUser) TableName() string {
+	return "user"
+}
+
+func (u *SimpleUser) Mask(isAdmin bool) {
+	u.GenUID(common.DbTypeUser)
 }
 
 type UserVerify struct {
