@@ -4,13 +4,16 @@ import (
 	"context"
 	"demo/common"
 	component "demo/components"
+	"demo/components/uploadprovider"
 	"demo/mailer"
 	"demo/middleware"
 	cartgin "demo/modules/cart/carttransport/gin"
 	itemgin "demo/modules/item/itemtransport/gin"
+	uploadgin "demo/modules/upload/transport/gin"
 	usergin "demo/modules/user/transport/gin"
 	"demo/pubsub/pblocal"
 	"demo/redis/appredis"
+	"fmt"
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -40,15 +43,24 @@ func main() {
 
 	db = db.Debug()
 	mail := mailer.NewMailSender(common.Host, common.Port)
-	if err := runService(db, secretKey, mongodb, mail); err != nil {
+
+	s3BucketName := os.Getenv("S3BucketName")
+	s3Region := os.Getenv("S3Region")
+	s3ApiKey := os.Getenv("S3ApiKey")
+	s3SecretKey := os.Getenv("S3SecretKey")
+	s3Domain := os.Getenv("S3Domain")
+
+	fmt.Println(s3BucketName, s3Region, s3ApiKey, s3SecretKey, s3Domain)
+	upload := uploadprovider.NewS3Provider(s3BucketName, s3Region, s3ApiKey, s3SecretKey, s3Domain)
+	if err := runService(db, secretKey, mongodb, mail, upload); err != nil {
 		log.Fatalln(err)
 	}
 
 }
 
-func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mailer.MailSender) error {
+func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mailer.MailSender, upload uploadprovider.UploadProvider) error {
 	redis := appredis.NewRedis(common.RedisPort, "", 0)
-	appCtx := component.NewAppContext(db, secretKey, pblocal.NewPubSub(), redis, mongoDB, mail)
+	appCtx := component.NewAppContext(db, secretKey, pblocal.NewPubSub(), redis, mongoDB, mail, upload)
 	r := gin.Default()
 
 	r.Use(middleware.Recover(appCtx), middleware.AllowCORS(), middleware.RateLimit(appCtx))
@@ -57,6 +69,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 			"message": "pong",
 		})
 	})
+
 	r.GET("/profile/:id", usergin.GetProfile(appCtx))
 	r.POST("/register", usergin.Register(appCtx))
 	r.POST("/login", usergin.Login(appCtx))
@@ -85,5 +98,6 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	Admin.POST("/add-item", itemgin.Create(appCtx))
 	Admin.POST("/delete-item", itemgin.Delete(appCtx))
 	Admin.GET("/list-user", usergin.ListUsers(appCtx))
+	Admin.POST("/upload-image", uploadgin.UpLoadImage(appCtx))
 	return r.Run()
 }

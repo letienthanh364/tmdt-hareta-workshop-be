@@ -19,6 +19,7 @@ type ItemModel struct {
 	Type            string         `json:"type" gorm:"type"`
 	ProductLine     string         `json:"product_line" gorm:"product_line"`
 	Code            string         `json:"code" gorm:"code"`
+	Logo            *common.Image  `json:"logo" gorm:"column:logo"`
 }
 
 func (u *ItemModel) Mask() {
