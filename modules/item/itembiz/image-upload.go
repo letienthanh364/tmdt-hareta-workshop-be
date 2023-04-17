@@ -27,8 +27,13 @@ func (biz *ImageUploadBiz) Upload(ctx context.Context, id int, image *common.Ima
 		}
 		return common.ErrCannotGetEntity(itemmodel.EntityName, err)
 	}
+	images := make(common.Images, 0)
 
-	*item.Images = append(*item.Images, *image)
+	if item.Images != nil {
+		images = *item.Images
+	}
+	images = append(images, *image)
+	item.Images = &images
 	if err := biz.store.Update(ctx, map[string]interface{}{"id": id}, map[string]interface{}{"images": item.Images}); err != nil {
 		panic(err)
 	}
