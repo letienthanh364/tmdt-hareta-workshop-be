@@ -15,5 +15,5 @@ func NewUploadBiz(provider uploadprovider.UploadProvider) *UploadBiz {
 }
 
 func (s *UploadBiz) Upload(ctx context.Context, data []byte, fileName string) (*common.Image, error) {
-	return s.provider.SaveFileUploaded(ctx, data, "/image/"+fileName)
+	return s.provider.SaveFileUploaded(ctx, data, "image/"+fileName)
 }
