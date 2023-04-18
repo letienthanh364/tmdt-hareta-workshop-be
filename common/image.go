@@ -8,8 +8,8 @@ import (
 
 type Image struct {
 	URL       string `json:"url" binding:"required"`
-	Width     int    `json:"width" binding:"required"`
-	Height    int    `json:"height" binding:"required"`
+	Width     int    `json:"width"`
+	Height    int    `json:"height"`
 	CloudName string `json:"cloud_name"`
 	Extension string `json:"extension"`
 }
