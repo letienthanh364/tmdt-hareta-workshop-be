@@ -55,3 +55,7 @@ func (j *Images) Value() (driver.Value, error) {
 	}
 	return json.Marshal(j)
 }
+
+var (
+	ErrCannotFindImage = NewCustomError(errors.New("Cannot find the image"), "Cannot find the image", "ErrCannotFindImage")
+)

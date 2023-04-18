@@ -100,5 +100,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	Admin.GET("/list-user", usergin.ListUsers(appCtx))
 	Admin.POST("/upload-image", uploadgin.UpLoadImage(appCtx))
 	Admin.POST("/upload-image-for-item", itemgin.ImageUpload(appCtx))
+	Admin.POST("/delete-image-for-item", itemgin.ImageDelete(appCtx))
+
 	return r.Run()
 }
