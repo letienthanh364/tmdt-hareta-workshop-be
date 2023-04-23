@@ -5,12 +5,12 @@ import (
 	component "demo/components"
 	"demo/modules/item_like/itemlikebiz"
 	"demo/modules/item_like/itemlikestore"
+	"demo/modules/user/usermodel"
 	"github.com/gin-gonic/gin"
 	"net/http"
 )
 
 type dataLikeItem struct {
-	UserID int `json:"user_id"`
 	ItemID int `json:"item_id"`
 }
 
@@ -24,7 +24,8 @@ func UserLikeItem(appCtx component.AppContext) gin.HandlerFunc {
 		db := appCtx.GetMainDBConnection()
 		store := itemlikestore.NewSqlStore(db)
 		biz := itemlikebiz.NewLikeItemBiz(store)
-		if err := biz.LikeItem(c.Request.Context(), data.UserID, data.ItemID); err != nil {
+		user := c.MustGet(common.CurrentUser).(*usermodel.UserModel)
+		if err := biz.LikeItem(c.Request.Context(), user.Id, data.ItemID); err != nil {
 			panic(err)
 		}
 		c.JSON(http.StatusOK, common.SimpleSuccessResponse("success"))

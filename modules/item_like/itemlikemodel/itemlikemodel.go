@@ -12,7 +12,7 @@ const EntityName = "item_like"
 type ItemLikeModel struct {
 	ItemID    int                  `json:"item_id" gorm:"item_id"`
 	UserID    int                  `json:"user_id" gorm:"user_id"`
-	Status    bool                 `json:"status" gorm:"status"`
+	Status    bool                 `json:"status" gorm:"status;default:1;"`
 	CreatedAt *time.Time           `json:"created_at,omitempty" gorm:"created_at"`
 	UpdatedAt *time.Time           `json:"updated_at,omitempty" gorm:"updated_at"`
 	Item      *itemmodel.ItemModel `gorm:"references:ItemID;foreignKey:Id"`
