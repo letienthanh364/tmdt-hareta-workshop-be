@@ -5,6 +5,8 @@ import (
 	"time"
 )
 
+const EntityName = "item_like"
+
 type ItemLikeModel struct {
 	ItemID    int                  `json:"item_id" gorm:"item_id"`
 	UserID    int                  `json:"user_id" gorm:"user_id"`
