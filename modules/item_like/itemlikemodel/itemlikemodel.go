@@ -25,4 +25,8 @@ func (ItemLikeModel) TableName() string {
 var (
 	ErrUserLikedItem = common.NewCustomError(errors.New("User has liked this item"),
 		"User has liked this item", "ErrUserLikedItem")
+	ErrUserDidNotLikeThisItem = common.NewCustomError(
+		errors.New("user did not like this item before"),
+		"User did not like this item before",
+		"ErrUserDidNotLikeThisItem")
 )

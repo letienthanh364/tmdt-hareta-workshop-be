@@ -83,10 +83,10 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	r.POST("/list-item", itemgin.ListItem(appCtx))
 
 	v1 := r.Group("/v1", middleware.RequiredAuth(appCtx))
+	// user
 	v1.POST("/change-password", usergin.ChangePassword(appCtx))
 	v1.POST("/like-item", itemlikegin.UserLikeItem(appCtx))
-
-	// list item
+	v1.POST("/unlike-item", itemlikegin.UserUnlikeItem(appCtx))
 
 	// cart item
 	UserCart := v1.Group("/user/cart")
