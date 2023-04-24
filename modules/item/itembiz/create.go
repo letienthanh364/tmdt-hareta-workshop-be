@@ -2,6 +2,7 @@ package itembiz
 
 import (
 	"context"
+	"demo/common"
 	"demo/modules/item/itemmodel"
 )
 
@@ -18,5 +19,8 @@ func NewCreateBiz(store CreateStore) *CreateBiz {
 }
 
 func (s *CreateBiz) Create(ctx context.Context, data *itemmodel.ItemModel) error {
-	return s.store.Create(ctx, data)
+	if err := s.store.Create(ctx, data); err != nil {
+		return common.ErrCannotCreateEntity(itemmodel.EntityName, err)
+	}
+	return nil
 }
