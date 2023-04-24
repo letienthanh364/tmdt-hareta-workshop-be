@@ -14,7 +14,6 @@ import (
 	usergin "demo/modules/user/transport/gin"
 	"demo/pubsub/pblocal"
 	"demo/redis/appredis"
-	"fmt"
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -51,7 +50,6 @@ func main() {
 	s3SecretKey := os.Getenv("S3SecretKey")
 	s3Domain := os.Getenv("S3Domain")
 
-	fmt.Println(s3BucketName, s3Region, s3ApiKey, s3SecretKey, s3Domain)
 	upload := uploadprovider.NewS3Provider(s3BucketName, s3Region, s3ApiKey, s3SecretKey, s3Domain)
 	if err := runService(db, secretKey, mongodb, mail, upload); err != nil {
 		log.Fatalln(err)

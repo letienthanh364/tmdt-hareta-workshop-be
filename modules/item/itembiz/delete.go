@@ -2,6 +2,8 @@ package itembiz
 
 import (
 	"context"
+	"demo/common"
+	"demo/modules/item/itemmodel"
 )
 
 type DeleteStore interface {
@@ -17,5 +19,8 @@ func NewDeleteBiz(store DeleteStore) *DeleteBiz {
 }
 
 func (s *DeleteBiz) Delete(ctx context.Context, itemID uint32) error {
-	return s.store.SoftDelete(ctx, map[string]interface{}{"id": itemID})
+	if err := s.store.SoftDelete(ctx, map[string]interface{}{"id": itemID}); err != nil {
+		return common.ErrCannotDeleteEntity(itemmodel.EntityName, err)
+	}
+	return nil
 }
