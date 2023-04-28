@@ -23,7 +23,9 @@ func NewCreateBiz(store CreateStore) *CreateBiz {
 func (biz *CreateBiz) Create(ctx context.Context, ip string) error {
 	data, err := biz.store.Find(ctx, map[string]interface{}{"ip": ip})
 	if err != nil {
-		return common.ErrCannotGetEntity(ipmodel.EntityName, err)
+		if err != common.RecordNotFound {
+			return common.ErrCannotGetEntity(ipmodel.EntityName, err)
+		}
 	}
 	if data != nil {
 		return common.ErrEntityExisted(ipmodel.EntityName, errors.New("Ip exists"))

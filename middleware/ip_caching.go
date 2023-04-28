@@ -8,6 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/go-redis/redis/v8"
 	"github.com/goccy/go-json"
+	"time"
 )
 
 func IpCaching(appCtx component.AppContext) gin.HandlerFunc {
@@ -33,7 +34,7 @@ func IpCaching(appCtx component.AppContext) gin.HandlerFunc {
 			if err != nil {
 				panic(err)
 			}
-			myredis.SetNX(c.Request.Context(), "IP:"+ip, string(EncodeData), 10000)
+			myredis.SetNX(c.Request.Context(), "IP:"+ip, string(EncodeData), time.Minute*60)
 		} else if err != nil {
 			panic(err)
 		}

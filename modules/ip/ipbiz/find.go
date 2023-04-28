@@ -21,6 +21,9 @@ func NewFindBiz(store FindStore) *FindBiz {
 func (biz *FindBiz) Find(ctx context.Context, ip string) (*ipmodel.IP, error) {
 	value, err := biz.store.Find(ctx, map[string]interface{}{"ip": ip})
 	if err != nil {
+		if err == common.RecordNotFound {
+			return nil, common.ErrEntityNotFound(ipmodel.EntityName, err)
+		}
 		return nil, common.ErrCannotGetEntity(ipmodel.EntityName, err)
 	}
 	return value, nil

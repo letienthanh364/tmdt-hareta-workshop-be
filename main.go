@@ -62,7 +62,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	appCtx := component.NewAppContext(db, secretKey, pblocal.NewPubSub(), redis, mongoDB, mail, upload)
 	r := gin.Default()
 
-	r.Use(middleware.Recover(appCtx), middleware.AllowCORS(), middleware.RateLimit(appCtx))
+	r.Use(middleware.Recover(appCtx), middleware.AllowCORS(), middleware.RateLimit(appCtx), middleware.IpCaching(appCtx))
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"message": "pong",
