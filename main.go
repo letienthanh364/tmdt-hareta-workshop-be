@@ -58,7 +58,7 @@ func main() {
 }
 
 func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mailer.MailSender, upload uploadprovider.UploadProvider) error {
-	redis := appredis.NewRedis(common.RedisPort, "", 0)
+	redis := appredis.NewRedis(os.Getenv("RedisPort"), "", 0)
 	appCtx := component.NewAppContext(db, secretKey, pblocal.NewPubSub(), redis, mongoDB, mail, upload)
 	r := gin.Default()
 

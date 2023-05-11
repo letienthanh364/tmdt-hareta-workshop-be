@@ -13,12 +13,12 @@ type ItemModel struct {
 	Images          *common.Images `json:"images" gorm:"column:images"`
 	Description     string         `json:"description" gorm:"column:description"`
 	Collection      string         `json:"collection" gorm:"column:collection"`
-	Quantity        int            `json:"quantity" gorm:"quantity;default:0"`
-	SoldQuantity    int            `json:"sold_quantity" gorm:"sold_quantity"`
-	Event           int            `json:"event" gorm:"event"`
-	Type            string         `json:"type" gorm:"type"`
-	ProductLine     string         `json:"product_line" gorm:"product_line"`
-	Code            string         `json:"code" gorm:"code"`
+	Quantity        int            `json:"-" gorm:"column:quantity;default:0"`
+	SoldQuantity    int            `json:"-" gorm:"column:sold_quantity"`
+	Event           int            `json:"event" gorm:"column:event"`
+	Type            string         `json:"type" gorm:"column:type"`
+	ProductLine     string         `json:"product_line" gorm:"column:product_line"`
+	Code            string         `json:"code" gorm:"column:code"`
 	Logo            *common.Image  `json:"logo" gorm:"column:logo"`
 }
 
