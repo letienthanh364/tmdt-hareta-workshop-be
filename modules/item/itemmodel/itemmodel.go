@@ -13,8 +13,8 @@ type ItemModel struct {
 	Images          *common.Images `json:"images" gorm:"column:images"`
 	Description     string         `json:"description" gorm:"column:description"`
 	Collection      string         `json:"collection" gorm:"column:collection"`
-	Quantity        int            `json:"-" gorm:"column:quantity;default:0"`
-	SoldQuantity    int            `json:"-" gorm:"column:sold_quantity"`
+	Quantity        int            `json:"quantity" gorm:"column:quantity;default:0"`
+	SoldQuantity    int            `json:"sold_quantity" gorm:"column:sold_quantity"`
 	Event           int            `json:"event" gorm:"column:event"`
 	Type            string         `json:"type" gorm:"column:type"`
 	ProductLine     string         `json:"product_line" gorm:"column:product_line"`
@@ -23,7 +23,7 @@ type ItemModel struct {
 }
 
 func (u *ItemModel) Mask() {
-	u.GenUID(1)
+	u.GenUID(common.DbTypeItem)
 }
 func (ItemModel) TableName() string {
 	return "item"

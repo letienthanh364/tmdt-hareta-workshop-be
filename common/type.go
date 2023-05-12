@@ -7,12 +7,8 @@ import (
 )
 
 type SimpleItemModel struct {
-	SQLModel `json:",inline"`
-	Quantity int `json:"quantity"`
-}
-
-func (s *SimpleItemModel) Mask() {
-	s.GenUID(DbTypeItem)
+	ID       string `json:"id"`
+	Quantity int    `json:"quantity"`
 }
 
 type SimpleItems []SimpleItemModel
