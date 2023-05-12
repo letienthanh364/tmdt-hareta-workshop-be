@@ -86,6 +86,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	v1.POST("/change-password", usergin.ChangePassword(appCtx))
 	v1.POST("/like-item", itemlikegin.UserLikeItem(appCtx))
 	v1.POST("/unlike-item", itemlikegin.UserUnlikeItem(appCtx))
+	v1.GET("/list-item-by-ids", itemgin.ListItemByIds(appCtx)) // untest
 
 	// cart item
 	UserCart := v1.Group("/user/cart")
@@ -102,6 +103,6 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	Admin.POST("/upload-image", uploadgin.UpLoadImage(appCtx))
 	Admin.POST("/upload-image-for-item", itemgin.ImageUpload(appCtx))
 	Admin.POST("/delete-image-for-item", itemgin.ImageDelete(appCtx))
-	Admin.GET("/list-orders-by-status", ordergin.ListByStatus(appCtx))
+	Admin.GET("/list-orders-by-status", ordergin.ListByStatus(appCtx)) // untest
 	return r.Run()
 }
