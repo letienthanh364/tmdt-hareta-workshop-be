@@ -5,8 +5,10 @@ import "os"
 const (
 	DbTypeRestaurant = 1
 	DbTypeFood       = 2
-	DbTypeCategory   = 3
-	DbTypeUser       = 4
+	DbTypeItem
+	DbTypeOrder
+	DbTypeCategory = 3
+	DbTypeUser     = 4
 )
 
 var (

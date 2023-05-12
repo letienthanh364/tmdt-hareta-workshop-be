@@ -18,8 +18,8 @@ func NewListBiz(store ListStore) *ListBiz {
 	return &ListBiz{store: store}
 }
 
-func (s *ListBiz) ListItem(ctx context.Context, paging *common.Paging) ([]ordermodel.OrderModel, error) {
-	items, err := s.store.List(ctx, nil, paging)
+func (s *ListBiz) ListItem(ctx context.Context, paging *common.Paging, conditions map[string]interface{}) ([]ordermodel.OrderModel, error) {
+	items, err := s.store.List(ctx, conditions, paging)
 	if err != nil {
 		return nil, common.ErrCannotListEntity(ordermodel.EntityName, err)
 	}

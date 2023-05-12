@@ -40,11 +40,11 @@ func (j *arr) Value() (driver.Value, error) {
 
 type OrderModel struct {
 	common.SQLModel `json:",inline"`
-	ItemID          arr    `json:"-" gorm:"column:item_id"`
-	UserID          int    `json:"user_id" gorm:"column:user_id"`
-	Address         string `json:"address" gorm:"column:address"`
-	Phone           string `json:"phone" gorm:"column:phone"`
-	Email           string `json:"email" gorm:"column:email"`
+	Item            *common.SimpleItems `json:"item" gorm:"column:item_id"`
+	UserID          int                 `json:"user_id" gorm:"column:user_id"`
+	Address         string              `json:"address" gorm:"column:address"`
+	Phone           string              `json:"phone" gorm:"column:phone"`
+	Email           string              `json:"email" gorm:"column:email"`
 }
 
 func (s *OrderModel) Mask() {

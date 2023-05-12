@@ -10,6 +10,7 @@ import (
 	cartgin "demo/modules/cart/carttransport/gin"
 	itemgin "demo/modules/item/itemtransport/gin"
 	itemlikegin "demo/modules/item_like/transport/gin"
+	ordergin "demo/modules/order/ordertransport/gin"
 	uploadgin "demo/modules/upload/transport/gin"
 	usergin "demo/modules/user/transport/gin"
 	"demo/pubsub/pblocal"
@@ -101,6 +102,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	Admin.POST("/upload-image", uploadgin.UpLoadImage(appCtx))
 	Admin.POST("/upload-image-for-item", itemgin.ImageUpload(appCtx))
 	Admin.POST("/delete-image-for-item", itemgin.ImageDelete(appCtx))
+	Admin.GET("/list-orders-by-status", ordergin.ListByStatus(appCtx))
 
 	return r.Run()
 }
