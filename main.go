@@ -7,6 +7,7 @@ import (
 	"demo/components/uploadprovider"
 	"demo/mailer"
 	"demo/middleware"
+	usergin "demo/modules/user/transport/gin"
 	"demo/pubsub/pblocal"
 	"github.com/gin-gonic/gin"
 	"github.com/go-redis/redis/v8"
@@ -69,5 +70,8 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 			"message": "pong",
 		})
 	})
+
+	r.POST("/register", usergin.Register(appCtx))
+	r.POST("/login", usergin.Login(appCtx))
 	return r.Run()
 }
