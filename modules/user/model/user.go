@@ -22,19 +22,21 @@ type User struct {
 	Role            string        `json:"role" gorm:"column:role"`
 	Phone           string        `json:"phone" gorm:"column:phone"`
 	AvatarId        int64         `json:"avatar_id" gorm:"column:avatar_id"`
-	Avatar          *common.Image `json:"avatar"`
+	Avatar          *common.Image `json:"avatar" gorm:"-"`
 }
 
 type UserCreate struct {
-	Email string `json:"email" binding:"required"`
-	Name  string `json:"name" binding:"required"`
-
+	Email    string `json:"email" binding:"required"`
+	Name     string `json:"name" binding:"required"`
 	Password string `json:"password" binding:"required"`
 	Phone    string `json:"phone" binding:"required"`
 }
 type UserLogin struct {
-	Email    string `json:"username" binding:"required"`
+	Email    string `json:"email" binding:"required"`
 	Password string `json:"password" binding:"required"`
+}
+type UserLink struct {
+	Email string `json:"email" binding:"required"`
 }
 
 func (User) TableName() string {
@@ -65,5 +67,20 @@ var (
 		errors.New("username or password is invalid"),
 		"username or password is invalid",
 		"ErrUsernameOrPasswordInvalid",
+	)
+	ErrEmailVerified = common.NewCustomError(
+		errors.New("Email has been verified"),
+		"Email has been verified",
+		"ErrEmailVerified",
+	)
+	ErrWaitingForANewLink = common.NewCustomError(
+		errors.New("You have to wait for 1 minute to resend the link"),
+		"You have to wait for 1 minute to resend the link",
+		"ErrWaitingForANewLink",
+	)
+	ErrLinkIsInvalid = common.NewCustomError(
+		errors.New("Your link is invalid"),
+		"Your link is invalid",
+		"ErrLinkIsInvalid",
 	)
 )

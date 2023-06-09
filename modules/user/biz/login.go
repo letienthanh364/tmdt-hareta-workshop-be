@@ -7,6 +7,7 @@ import (
 	"demo/components/tokenprovider"
 	jwtprovider "demo/components/tokenprovider/jwt"
 	usermodel "demo/modules/user/model"
+	"fmt"
 )
 
 type loginStore interface {
@@ -28,14 +29,15 @@ func (biz *loginBiz) Login(ctx context.Context, data *usermodel.UserLogin, secre
 		}
 		return nil, common.ErrCannotGetEntity(usermodel.EntityName, err)
 	}
-	if item.Status != usermodel.StatusVerified {
-		return nil, usermodel.ErrEmailNotVerified
-	}
 
 	hash := sha256.New()
 	hash.Write([]byte(data.Password + item.Salt))
-	if item.Salt != string(hash.Sum(nil)) {
+	if item.Password != fmt.Sprintf("%x", hash.Sum(nil)) {
 		return nil, usermodel.ErrUsernameOrPasswordInvalid
+	}
+
+	if item.Status != usermodel.StatusVerified {
+		return nil, usermodel.ErrEmailNotVerified
 	}
 
 	tokenProvider := jwtprovider.NewTokenProvider(secretKey)

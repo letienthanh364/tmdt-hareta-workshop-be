@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"demo/common"
 	usermodel "demo/modules/user/model"
+	"fmt"
 )
 
 type userStore interface {
@@ -32,10 +33,12 @@ func (biz *userBiz) Register(ctx context.Context, user *usermodel.UserCreate) er
 	hash := sha256.New()
 	hash.Write([]byte(user.Password + salt))
 
+	fmt.Println(string(hash.Sum(nil)))
 	userCreate := usermodel.User{
 		Email:    user.Email,
-		Password: string(hash.Sum(nil)),
+		Password: fmt.Sprintf("%x", hash.Sum(nil)),
 		Salt:     salt,
+		Role:     "user",
 		Phone:    user.Phone,
 		AvatarId: 0,
 		Name:     user.Name,

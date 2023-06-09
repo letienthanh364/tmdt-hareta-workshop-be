@@ -5,6 +5,10 @@ import "os"
 const (
 	DbTypeUser = iota
 )
+const (
+	UserVerification     = "USER_VERIFICATION"
+	UserVerificationTime = "USER_VERIFICATION_TIME"
+)
 
 var (
 	Host     = "smtp.gmail.com"

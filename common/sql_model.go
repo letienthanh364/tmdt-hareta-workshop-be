@@ -7,7 +7,7 @@ const ShardId = 7022004
 type SQLModel struct {
 	Id        int        `json:"-" gorm:"column:id;"`
 	FakeId    *UID       `json:"id" gorm:"-"`
-	Status    int        `json:"status" gorm:"column:status;default:1;"`
+	Status    int        `json:"status" gorm:"column:status;default:0;"`
 	CreatedAt *time.Time `json:"created_at,omitempty" gorm:"created_at"`
 	UpdatedAt *time.Time `json:"updated_at,omitempty" gorm:"updated_at"`
 }

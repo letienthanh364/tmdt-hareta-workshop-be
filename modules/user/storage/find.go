@@ -8,7 +8,7 @@ import (
 )
 
 func (s *sqlStore) FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*usermodel.User, error) {
-	db := s.db.Table(usermodel.User{}.TableName()).Where("status != ?", usermodel.StatusDeleted).Where(condition)
+	db := s.db.Table(usermodel.User{}.TableName()).Where(condition)
 	for i := range moreInfo {
 		db = db.Preload(moreInfo[i])
 	}

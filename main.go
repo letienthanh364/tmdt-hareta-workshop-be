@@ -38,8 +38,7 @@ func main() {
 	}
 
 	db = db.Debug()
-	mail := mailer.NewMailSender(common.Host, common.Port)
-
+	mail := mailer.NewMailSender(common.Host, common.Port, os.Getenv("username"), os.Getenv("password"))
 	s3BucketName := os.Getenv("S3BucketName")
 	s3Region := os.Getenv("S3Region")
 	s3ApiKey := os.Getenv("S3ApiKey")
@@ -73,5 +72,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 
 	r.POST("/register", usergin.Register(appCtx))
 	r.POST("/login", usergin.Login(appCtx))
+	r.POST("/send-verification-code", usergin.SendLink(appCtx))
+	r.GET("/check-verification-code/:id", usergin.CheckLink(appCtx))
 	return r.Run()
 }
