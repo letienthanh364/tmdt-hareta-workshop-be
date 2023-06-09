@@ -3,20 +3,14 @@ package common
 import "os"
 
 const (
-	DbTypeRestaurant = 1
-	DbTypeFood       = 2
-	DbTypeItem
-	DbTypeOrder
-	DbTypeCategory = 3
-	DbTypeUser     = 4
+	DbTypeUser = iota
 )
 
 var (
-	Host      = "smtp.gmail.com"
-	Port      = "587"
-	RedisPort = "localhost:6379"
-	Username  = os.Getenv("username")
-	Password  = os.Getenv("password")
+	Host     = "smtp.gmail.com"
+	Port     = "587"
+	Username = os.Getenv("username")
+	Password = os.Getenv("password")
 )
 
 const (

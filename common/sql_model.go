@@ -2,6 +2,8 @@ package common
 
 import "time"
 
+const ShardId = 7022004
+
 type SQLModel struct {
 	Id        int        `json:"-" gorm:"column:id;"`
 	FakeId    *UID       `json:"id" gorm:"-"`
@@ -11,6 +13,6 @@ type SQLModel struct {
 }
 
 func (m *SQLModel) GenUID(dbType int) {
-	uid := NewUID(uint32(m.Id), dbType, 1)
+	uid := NewUID(uint32(m.Id), dbType, ShardId)
 	m.FakeId = &uid
 }
