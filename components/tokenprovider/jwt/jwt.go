@@ -1,8 +1,8 @@
-package jwt
+package jwtprovider
 
 import (
-	tokenprovider "demo/components/tokenprovider"
-	"github.com/dgrijalva/jwt-go"
+	"demo/components/tokenprovider"
+	"github.com/golang-jwt/jwt/v5"
 	"time"
 )
 
@@ -10,61 +10,53 @@ type jwtProvider struct {
 	secret string
 }
 
-func NewTokenJWTProvider(secret string) *jwtProvider {
+func NewTokenProvider(secret string) *jwtProvider {
 	return &jwtProvider{secret: secret}
 }
 
-type myClaims struct {
+type CustomClaim struct {
 	Payload tokenprovider.TokenPayload `json:"payload"`
-	jwt.StandardClaims
+	jwt.RegisteredClaims
 }
 
-func (j *jwtProvider) Generate(data tokenprovider.TokenPayload, expiry int) (*tokenprovider.Token, error) {
-	// generate the JWT
-	t := jwt.NewWithClaims(jwt.SigningMethodHS256, myClaims{
-		data,
-		jwt.StandardClaims{
-			ExpiresAt: time.Now().Local().Add(time.Second * time.Duration(expiry)).Unix(),
-			IssuedAt:  time.Now().Local().Unix(),
+func (s *jwtProvider) Generate(data tokenprovider.TokenPayload, expiry int) (*tokenprovider.Token, error) {
+	NewClaim := jwt.NewWithClaims(jwt.SigningMethodHS256, CustomClaim{
+		Payload: data,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Local().Add(time.Second * time.Duration(expiry))),
+			IssuedAt:  jwt.NewNumericDate(time.Now().Local()),
 		},
 	})
-
-	myToken, err := t.SignedString([]byte(j.secret))
+	token, err := NewClaim.SignedString([]byte(s.secret))
 	if err != nil {
 		return nil, err
 	}
 
-	// return the token
 	return &tokenprovider.Token{
-		Token:   myToken,
-		Expiry:  expiry,
+		Token:   token,
 		Created: time.Now(),
+		Expiry:  expiry,
 	}, nil
 }
 
-func (j *jwtProvider) Validate(myToken string) (*tokenprovider.TokenPayload, error) {
-	res, err := jwt.ParseWithClaims(myToken, &myClaims{}, func(token *jwt.Token) (interface{}, error) {
-		return []byte(j.secret), nil
+func (s *jwtProvider) Validate(token string) (*tokenprovider.TokenPayload, error) {
+	res, err := jwt.ParseWithClaims(token, &CustomClaim{}, func(token *jwt.Token) (interface{}, error) {
+		return []byte(s.secret), nil
 	})
 
 	if err != nil {
 		return nil, tokenprovider.ErrInvalidToken
 	}
 
-	// validate the token
 	if !res.Valid {
 		return nil, tokenprovider.ErrInvalidToken
 	}
 
-	claims, ok := res.Claims.(*myClaims)
+	claims, ok := res.Claims.(*CustomClaim)
 	if !ok {
 		return nil, tokenprovider.ErrInvalidToken
 	}
 
 	// return the token
 	return &claims.Payload, nil
-}
-
-func (j *jwtProvider) String() string {
-	return "JWT implement Provider"
 }

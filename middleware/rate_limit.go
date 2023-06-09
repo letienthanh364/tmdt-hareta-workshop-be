@@ -14,7 +14,7 @@ const rateLimit = 40
 
 func RateLimit(appCtx component.AppContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		rdc := appCtx.GetRedis().Redis
+		rdc := appCtx.GetRedis()
 
 		ip := c.ClientIP()
 		key := fmt.Sprintf("LIMIT_RATE_IP_%s", ip)
