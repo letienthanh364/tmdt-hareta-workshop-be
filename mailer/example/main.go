@@ -33,8 +33,6 @@ func main() {
 		Subject:  "hello toan le day",
 		Body:     "test",
 		Receiver: "thanhthaofirecrush@gmail.com",
-		Username: "toan.le3008biot@hcmut.edu.vn",
-		Password: "oktofnfqqmfhledm",
 	}
 	if err := Sender.SendMail(data); err != nil {
 		log.Fatalln(err)

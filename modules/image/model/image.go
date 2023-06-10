@@ -1,0 +1,33 @@
+package imagemodel
+
+import (
+	"demo/common"
+	"errors"
+)
+
+const EntityName = "image"
+
+type Image struct {
+	common.SQLModel `json:",inline"`
+	URL             string `json:"url" binding:"required" gorm:"column:url"`
+	Width           int    `json:"width" gorm:"column:width"`
+	Height          int    `json:"height" gorm:"column:height"`
+	CloudName       string `json:"cloud_name" gorm:"column:cloud_name"`
+	Extension       string `json:"extension" gorm:"column:extension"`
+}
+
+func (Image) TableName() string {
+	return "image"
+}
+func (s *Image) Mask(isAdmin bool) {
+	s.GenUID(common.DbTypeImage)
+}
+
+var (
+	ErrCannotFindImage   = common.NewCustomError(errors.New("Cannot find the image"), "Cannot find the image", "ErrCannotFindImage")
+	ErrCannotUploadImage = common.NewCustomError(
+		errors.New("Cannot image the image"),
+		"Cannot image the image",
+		"ErrCannotUploadImage",
+	)
+)

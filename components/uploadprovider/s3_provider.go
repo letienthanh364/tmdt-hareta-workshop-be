@@ -3,7 +3,7 @@ package uploadprovider
 import (
 	"bytes"
 	"context"
-	"demo/common"
+	imagemodel "demo/modules/image/model"
 	"fmt"
 	"github.com/aws/aws-sdk-go/aws"
 	"github.com/aws/aws-sdk-go/aws/credentials"
@@ -48,7 +48,7 @@ func NewS3Provider(bucketName string, region string, apiKey string, secret strin
 	return provider
 }
 
-func (provider *s3Provider) SaveFileUploaded(ctx context.Context, data []byte, dst string) (*common.Image, error) {
+func (provider *s3Provider) SaveFileUploaded(ctx context.Context, data []byte, dst string) (*imagemodel.Image, error) {
 	fileBytes := bytes.NewReader(data)
 	fileType := http.DetectContentType(data)
 
@@ -64,7 +64,7 @@ func (provider *s3Provider) SaveFileUploaded(ctx context.Context, data []byte, d
 		return nil, err
 	}
 
-	img := &common.Image{
+	img := &imagemodel.Image{
 		URL:       fmt.Sprintf("%s/%s", provider.domain, dst),
 		CloudName: "s3",
 	}

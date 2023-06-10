@@ -3,7 +3,8 @@ package uploadgin
 import (
 	"demo/common"
 	component "demo/components"
-	uploadbiz "demo/modules/upload/biz"
+	uploadbiz "demo/modules/image/biz"
+	imagestorage "demo/modules/image/storage"
 	"github.com/gin-gonic/gin"
 	"net/http"
 )
@@ -22,8 +23,9 @@ func UpLoadImage(appCtx component.AppContext) gin.HandlerFunc {
 			panic(common.ErrInternal(err))
 		}
 
+		store := imagestorage.NewSQLStore(appCtx.GetMainDBConnection())
 		imgStore := appCtx.UploadProvider()
-		biz := uploadbiz.NewUploadBiz(imgStore)
+		biz := uploadbiz.NewUploadBiz(store, imgStore)
 		data, err := biz.Upload(c.Request.Context(), dataBytes, file.Filename)
 
 		c.JSON(http.StatusOK, common.SimpleSuccessResponse(data))

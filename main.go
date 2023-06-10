@@ -7,6 +7,7 @@ import (
 	"demo/components/uploadprovider"
 	"demo/mailer"
 	"demo/middleware"
+	userstorage "demo/modules/user/storage"
 	usergin "demo/modules/user/transport/gin"
 	"demo/pubsub/pblocal"
 	"github.com/gin-gonic/gin"
@@ -74,5 +75,11 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	r.POST("/login", usergin.Login(appCtx))
 	r.POST("/send-verification-code", usergin.SendLink(appCtx))
 	r.GET("/check-verification-code/:id", usergin.CheckLink(appCtx))
+
+	store := userstorage.NewSQLStore(appCtx.GetMainDBConnection())
+	Auth := r.Group("/auth", middleware.RequiredAuth(appCtx, store))
+	{
+		Auth.GET("/", usergin.)
+	}
 	return r.Run()
 }

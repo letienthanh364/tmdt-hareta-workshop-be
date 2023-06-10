@@ -4,6 +4,7 @@ import "os"
 
 const (
 	DbTypeUser = iota
+	DbTypeImage
 )
 const (
 	UserVerification     = "USER_VERIFICATION"

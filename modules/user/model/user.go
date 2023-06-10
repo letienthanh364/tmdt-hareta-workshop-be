@@ -2,6 +2,7 @@ package usermodel
 
 import (
 	"demo/common"
+	"demo/modules/image/model"
 	"errors"
 )
 
@@ -15,14 +16,14 @@ const (
 
 type User struct {
 	common.SQLModel `json:",inline"`
-	Name            string        `json:"name" column:"name"`
-	Email           string        `json:"email" gorm:"column:email"`
-	Password        string        `json:"password" gorm:"column:password"`
-	Salt            string        `json:"salt"`
-	Role            string        `json:"role" gorm:"column:role"`
-	Phone           string        `json:"phone" gorm:"column:phone"`
-	AvatarId        int64         `json:"avatar_id" gorm:"column:avatar_id"`
-	Avatar          *common.Image `json:"avatar" gorm:"-"`
+	Name            string            `json:"name" column:"name"`
+	Email           string            `json:"email" gorm:"column:email"`
+	Password        string            `json:"password" gorm:"column:password"`
+	Salt            string            `json:"salt"`
+	Role            string            `json:"role" gorm:"column:role"`
+	Phone           string            `json:"phone" gorm:"column:phone"`
+	AvatarId        int64             `json:"avatar_id" gorm:"column:avatar_id"`
+	Avatar          *imagemodel.Image `json:"avatar" gorm:"references:AvatarId;foreignKey:Id"`
 }
 
 type UserCreate struct {
