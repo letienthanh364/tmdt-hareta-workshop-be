@@ -65,7 +65,7 @@ func (provider *s3Provider) SaveFileUploaded(ctx context.Context, data []byte, d
 	}
 
 	img := &imagemodel.Image{
-		URL:       fmt.Sprintf("%s/%s", provider.domain, dst),
+		URL:       fmt.Sprintf("https://%s/%s", provider.domain, dst),
 		CloudName: "s3",
 	}
 

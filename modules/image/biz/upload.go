@@ -5,6 +5,7 @@ import (
 	"demo/common"
 	"demo/components/uploadprovider"
 	imagemodel "demo/modules/image/model"
+	"log"
 )
 
 type uploadStore interface {
@@ -22,6 +23,7 @@ func NewUploadBiz(store uploadStore, provider uploadprovider.UploadProvider) *up
 func (s *uploadBiz) Upload(ctx context.Context, data []byte, fileName string) (*imagemodel.Image, error) {
 	img, err := s.provider.SaveFileUploaded(ctx, data, "image/"+fileName)
 	if err != nil {
+		log.Print(err)
 		return nil, imagemodel.ErrCannotUploadImage
 	}
 	if err := s.store.Create(ctx, img); err != nil {

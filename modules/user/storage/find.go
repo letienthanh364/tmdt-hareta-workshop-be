@@ -4,12 +4,14 @@ import (
 	"context"
 	"demo/common"
 	usermodel "demo/modules/user/model"
+	"fmt"
 	"gorm.io/gorm"
 )
 
 func (s *sqlStore) FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*usermodel.User, error) {
 	db := s.db.Table(usermodel.User{}.TableName()).Where(condition)
 	for i := range moreInfo {
+		fmt.Println(moreInfo[i])
 		db = db.Preload(moreInfo[i])
 	}
 	var data usermodel.User

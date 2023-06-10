@@ -18,9 +18,9 @@ type User struct {
 	common.SQLModel `json:",inline"`
 	Name            string            `json:"name" column:"name"`
 	Email           string            `json:"email" gorm:"column:email"`
-	Password        string            `json:"password" gorm:"column:password"`
-	Salt            string            `json:"salt"`
-	Role            string            `json:"role" gorm:"column:role"`
+	Password        string            `json:"-" gorm:"column:password"`
+	Salt            string            `json:"-"`
+	Role            string            `json:"-" gorm:"column:role"`
 	Phone           string            `json:"phone" gorm:"column:phone"`
 	AvatarId        int64             `json:"avatar_id" gorm:"column:avatar_id"`
 	Avatar          *imagemodel.Image `json:"avatar" gorm:"references:AvatarId;foreignKey:Id"`
@@ -50,17 +50,17 @@ func (s *User) Mask(isAdmin bool) {
 
 var (
 	ErrUsernameExisted = common.NewCustomError(
-		errors.New("Username Existed"),
+		errors.New("username Existed"),
 		"Username Existed",
 		"ErrUsernameExisted",
 	)
 	ErrEmailExisted = common.NewCustomError(
-		errors.New("Email Existed"),
+		errors.New("email Existed"),
 		"Email Existed",
 		"ErrEmailExisted",
 	)
 	ErrEmailNotVerified = common.NewCustomError(
-		errors.New("Email is not verified"),
+		errors.New("email is not verified"),
 		"Email is not verified",
 		"ErrEmailNotVerified",
 	)
@@ -70,17 +70,17 @@ var (
 		"ErrUsernameOrPasswordInvalid",
 	)
 	ErrEmailVerified = common.NewCustomError(
-		errors.New("Email has been verified"),
+		errors.New("email has been verified"),
 		"Email has been verified",
 		"ErrEmailVerified",
 	)
 	ErrWaitingForANewLink = common.NewCustomError(
-		errors.New("You have to wait for 1 minute to resend the link"),
+		errors.New("you have to wait for 1 minute to resend the link"),
 		"You have to wait for 1 minute to resend the link",
 		"ErrWaitingForANewLink",
 	)
 	ErrLinkIsInvalid = common.NewCustomError(
-		errors.New("Your link is invalid"),
+		errors.New("your link is invalid"),
 		"Your link is invalid",
 		"ErrLinkIsInvalid",
 	)

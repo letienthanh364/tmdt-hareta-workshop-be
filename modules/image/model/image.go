@@ -26,8 +26,8 @@ func (s *Image) Mask(isAdmin bool) {
 var (
 	ErrCannotFindImage   = common.NewCustomError(errors.New("Cannot find the image"), "Cannot find the image", "ErrCannotFindImage")
 	ErrCannotUploadImage = common.NewCustomError(
-		errors.New("Cannot image the image"),
-		"Cannot image the image",
+		errors.New("Cannot upload the image"),
+		"Cannot upload the image",
 		"ErrCannotUploadImage",
 	)
 )

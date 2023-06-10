@@ -1,4 +1,4 @@
-package uploadgin
+package imagegin
 
 import (
 	"demo/common"
@@ -27,6 +27,10 @@ func UpLoadImage(appCtx component.AppContext) gin.HandlerFunc {
 		imgStore := appCtx.UploadProvider()
 		biz := uploadbiz.NewUploadBiz(store, imgStore)
 		data, err := biz.Upload(c.Request.Context(), dataBytes, file.Filename)
+
+		if err != nil {
+			panic(err)
+		}
 
 		c.JSON(http.StatusOK, common.SimpleSuccessResponse(data))
 	}
