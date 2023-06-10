@@ -39,6 +39,11 @@ type UserLogin struct {
 type UserLink struct {
 	Email string `json:"email" binding:"required"`
 }
+type UserChangePassword struct {
+	OldPassword        string `json:"old_password" binding:"required"`
+	NewPassword        string `json:"new_password" binding:"required"`
+	ConfirmNewPassword string `json:"confirm_new_password" binding:"required"`
+}
 
 func (User) TableName() string {
 	return "user"
@@ -83,5 +88,15 @@ var (
 		errors.New("your link is invalid"),
 		"Your link is invalid",
 		"ErrLinkIsInvalid",
+	)
+	ErrNewPasswordIsInvalid = common.NewCustomError(
+		errors.New("your new password is not matched"),
+		"Your new password is not matched",
+		"ErrNewPasswordIsInvalid",
+	)
+	ErrOldPasswordIsInvalid = common.NewCustomError(
+		errors.New("your old password is incorrect"),
+		"Your old password is incorrect",
+		"ErrOldPasswordIsInvalid",
 	)
 )

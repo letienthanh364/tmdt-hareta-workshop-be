@@ -20,7 +20,7 @@ func Login(appCtx component.AppContext) gin.HandlerFunc {
 		secretKey := appCtx.SecretKey()
 		store := userstorage.NewSQLStore(db)
 		biz := userbiz.NewLoginBiz(store)
-		token, err := biz.Login(c.Request.Context(), &data, secretKey)
+		token, err := biz.Login(c.Request.Context(), &data, secretKey, appCtx.GetRedis())
 		if err != nil {
 			panic(err)
 		}

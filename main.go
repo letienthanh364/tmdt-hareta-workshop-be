@@ -77,7 +77,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	r.POST("/send-verification-code", usergin.SendLink(appCtx))
 	r.GET("/check-verification-code/:id", usergin.CheckLink(appCtx))
 
-	image := r.Group("/image")
+	image := r.Group("/image", middleware.RequiredAdminAuth(appCtx))
 	{
 		image.POST("/upload", imagegin.UpLoadImage(appCtx))
 	}
@@ -86,6 +86,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	Auth := r.Group("/auth", middleware.RequiredAuth(appCtx, store))
 	{
 		Auth.GET("/", usergin.GetMe(appCtx))
+		Auth.POST("/change-password", usergin.ChangePassword(appCtx))
 	}
 	return r.Run()
 }

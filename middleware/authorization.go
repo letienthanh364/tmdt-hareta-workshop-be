@@ -6,6 +6,7 @@ import (
 	component "demo/components"
 	jwtprovider "demo/components/tokenprovider/jwt"
 	usermodel "demo/modules/user/model"
+	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"strings"
@@ -36,10 +37,9 @@ func extractTokenFromHeaderString(s string) (string, error) {
 
 func RequiredAuth(appCtx component.AppContext, authStore authStore) func(c *gin.Context) {
 	tokenProvider := jwtprovider.NewTokenProvider(appCtx.SecretKey())
-
+	rdc := appCtx.GetRedis()
 	return func(c *gin.Context) {
 		token, err := extractTokenFromHeaderString(c.GetHeader("Authorization"))
-
 		if err != nil {
 			panic(err)
 		}
@@ -50,6 +50,13 @@ func RequiredAuth(appCtx component.AppContext, authStore authStore) func(c *gin.
 		}
 
 		id, err := common.FromBase58(payload.UserId)
+		res, err := rdc.Exists(c.Request.Context(), fmt.Sprintf("%s_%d_%s", common.UserSessionId, id.GetLocalID(), payload.SessionID)).Result()
+		if err != nil {
+			panic(common.ErrInternal(err))
+		}
+		if res != 1 {
+			panic(common.ErrNoPermission(errors.New("your session has been expired")))
+		}
 
 		user, err := authStore.FindDataWithCondition(c.Request.Context(), map[string]interface{}{"id": id.GetLocalID()}, "Avatar")
 

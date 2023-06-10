@@ -12,7 +12,9 @@ func GetMe(appCtx component.AppContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		user := c.MustGet(common.CurrentUser).(*usermodel.User)
 		user.Mask(false)
-		user.Avatar.Mask(false)
+		if user.Avatar != nil {
+			user.Avatar.Mask(false)
+		}
 		c.JSON(http.StatusOK, common.SimpleSuccessResponse(user))
 	}
 }

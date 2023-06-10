@@ -5,10 +5,12 @@ import "os"
 const (
 	DbTypeUser = iota
 	DbTypeImage
+	DbTypeItem
 )
 const (
 	UserVerification     = "USER_VERIFICATION"
 	UserVerificationTime = "USER_VERIFICATION_TIME"
+	UserSessionId        = "USER_SESSION_ID"
 )
 
 var (
