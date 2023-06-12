@@ -6,6 +6,7 @@ const (
 	DbTypeUser = iota
 	DbTypeImage
 	DbTypeItem
+	DbTypeItemImage
 )
 const (
 	UserVerification     = "USER_VERIFICATION"

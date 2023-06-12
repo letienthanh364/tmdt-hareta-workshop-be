@@ -17,6 +17,7 @@ type Item struct {
 	Name            string `json:"name" gorm:"column:name"`
 	Category        string `json:"category" gorm:"column:category"`
 	Quantity        int64  `json:"quantity" gorm:"column:name"`
+	Discount        int64  `json:"discount" gorm:"column:discount"`
 	Description     string `json:"description" gorm:"column:description"`
 	Collection      string `json:"collection" gorm:"column:collection"`
 	Type            string `json:"type" gorm:"column:type"`
@@ -28,6 +29,7 @@ type Item struct {
 type ItemCreate struct {
 	Name        string `json:"name" binding:"required"`
 	Category    string `json:"category" binding:"required"`
+	Discount    int64  `json:"discount" gorm:"column:discount"`
 	Quantity    int64  `json:"quantity" binding:"required"`
 	Description string `json:"description" binding:"required"`
 	Collection  string `json:"collection" binding:"required"`
@@ -45,6 +47,7 @@ type ItemList struct {
 	common.Paging
 }
 type ItemUpdate struct {
+	Status      int    `json:"status"  gorm:"column:status"`
 	Id          string `json:"id" gorm:"-"`
 	Name        string `json:"name" gorm:"column:name"`
 	Category    string `json:"category" gorm:"column:category"`
@@ -54,6 +57,7 @@ type ItemUpdate struct {
 	Type        string `json:"type" gorm:"column:type"`
 	Price       int64  `json:"price" gorm:"column:price"`
 	ProductLine string `json:"product_line" gorm:"column:product_line"`
+	Discount    int64  `json:"discount" gorm:"column:discount"`
 }
 
 func (s *ItemList) FulFill() {

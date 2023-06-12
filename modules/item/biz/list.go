@@ -41,6 +41,9 @@ func (biz *listBiz) List(ctx context.Context, paging *common.Paging, data *itemm
 	}
 	for i := range res {
 		res[i].Mask(false)
+		if res[i].Quantity == 0 {
+			res[i].Status = itemmodel.StatusOutOfStock
+		}
 	}
 	if len(res) > 0 {
 		paging.NextCursor = res[len(res)-1].FakeId.String()

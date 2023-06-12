@@ -1,0 +1,30 @@
+package itemimagebiz
+
+import (
+	"context"
+	"demo/common"
+	imagemodel "demo/modules/image/model"
+	itemimagemodel "demo/modules/item_image/model"
+)
+
+type listStore interface {
+	List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, moreInfo ...string) ([]itemimagemodel.ItemImage, error)
+}
+type listBiz struct {
+	store listStore
+}
+
+func (biz *listBiz) List(ctx context.Context, data *itemimagemodel.ItemList) ([]imagemodel.Image, error) {
+	id, err := common.FromBase58(data.Id)
+	if err != nil {
+		return nil, common.ErrInvalidRequest(err)
+	}
+	res, err := biz.store.List(ctx, &data.Paging, map[string]interface{}{"item_id": id.GetLocalID()}, "Image")
+
+	ans := make([]imagemodel.Image, len(res))
+	for i := range res {
+		ans[i] = *res[i].Image
+		ans[i].Mask(false)
+	}
+	return ans, nil
+}
