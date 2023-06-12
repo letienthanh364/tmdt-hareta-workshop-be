@@ -1,24 +1,60 @@
 package itemmodel
 
-import "demo/common"
+import (
+	"demo/common"
+	"math"
+)
 
 const EntityName = "Item"
+const (
+	StatusActive = iota
+	StatusDeleted
+	StatusOutOfStock
+)
 
 type Item struct {
 	common.SQLModel `json:",inline"`
 	Name            string `json:"name" gorm:"column:name"`
+	Category        string `json:"category" gorm:"column:category"`
 	Quantity        int64  `json:"quantity" gorm:"column:name"`
 	Description     string `json:"description" gorm:"column:description"`
 	Collection      string `json:"collection" gorm:"column:collection"`
+	Type            string `json:"type" gorm:"column:type"`
+	Price           int64  `json:"price" gorm:"column:price"`
+	LikeCount       int64  `json:"like_count" gorm:"column:like_count"`
+	ProductLine     string `json:"product_line" gorm:"column:product_line"`
 }
 
 type ItemCreate struct {
 	Name        string `json:"name" binding:"required"`
+	Category    string `json:"category" binding:"required"`
 	Quantity    int64  `json:"quantity" binding:"required"`
 	Description string `json:"description" binding:"required"`
 	Collection  string `json:"collection" binding:"required"`
+	Type        string `json:"type" binding:"required"`
+	Price       int64  `json:"price" binding:"required"`
+	ProductLine string `json:"product_line" binding:"required"`
+}
+type ItemList struct {
+	Category    *string `json:"category" form:"category"`
+	Collection  *string `json:"collection" form:"collection"`
+	Type        *string `json:"type" form:"type"`
+	ProductLine *string `json:"product_line" form:"product_line"`
+	LowerPrice  *int64  `json:"lower_price" form:"lower_price"`
+	UpperPrice  *int64  `json:"upper_price" form:"upper_price"`
+	common.Paging
 }
 
+func (s *ItemList) FulFill() {
+	if s.LowerPrice == nil {
+		s.LowerPrice = new(int64)
+		*s.LowerPrice = 0
+	}
+	if s.UpperPrice == nil {
+		s.UpperPrice = new(int64)
+		*s.UpperPrice = math.MaxInt64
+	}
+}
 func (Item) TableName() string {
 	return "item"
 }

@@ -1,0 +1,49 @@
+package itembiz
+
+import (
+	"context"
+	"demo/common"
+	itemmodel "demo/modules/item/model"
+)
+
+type listStore interface {
+	List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, lowerPrice, upperPrice int64, moreInfo ...string) ([]itemmodel.Item, error)
+}
+type listBiz struct {
+	store listStore
+}
+
+func NewListBiz(store listStore) *listBiz {
+	return &listBiz{store: store}
+}
+
+func (biz *listBiz) List(ctx context.Context, paging *common.Paging, data *itemmodel.ItemList) ([]itemmodel.Item, error) {
+	conditions := map[string]interface{}{
+		"type":         data.Type,
+		"collection":   data.Collection,
+		"category":     data.Category,
+		"product_line": data.ProductLine,
+	}
+	if paging == nil {
+		paging.Page = 1
+		paging.Limit = 50
+	}
+	data.FulFill()
+	paging.Fulfill()
+	for key, value := range conditions {
+		if value.(*string) == nil {
+			delete(conditions, key)
+		}
+	}
+	res, err := biz.store.List(ctx, paging, conditions, *data.LowerPrice, *data.UpperPrice)
+	if err != nil {
+		return nil, common.ErrCannotListEntity(itemmodel.EntityName, err)
+	}
+	for i := range res {
+		res[i].Mask(false)
+	}
+	if len(res) > 0 {
+		paging.NextCursor = res[len(res)-1].FakeId.String()
+	}
+	return res, nil
+}

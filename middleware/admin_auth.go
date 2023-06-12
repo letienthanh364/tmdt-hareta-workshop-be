@@ -13,6 +13,7 @@ func RequiredAdminAuth(appCtx component.AppContext) gin.HandlerFunc {
 		user := c.MustGet(common.CurrentUser).(*usermodel.User)
 		if user.Role == "admin" {
 			c.Next()
+			return
 		}
 		panic(common.ErrNoPermission(errors.New("you dont have permission")))
 	}

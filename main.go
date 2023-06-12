@@ -8,6 +8,7 @@ import (
 	"demo/mailer"
 	"demo/middleware"
 	imagegin "demo/modules/image/transport/gin"
+	itemgin "demo/modules/item/transport/gin"
 	userstorage "demo/modules/user/storage"
 	usergin "demo/modules/user/transport/gin"
 	"demo/pubsub/pblocal"
@@ -87,6 +88,16 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	{
 		Auth.GET("/", usergin.GetMe(appCtx))
 		Auth.POST("/change-password", usergin.ChangePassword(appCtx))
+	}
+
+	AuthItem := Auth.Group("/item", middleware.RequiredAdminAuth(appCtx))
+	{
+		AuthItem.POST("/", itemgin.Create(appCtx))
+	}
+
+	Item := r.Group("/item")
+	{
+		Item.POST("/", itemgin.List(appCtx))
 	}
 	return r.Run()
 }
