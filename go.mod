@@ -6,6 +6,7 @@ require (
 	github.com/aws/aws-sdk-go v1.44.223 // indirect
 	github.com/btcsuite/btcutil v1.0.2 // indirect
 	github.com/dgrijalva/jwt-go v3.2.0+incompatible // indirect
+	github.com/fatih/structs v1.1.0 // indirect
 	github.com/gin-gonic/gin v1.8.2 // indirect
 	github.com/go-playground/locales v0.14.1 // indirect
 	github.com/go-redis/cache/v8 v8.4.4 // indirect

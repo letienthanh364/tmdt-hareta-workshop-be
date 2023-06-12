@@ -44,6 +44,17 @@ type ItemList struct {
 	UpperPrice  *int64  `json:"upper_price" form:"upper_price"`
 	common.Paging
 }
+type ItemUpdate struct {
+	Id          string `json:"id" gorm:"-"`
+	Name        string `json:"name" gorm:"column:name"`
+	Category    string `json:"category" gorm:"column:category"`
+	Quantity    int64  `json:"quantity" gorm:"column:name"`
+	Description string `json:"description" gorm:"column:description"`
+	Collection  string `json:"collection" gorm:"column:collection"`
+	Type        string `json:"type" gorm:"column:type"`
+	Price       int64  `json:"price" gorm:"column:price"`
+	ProductLine string `json:"product_line" gorm:"column:product_line"`
+}
 
 func (s *ItemList) FulFill() {
 	if s.LowerPrice == nil {
@@ -56,6 +67,9 @@ func (s *ItemList) FulFill() {
 	}
 }
 func (Item) TableName() string {
+	return "item"
+}
+func (ItemUpdate) TableName() string {
 	return "item"
 }
 

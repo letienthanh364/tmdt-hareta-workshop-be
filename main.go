@@ -93,6 +93,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	AuthItem := Auth.Group("/item", middleware.RequiredAdminAuth(appCtx))
 	{
 		AuthItem.POST("/", itemgin.Create(appCtx))
+		AuthItem.PUT("/", itemgin.Update(appCtx))
 	}
 
 	Item := r.Group("/item")
