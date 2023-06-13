@@ -78,13 +78,13 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	r.POST("/login", usergin.Login(appCtx))
 	r.POST("/send-verification-code", usergin.SendLink(appCtx))
 	r.GET("/check-verification-code/:id", usergin.CheckLink(appCtx))
+	store := userstorage.NewSQLStore(appCtx.GetMainDBConnection())
 
-	image := r.Group("/image", middleware.RequiredAdminAuth(appCtx))
+	image := r.Group("/image", middleware.RequiredAuth(appCtx, store), middleware.RequiredAdminAuth(appCtx))
 	{
 		image.POST("/upload", imagegin.UpLoadImage(appCtx))
 	}
 
-	store := userstorage.NewSQLStore(appCtx.GetMainDBConnection())
 	Auth := r.Group("/auth", middleware.RequiredAuth(appCtx, store))
 	{
 		Auth.GET("/", usergin.GetMe(appCtx))

@@ -29,5 +29,8 @@ func (biz *listBiz) List(ctx context.Context, data *itemimagemodel.ItemList) ([]
 		ans[i] = *res[i].Image
 		ans[i].Mask(false)
 	}
+	if len(ans) > 0 {
+		data.NextCursor = ans[len(ans)-1].FakeId.String()
+	}
 	return ans, nil
 }

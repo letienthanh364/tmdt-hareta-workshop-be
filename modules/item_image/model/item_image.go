@@ -8,8 +8,8 @@ import (
 
 type ItemImage struct {
 	common.SQLModel
-	ItemId  int64             `json:"item_id" gorm:"column:item_id"`
-	ImageId int64             `json:"image_id" gorm:"image_id"`
+	ItemId  int64             `json:"-" gorm:"column:item_id"`
+	ImageId int64             `json:"-" gorm:"image_id"`
 	Item    *itemmodel.Item   `json:"item" gorm:"references:ItemId;foreignKey:Id"`
 	Image   *imagemodel.Image `json:"image" gorm:"references:ImageId;foreignKey:Id"`
 }
@@ -21,7 +21,7 @@ type ItemDelete struct {
 	Id string `json:"id" binding:"required"`
 }
 type ItemList struct {
-	Id            string `json:"id" binding:"required"`
+	Id            string `json:"id" form:"id" binding:"required"`
 	common.Paging `json:",inline"`
 }
 

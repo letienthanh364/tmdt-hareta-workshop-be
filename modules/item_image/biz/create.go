@@ -3,20 +3,25 @@ package itemimagebiz
 import (
 	"context"
 	"demo/common"
+	imagemodel "demo/modules/image/model"
 	itemimagemodel "demo/modules/item_image/model"
 )
 
 type createStore interface {
 	Create(ctx context.Context, data *itemimagemodel.ItemImage) error
 }
-
+type imageCreateStore interface {
+	FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*imagemodel.Image, error)
+}
 type createBiz struct {
-	store createStore
+	store            createStore
+	imageCreateStore imageCreateStore
 }
 
-func NewCreateBiz(store createStore) *createBiz {
+func NewCreateBiz(store createStore, imageCreateStore imageCreateStore) *createBiz {
 	return &createBiz{
-		store: store,
+		store:            store,
+		imageCreateStore: imageCreateStore,
 	}
 }
 
@@ -25,10 +30,19 @@ func (biz *createBiz) Create(ctx context.Context, data *itemimagemodel.ItemCreat
 	if err != nil {
 		return nil, common.ErrInvalidRequest(err)
 	}
-	imageId, err := common.FromBase58(data.ItemId)
+	imageId, err := common.FromBase58(data.ImageId)
 	if err != nil {
 		return nil, common.ErrInvalidRequest(err)
 	}
+
+	_, err = biz.imageCreateStore.FindDataWithCondition(ctx, map[string]interface{}{"id": imageId.GetLocalID()})
+	if err != nil {
+		if err == common.RecordNotFound {
+			return nil, common.ErrEntityNotFound(imagemodel.EntityName, err)
+		}
+		return nil, common.ErrCannotGetEntity(imagemodel.EntityName, err)
+	}
+
 	dataCreate := itemimagemodel.ItemImage{
 		ItemId:  int64(itemId.GetLocalID()),
 		ImageId: int64(imageId.GetLocalID()),
