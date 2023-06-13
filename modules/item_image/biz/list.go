@@ -14,6 +14,9 @@ type listBiz struct {
 	store listStore
 }
 
+func NewListBiz(store listStore) *listBiz {
+	return &listBiz{store: store}
+}
 func (biz *listBiz) List(ctx context.Context, data *itemimagemodel.ItemList) ([]imagemodel.Image, error) {
 	id, err := common.FromBase58(data.Id)
 	if err != nil {

@@ -9,6 +9,7 @@ import (
 	"demo/middleware"
 	imagegin "demo/modules/image/transport/gin"
 	itemgin "demo/modules/item/transport/gin"
+	itemimagegin "demo/modules/item_image/transport/gin"
 	userstorage "demo/modules/user/storage"
 	usergin "demo/modules/user/transport/gin"
 	"demo/pubsub/pblocal"
@@ -94,6 +95,13 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	{
 		AuthItem.POST("/", itemgin.Create(appCtx))
 		AuthItem.PUT("/", itemgin.Update(appCtx))
+	}
+
+	ItemImage := Auth.Group("/item-image")
+	{
+		ItemImage.POST("/", itemimagegin.Create(appCtx))
+		ItemImage.GET("/", itemimagegin.List(appCtx))
+		ItemImage.DELETE("/", itemimagegin.Delete(appCtx))
 	}
 
 	Item := r.Group("/item")
