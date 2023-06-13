@@ -7,6 +7,7 @@ import (
 	"demo/components/uploadprovider"
 	"demo/mailer"
 	"demo/middleware"
+	cartgin "demo/modules/cart/transport/gin"
 	imagegin "demo/modules/image/transport/gin"
 	itemgin "demo/modules/item/transport/gin"
 	itemimagegin "demo/modules/item_image/transport/gin"
@@ -107,6 +108,11 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	Item := r.Group("/item")
 	{
 		Item.POST("/", itemgin.List(appCtx))
+	}
+
+	Cart := Auth.Group("/cart")
+	{
+		Cart.POST("/", cartgin.Create(appCtx))
 	}
 	return r.Run()
 }

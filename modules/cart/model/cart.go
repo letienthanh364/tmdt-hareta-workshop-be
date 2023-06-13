@@ -4,6 +4,7 @@ import (
 	"demo/common"
 	itemmodel "demo/modules/item/model"
 	usermodel "demo/modules/user/model"
+	"errors"
 )
 
 const EntityName = "cart"
@@ -14,11 +15,16 @@ const (
 
 type Cart struct {
 	common.SQLModel `json:",inline"`
-	UserId          int64           `json:"user_id" gorm:"column:user_id"`
-	ItemId          int64           `json:"item_id" gorm:"column:item_id"`
+	UserId          int64           `json:"-" gorm:"column:user_id"`
+	ItemId          int64           `json:"-" gorm:"column:item_id"`
 	Quantity        int64           `json:"quantity" gorm:"column:quantity"`
 	User            *usermodel.User `json:"-" gorm:"references:UserId;foreignKey:Id;"`
 	Item            *itemmodel.Item `json:"item" gorm:"references:ItemId;foreignKey:Id;"`
+}
+
+type CartCreate struct {
+	ItemId   string `json:"item_id"`
+	Quantity int64  `json:"quantity"`
 }
 
 func (Cart) TableName() string {
@@ -28,3 +34,11 @@ func (Cart) TableName() string {
 func (s *Cart) Mask(isAdmin bool) {
 	s.GenUID(common.DbTypeCart)
 }
+
+var (
+	ErrQuantityExceed = common.NewCustomError(
+		errors.New("your quantity exceed the item store"),
+		"your quantity exceed the item store",
+		"ErrQuantityExceed",
+	)
+)
