@@ -115,6 +115,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 		Cart.POST("/", cartgin.Create(appCtx))
 		Cart.DELETE("/", cartgin.Delete(appCtx))
 		Cart.GET("/", cartgin.List(appCtx))
+		Cart.PUT("/", cartgin.Update(appCtx))
 	}
 	return r.Run()
 }
