@@ -4,11 +4,10 @@ import (
 	"context"
 	"demo/common"
 	cartmodel "demo/modules/cart/model"
-	itemmodel "demo/modules/item/model"
 )
 
 func (s *sqlStore) List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, moreInfo ...string) ([]cartmodel.Cart, error) {
-	db := s.db.Table(itemmodel.Item{}.TableName()).Where(conditions)
+	db := s.db.Table(cartmodel.Cart{}.TableName()).Where(conditions)
 	if err := db.Count(&paging.Total).Error; err != nil {
 		return nil, common.ErrDB(err)
 	}
