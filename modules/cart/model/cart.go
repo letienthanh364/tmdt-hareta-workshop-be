@@ -23,8 +23,11 @@ type Cart struct {
 }
 
 type CartCreate struct {
-	ItemId   string `json:"item_id"`
-	Quantity int64  `json:"quantity"`
+	ItemId   string `json:"item_id" binding:"required"`
+	Quantity int64  `json:"quantity" binding:"required"`
+}
+type CartDelete struct {
+	Id string `json:"id" binding:"required"`
 }
 
 func (Cart) TableName() string {

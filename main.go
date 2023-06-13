@@ -113,6 +113,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	Cart := Auth.Group("/cart")
 	{
 		Cart.POST("/", cartgin.Create(appCtx))
+		Cart.DELETE("/", cartgin.Delete(appCtx))
 	}
 	return r.Run()
 }
