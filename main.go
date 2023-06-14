@@ -123,6 +123,7 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 	{
 		UserLikeItem.POST("/", userlikeitemgin.Create(appCtx))
 		UserLikeItem.DELETE("/", userlikeitemgin.Delete(appCtx))
+		UserLikeItem.GET("/", userlikeitemgin.ListLikedItem(appCtx))
 	}
 	return r.Run()
 }

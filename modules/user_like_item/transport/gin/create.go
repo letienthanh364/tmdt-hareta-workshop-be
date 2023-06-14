@@ -19,13 +19,18 @@ func Create(appCtx component.AppContext) gin.HandlerFunc {
 			panic(common.ErrInvalidRequest(err))
 		}
 		db := appCtx.GetMainDBConnection()
+		db = db.Begin()
 		store := userlikeitemstorage.NewSQLStore(db)
 		itemStore := itemstorage.NewSQLStore(db)
 		biz := userlikeitembiz.NewLikeBiz(store, itemStore)
 		user := c.MustGet(common.CurrentUser).(*usermodel.User)
 
 		if err := biz.Like(c.Request.Context(), user, &data); err != nil {
+			db.Rollback()
 			panic(err)
+		}
+		if err := db.Commit().Error; err != nil {
+			panic(common.ErrInternal(err))
 		}
 		c.JSON(http.StatusOK, common.SimpleSuccessResponse("success"))
 	}
