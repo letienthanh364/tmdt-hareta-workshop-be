@@ -3,6 +3,7 @@ package itemgin
 import (
 	"demo/common"
 	component "demo/components"
+	imagestorage "demo/modules/image/storage"
 	itembiz "demo/modules/item/biz"
 	itemmodel "demo/modules/item/model"
 	itemstorage "demo/modules/item/storage"
@@ -18,7 +19,8 @@ func Create(appCtx component.AppContext) gin.HandlerFunc {
 		}
 		db := appCtx.GetMainDBConnection()
 		store := itemstorage.NewSQLStore(db)
-		biz := itembiz.NewCreateBiz(store)
+		imgStore := imagestorage.NewSQLStore(db)
+		biz := itembiz.NewCreateBiz(store, imgStore)
 		res, err := biz.Create(c.Request.Context(), &data)
 		if err != nil {
 			panic(err)

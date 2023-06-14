@@ -35,7 +35,7 @@ func (biz *listBiz) List(ctx context.Context, paging *common.Paging, data *itemm
 			delete(conditions, key)
 		}
 	}
-	res, err := biz.store.List(ctx, paging, conditions, *data.LowerPrice, *data.UpperPrice)
+	res, err := biz.store.List(ctx, paging, conditions, *data.LowerPrice, *data.UpperPrice, "Avatar")
 	if err != nil {
 		return nil, common.ErrCannotListEntity(itemmodel.EntityName, err)
 	}
@@ -43,6 +43,9 @@ func (biz *listBiz) List(ctx context.Context, paging *common.Paging, data *itemm
 		res[i].Mask(false)
 		if res[i].Quantity == 0 {
 			res[i].Status = itemmodel.StatusOutOfStock
+		}
+		if res[i].Avatar != nil {
+			res[i].Avatar.Mask(false)
 		}
 	}
 	if len(res) > 0 {

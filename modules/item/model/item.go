@@ -2,6 +2,7 @@ package itemmodel
 
 import (
 	"demo/common"
+	imagemodel "demo/modules/image/model"
 	"math"
 )
 
@@ -14,28 +15,31 @@ const (
 
 type Item struct {
 	common.SQLModel `json:",inline"`
-	Name            string `json:"name" gorm:"column:name"`
-	Category        string `json:"category" gorm:"column:category"`
-	Quantity        int64  `json:"quantity" gorm:"column:name"`
-	Discount        int64  `json:"discount" gorm:"column:discount"`
-	Description     string `json:"description" gorm:"column:description"`
-	Collection      string `json:"collection" gorm:"column:collection"`
-	Type            string `json:"type" gorm:"column:type"`
-	Price           int64  `json:"price" gorm:"column:price"`
-	LikeCount       int64  `json:"like_count" gorm:"column:like_count"`
-	ProductLine     string `json:"product_line" gorm:"column:product_line"`
+	Name            string            `json:"name" gorm:"column:name"`
+	Category        string            `json:"category" gorm:"column:category"`
+	Quantity        int64             `json:"quantity" gorm:"column:quantity"`
+	Discount        int64             `json:"discount" gorm:"column:discount"`
+	Description     string            `json:"description" gorm:"column:description"`
+	Collection      string            `json:"collection" gorm:"column:collection"`
+	Type            string            `json:"type" gorm:"column:type"`
+	Price           int64             `json:"price" gorm:"column:price"`
+	LikeCount       int64             `json:"like_count" gorm:"column:like_count"`
+	ProductLine     string            `json:"product_line" gorm:"column:product_line"`
+	AvatarId        int64             `json:"-" gorm:"column:avatar_id"`
+	Avatar          *imagemodel.Image `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
 }
 
 type ItemCreate struct {
 	Name        string `json:"name" binding:"required"`
 	Category    string `json:"category" binding:"required"`
-	Discount    int64  `json:"discount" gorm:"column:discount"`
+	Discount    int64  `json:"discount,omitempty"`
 	Quantity    int64  `json:"quantity" binding:"required"`
 	Description string `json:"description" binding:"required"`
 	Collection  string `json:"collection" binding:"required"`
 	Type        string `json:"type" binding:"required"`
 	Price       int64  `json:"price" binding:"required"`
 	ProductLine string `json:"product_line" binding:"required"`
+	AvatarId    string `json:"avatar_id" binding:"required"`
 }
 type ItemList struct {
 	Category    *string `json:"category" form:"category"`
@@ -58,6 +62,7 @@ type ItemUpdate struct {
 	Price       int64  `json:"price" gorm:"column:price"`
 	ProductLine string `json:"product_line" gorm:"column:product_line"`
 	Discount    int64  `json:"discount" gorm:"column:discount"`
+	AvatarId    string `json:"avatar_id" binding:"required" gorm:"column:avatar_id"`
 }
 
 func (s *ItemList) FulFill() {

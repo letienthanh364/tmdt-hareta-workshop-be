@@ -3,22 +3,38 @@ package itembiz
 import (
 	"context"
 	"demo/common"
+	imagemodel "demo/modules/image/model"
 	itemmodel "demo/modules/item/model"
 )
 
 type createStore interface {
 	Create(ctx context.Context, data *itemmodel.Item) error
 }
-
+type imageStore interface {
+	FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*imagemodel.Image, error)
+}
 type createBiz struct {
-	store createStore
+	store    createStore
+	imgStore imageStore
 }
 
-func NewCreateBiz(store createStore) *createBiz {
-	return &createBiz{store: store}
+func NewCreateBiz(store createStore, imgStore imageStore) *createBiz {
+	return &createBiz{store: store, imgStore: imgStore}
 }
 
 func (biz *createBiz) Create(ctx context.Context, data *itemmodel.ItemCreate) (*itemmodel.Item, error) {
+	avatarId, err := common.FromBase58(data.AvatarId)
+	if err != nil {
+		return nil, common.ErrInvalidRequest(err)
+	}
+
+	_, err = biz.imgStore.FindDataWithCondition(ctx, map[string]interface{}{"id": avatarId.GetLocalID()})
+	if err != nil {
+		if err == common.RecordNotFound {
+			return nil, common.ErrEntityNotFound(imagemodel.EntityName, err)
+		}
+		return nil, common.ErrCannotGetEntity(imagemodel.EntityName, err)
+	}
 	createData := itemmodel.Item{
 		Name:        data.Name,
 		Category:    data.Category,
@@ -29,6 +45,7 @@ func (biz *createBiz) Create(ctx context.Context, data *itemmodel.ItemCreate) (*
 		Price:       data.Price,
 		LikeCount:   0,
 		ProductLine: data.ProductLine,
+		AvatarId:    int64(avatarId.GetLocalID()),
 	}
 	if err := biz.store.Create(ctx, &createData); err != nil {
 		return nil, common.ErrCannotCreateEntity(itemmodel.EntityName, err)
