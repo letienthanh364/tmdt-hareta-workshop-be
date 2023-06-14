@@ -49,6 +49,10 @@ func (biz *likeBiz) Like(ctx context.Context, user *usermodel.User, data *userli
 	item, err := biz.itemStore.FindDataWithCondition(ctx, map[string]interface{}{
 		"id": itemId.GetLocalID(),
 	})
+
+	if item.Status == itemmodel.StatusDeleted {
+		return common.ErrEntityDeleted(itemmodel.EntityName, errors.New("item has been deleted"))
+	}
 	if err != nil {
 		if err == common.RecordNotFound {
 			return common.ErrEntityNotFound(itemmodel.EntityName, err)

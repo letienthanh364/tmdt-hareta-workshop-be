@@ -27,15 +27,19 @@ func (biz *listLikedItemBiz) ListLikedItem(ctx context.Context, user *usermodel.
 			Limit: 50,
 		}
 	}
-	res, err := biz.store.List(ctx, paging, map[string]interface{}{"user_id": user.Id}, "Item")
+	res, err := biz.store.List(ctx, paging, map[string]interface{}{"user_id": user.Id}, "Item", "Item.Avatar")
 	if err != nil {
 		return nil, common.ErrCannotListEntity(userlikeitemmodel.EntityName, err)
 	}
 
-	ans := make([]itemmodel.Item, len(res))
+	ans := make([]itemmodel.Item, 0)
 	for i := range res {
-		ans[i] = *res[i].Item
-		ans[i].Mask(false)
+		if res[i].Item.Status == itemmodel.StatusDeleted {
+			continue
+		}
+		ans = append(ans, *res[i].Item)
+		ans[len(ans)-1].Mask(false)
+		ans[len(ans)-1].Avatar.Mask(false)
 	}
 	if len(ans) > 0 {
 		paging.NextCursor = ans[len(ans)-1].FakeId.String()

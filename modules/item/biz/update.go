@@ -22,6 +22,11 @@ func (biz *updateBiz) Update(ctx context.Context, data *itemmodel.ItemUpdate) er
 	if err != nil {
 		return common.ErrInvalidRequest(err)
 	}
+	avtId, err := common.FromBase58(data.AvatarFakeId)
+	if err != nil {
+		return common.ErrInvalidRequest(err)
+	}
+	data.AvatarId = int64(avtId.GetLocalID())
 	if err := biz.store.Update(ctx, map[string]interface{}{"id": id.GetLocalID()}, data); err != nil {
 		return common.ErrCannotUpdateEntity(itemmodel.EntityName, err)
 	}
