@@ -13,6 +13,7 @@ import (
 	itemimagegin "demo/modules/item_image/transport/gin"
 	userstorage "demo/modules/user/storage"
 	usergin "demo/modules/user/transport/gin"
+	userlikeitemgin "demo/modules/user_like_item/transport/gin"
 	"demo/pubsub/pblocal"
 	"github.com/gin-gonic/gin"
 	"github.com/go-redis/redis/v8"
@@ -116,6 +117,12 @@ func runService(db *gorm.DB, secretKey string, mongoDB *mongo.Client, mail *mail
 		Cart.DELETE("/", cartgin.Delete(appCtx))
 		Cart.GET("/", cartgin.List(appCtx))
 		Cart.PUT("/", cartgin.Update(appCtx))
+	}
+
+	UserLikeItem := Auth.Group("/user-like-item")
+	{
+		UserLikeItem.POST("/", userlikeitemgin.Create(appCtx))
+		UserLikeItem.DELETE("/", userlikeitemgin.Delete(appCtx))
 	}
 	return r.Run()
 }

@@ -1,4 +1,4 @@
-package userlikteitemmodel
+package userlikeitemmodel
 
 import (
 	"demo/common"
@@ -22,6 +22,9 @@ func (UserLikeItem) TableName() string {
 }
 
 type UserLikeItemCreate struct {
+	ItemId string `json:"item_id" binding:"required"`
+}
+type UserLikeItemDelete struct {
 	ItemId string `json:"item_id" binding:"required"`
 }
 

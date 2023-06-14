@@ -3,10 +3,10 @@ package userlikeitemstorage
 import (
 	"context"
 	"demo/common"
-	userlikteitemmodel "demo/modules/user_like_item/model"
+	userlikeitemmodel "demo/modules/user_like_item/model"
 )
 
-func (s *sqlStore) Create(ctx context.Context, data *userlikteitemmodel.UserLikeItem) error {
+func (s *sqlStore) Create(ctx context.Context, data *userlikeitemmodel.UserLikeItem) error {
 	db := s.db
 	if err := db.Create(data).Error; err != nil {
 		return common.ErrDB(err)

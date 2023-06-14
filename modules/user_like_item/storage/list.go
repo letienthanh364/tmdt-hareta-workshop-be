@@ -3,11 +3,11 @@ package userlikeitemstorage
 import (
 	"context"
 	"demo/common"
-	userlikteitemmodel "demo/modules/user_like_item/model"
+	userlikeitemmodel "demo/modules/user_like_item/model"
 )
 
-func (s *sqlStore) List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, moreInfo ...string) ([]userlikteitemmodel.UserLikeItem, error) {
-	db := s.db.Table(userlikteitemmodel.UserLikeItem{}.TableName()).Where(conditions)
+func (s *sqlStore) List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, moreInfo ...string) ([]userlikeitemmodel.UserLikeItem, error) {
+	db := s.db.Table(userlikeitemmodel.UserLikeItem{}.TableName()).Where(conditions)
 	if err := db.Count(&paging.Total).Error; err != nil {
 		return nil, common.ErrDB(err)
 	}
@@ -18,7 +18,7 @@ func (s *sqlStore) List(ctx context.Context, paging *common.Paging, conditions m
 	} else {
 		db = db.Offset((paging.Page - 1) * paging.Limit)
 	}
-	result := make([]userlikteitemmodel.UserLikeItem, 0)
+	result := make([]userlikeitemmodel.UserLikeItem, 0)
 	for i := range moreInfo {
 		db = db.Preload(moreInfo[i])
 	}
