@@ -2,8 +2,8 @@ package itembiz
 
 import (
 	"context"
-	"demo/common"
-	itemmodel "demo/modules/item/model"
+	"hareta/common"
+	itemmodel "hareta/modules/item/model"
 )
 
 type listStore interface {

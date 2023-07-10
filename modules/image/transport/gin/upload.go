@@ -1,15 +1,17 @@
 package imagegin
 
 import (
-	"demo/common"
-	component "demo/components"
-	uploadbiz "demo/modules/image/biz"
-	imagestorage "demo/modules/image/storage"
 	"github.com/gin-gonic/gin"
+	goservice "github.com/leductoan3082004/go-sdk"
+	"github.com/leductoan3082004/go-sdk/plugin/aws"
+	"gorm.io/gorm"
+	"hareta/common"
+	uploadbiz "hareta/modules/image/biz"
+	imagestorage "hareta/modules/image/storage"
 	"net/http"
 )
 
-func UpLoadImage(appCtx component.AppContext) gin.HandlerFunc {
+func UpLoadImage(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		file, err := c.FormFile("file")
 
@@ -23,9 +25,11 @@ func UpLoadImage(appCtx component.AppContext) gin.HandlerFunc {
 			panic(common.ErrInternal(err))
 		}
 
-		store := imagestorage.NewSQLStore(appCtx.GetMainDBConnection())
-		imgStore := appCtx.UploadProvider()
-		biz := uploadbiz.NewUploadBiz(store, imgStore)
+		db := sc.MustGet(common.PluginGorm).(*gorm.DB)
+		store := imagestorage.NewSQLStore(db)
+		uploadProvider := sc.MustGet(common.PluginAws).(aws.S3)
+
+		biz := uploadbiz.NewUploadBiz(store, uploadProvider)
 		data, err := biz.Upload(c.Request.Context(), dataBytes, file.Filename)
 
 		if err != nil {

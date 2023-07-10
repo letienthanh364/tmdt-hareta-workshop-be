@@ -1,23 +1,25 @@
 package userlikeitemgin
 
 import (
-	"demo/common"
-	component "demo/components"
-	usermodel "demo/modules/user/model"
-	userlikeitembiz "demo/modules/user_like_item/biz"
-	userlikeitemmodel "demo/modules/user_like_item/model"
-	userlikeitemstorage "demo/modules/user_like_item/storage"
 	"github.com/gin-gonic/gin"
+	goservice "github.com/leductoan3082004/go-sdk"
+	"gorm.io/gorm"
+	"hareta/common"
+	usermodel "hareta/modules/user/model"
+	userlikeitembiz "hareta/modules/user_like_item/biz"
+	userlikeitemmodel "hareta/modules/user_like_item/model"
+	userlikeitemstorage "hareta/modules/user_like_item/storage"
 	"net/http"
 )
 
-func Delete(appCtx component.AppContext) gin.HandlerFunc {
+func Delete(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var data userlikeitemmodel.UserLikeItemDelete
 		if err := c.ShouldBind(&data); err != nil {
 			panic(common.ErrInvalidRequest(err))
 		}
-		db := appCtx.GetMainDBConnection()
+		db := sc.MustGet(common.PluginGorm).(*gorm.DB)
+
 		store := userlikeitemstorage.NewSQLStore(db)
 		biz := userlikeitembiz.NewDeleteBiz(store)
 		user := c.MustGet(common.CurrentUser).(*usermodel.User)

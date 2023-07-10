@@ -2,10 +2,10 @@ package cartbiz
 
 import (
 	"context"
-	"demo/common"
-	cartmodel "demo/modules/cart/model"
-	itemmodel "demo/modules/item/model"
-	usermodel "demo/modules/user/model"
+	"hareta/common"
+	cartmodel "hareta/modules/cart/model"
+	itemmodel "hareta/modules/item/model"
+	usermodel "hareta/modules/user/model"
 )
 
 type updateStore interface {

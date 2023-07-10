@@ -1,7 +1,7 @@
 package main
 
 import (
-	"demo/mailer"
+	"hareta/mailer"
 	"log"
 )
 

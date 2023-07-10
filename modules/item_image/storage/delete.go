@@ -2,8 +2,8 @@ package itemimagestorage
 
 import (
 	"context"
-	"demo/common"
-	itemimagemodel "demo/modules/item_image/model"
+	"hareta/common"
+	itemimagemodel "hareta/modules/item_image/model"
 )
 
 func (s *sqlStore) DeleteWithCondition(ctx context.Context, conditions map[string]interface{}) error {

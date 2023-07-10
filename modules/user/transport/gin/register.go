@@ -1,22 +1,24 @@
 package usergin
 
 import (
-	"demo/common"
-	component "demo/components"
-	userbiz "demo/modules/user/biz"
-	usermodel "demo/modules/user/model"
-	userstorage "demo/modules/user/storage"
 	"github.com/gin-gonic/gin"
+	goservice "github.com/leductoan3082004/go-sdk"
+	"gorm.io/gorm"
+	"hareta/common"
+	userbiz "hareta/modules/user/biz"
+	usermodel "hareta/modules/user/model"
+	userstorage "hareta/modules/user/storage"
 	"net/http"
 )
 
-func Register(appCtx component.AppContext) gin.HandlerFunc {
+func Register(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var data usermodel.UserCreate
 		if err := c.ShouldBind(&data); err != nil {
 			panic(common.ErrInvalidRequest(err))
 		}
-		db := appCtx.GetMainDBConnection()
+		db := sc.MustGet(common.PluginGorm).(*gorm.DB)
+
 		store := userstorage.NewSQLStore(db)
 		biz := userbiz.NewUserBiz(store)
 		if err := biz.Register(c.Request.Context(), &data); err != nil {

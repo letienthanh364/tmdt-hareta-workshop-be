@@ -1,23 +1,24 @@
 package itemgin
 
 import (
-	"demo/common"
-	component "demo/components"
-	imagestorage "demo/modules/image/storage"
-	itembiz "demo/modules/item/biz"
-	itemmodel "demo/modules/item/model"
-	itemstorage "demo/modules/item/storage"
 	"github.com/gin-gonic/gin"
+	goservice "github.com/leductoan3082004/go-sdk"
+	"gorm.io/gorm"
+	"hareta/common"
+	imagestorage "hareta/modules/image/storage"
+	itembiz "hareta/modules/item/biz"
+	itemmodel "hareta/modules/item/model"
+	itemstorage "hareta/modules/item/storage"
 	"net/http"
 )
 
-func Create(appCtx component.AppContext) gin.HandlerFunc {
+func Create(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var data itemmodel.ItemCreate
 		if err := c.ShouldBind(&data); err != nil {
 			panic(common.ErrInvalidRequest(err))
 		}
-		db := appCtx.GetMainDBConnection()
+		db := sc.MustGet(common.PluginGorm).(*gorm.DB)
 		store := itemstorage.NewSQLStore(db)
 		imgStore := imagestorage.NewSQLStore(db)
 		biz := itembiz.NewCreateBiz(store, imgStore)

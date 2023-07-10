@@ -1,8 +1,8 @@
 package imagemodel
 
 import (
-	"demo/common"
 	"errors"
+	"hareta/common"
 )
 
 const EntityName = "image"

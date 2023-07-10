@@ -3,12 +3,11 @@ package userbiz
 import (
 	"context"
 	"crypto/sha256"
-	"demo/common"
-	"demo/components/tokenprovider"
-	jwtprovider "demo/components/tokenprovider/jwt"
-	usermodel "demo/modules/user/model"
 	"fmt"
-	"github.com/go-redis/redis/v8"
+	"github.com/leductoan3082004/go-sdk/plugin/tokenprovider"
+	"github.com/redis/go-redis/v9"
+	"hareta/common"
+	usermodel "hareta/modules/user/model"
 )
 
 type loginStore interface {
@@ -22,7 +21,7 @@ type loginBiz struct {
 func NewLoginBiz(store loginStore) *loginBiz {
 	return &loginBiz{store: store}
 }
-func (biz *loginBiz) Login(ctx context.Context, data *usermodel.UserLogin, secretKey string, rdc *redis.Client) (*tokenprovider.Token, error) {
+func (biz *loginBiz) Login(ctx context.Context, data *usermodel.UserLogin, tokenProvider tokenprovider.Provider, rdc *redis.Client) (*tokenprovider.Token, error) {
 	item, err := biz.store.FindDataWithCondition(ctx, map[string]interface{}{"email": data.Email})
 	if err != nil {
 		if err == common.RecordNotFound {
@@ -41,7 +40,6 @@ func (biz *loginBiz) Login(ctx context.Context, data *usermodel.UserLogin, secre
 		return nil, usermodel.ErrEmailNotVerified
 	}
 
-	tokenProvider := jwtprovider.NewTokenProvider(secretKey)
 	item.Mask(false)
 	sessionId := common.GenSalt(20)
 	payload := tokenprovider.TokenPayload{

@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"demo/components/asyncjob"
+	"hareta/components/asyncjob"
 	"log"
 	"time"
 )

@@ -2,10 +2,10 @@ package userstorage
 
 import (
 	"context"
-	"demo/common"
-	usermodel "demo/modules/user/model"
 	"fmt"
 	"gorm.io/gorm"
+	"hareta/common"
+	usermodel "hareta/modules/user/model"
 )
 
 func (s *sqlStore) FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*usermodel.User, error) {

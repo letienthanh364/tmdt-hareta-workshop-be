@@ -2,8 +2,8 @@ package itemimagebiz
 
 import (
 	"context"
-	"demo/common"
-	itemimagemodel "demo/modules/item_image/model"
+	"hareta/common"
+	itemimagemodel "hareta/modules/item_image/model"
 )
 
 type deleteStore interface {

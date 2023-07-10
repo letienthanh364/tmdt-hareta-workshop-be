@@ -1,24 +1,27 @@
 package usergin
 
 import (
-	"demo/common"
-	component "demo/components"
-	userbiz "demo/modules/user/biz"
-	usermodel "demo/modules/user/model"
-	userstorage "demo/modules/user/storage"
 	"github.com/gin-gonic/gin"
+	goservice "github.com/leductoan3082004/go-sdk"
+	mailplugin "github.com/leductoan3082004/go-sdk/plugin/mailer"
+	"github.com/redis/go-redis/v9"
+	"gorm.io/gorm"
+	"hareta/common"
+	userbiz "hareta/modules/user/biz"
+	usermodel "hareta/modules/user/model"
+	userstorage "hareta/modules/user/storage"
 	"net/http"
 )
 
-func SendLink(appCtx component.AppContext) gin.HandlerFunc {
+func SendLink(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var data usermodel.UserLink
 		if err := c.ShouldBind(&data); err != nil {
 			panic(common.ErrInvalidRequest(err))
 		}
-		mail := appCtx.GetMail()
-		db := appCtx.GetMainDBConnection()
-		rdc := appCtx.GetRedis()
+		mail := sc.MustGet(common.PluginMailer).(mailplugin.MailEngine)
+		db := sc.MustGet(common.PluginGorm).(*gorm.DB)
+		rdc := sc.MustGet(common.PluginRedis).(*redis.Client)
 		store := userstorage.NewSQLStore(db)
 		biz := userbiz.NewSendLinkBiz(store)
 		if err := biz.SendLink(c.Request.Context(), data.Email, mail, rdc); err != nil {

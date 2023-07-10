@@ -1,19 +1,22 @@
 package usergin
 
 import (
-	"demo/common"
-	component "demo/components"
-	userbiz "demo/modules/user/biz"
-	userstorage "demo/modules/user/storage"
 	"github.com/gin-gonic/gin"
+	goservice "github.com/leductoan3082004/go-sdk"
+	"github.com/redis/go-redis/v9"
+	"gorm.io/gorm"
+	"hareta/common"
+	userbiz "hareta/modules/user/biz"
+	userstorage "hareta/modules/user/storage"
 	"net/http"
 )
 
-func CheckLink(appCtx component.AppContext) gin.HandlerFunc {
+func CheckLink(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		link := c.Param("id")
-		db := appCtx.GetMainDBConnection()
-		rdc := appCtx.GetRedis()
+		db := sc.MustGet(common.PluginGorm).(*gorm.DB)
+
+		rdc := sc.MustGet(common.PluginRedis).(*redis.Client)
 		store := userstorage.NewSQLStore(db)
 		biz := userbiz.NewCheckLinkBiz(store)
 		if err := biz.CheckLink(c.Request.Context(), rdc, link); err != nil {

@@ -1,22 +1,23 @@
 package itemgin
 
 import (
-	"demo/common"
-	component "demo/components"
-	itembiz "demo/modules/item/biz"
-	itemmodel "demo/modules/item/model"
-	itemstorage "demo/modules/item/storage"
 	"github.com/gin-gonic/gin"
+	goservice "github.com/leductoan3082004/go-sdk"
+	"gorm.io/gorm"
+	"hareta/common"
+	itembiz "hareta/modules/item/biz"
+	itemmodel "hareta/modules/item/model"
+	itemstorage "hareta/modules/item/storage"
 	"net/http"
 )
 
-func List(appCtx component.AppContext) gin.HandlerFunc {
+func List(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var data itemmodel.ItemList
 		if err := c.ShouldBind(&data); err != nil {
 			panic(common.ErrInvalidRequest(err))
 		}
-		db := appCtx.GetMainDBConnection()
+		db := sc.MustGet(common.PluginGorm).(*gorm.DB)
 		store := itemstorage.NewSQLStore(db)
 		biz := itembiz.NewListBiz(store)
 		res, err := biz.List(c.Request.Context(), &data.Paging, &data)

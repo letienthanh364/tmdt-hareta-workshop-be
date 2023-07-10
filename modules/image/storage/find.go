@@ -2,9 +2,9 @@ package imagestorage
 
 import (
 	"context"
-	"demo/common"
-	imagemodel "demo/modules/image/model"
 	"gorm.io/gorm"
+	"hareta/common"
+	imagemodel "hareta/modules/image/model"
 )
 
 func (s *sqlStore) FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*imagemodel.Image, error) {

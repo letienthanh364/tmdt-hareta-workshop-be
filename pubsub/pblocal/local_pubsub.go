@@ -2,8 +2,8 @@ package pblocal
 
 import (
 	"context"
-	"demo/common"
-	"demo/pubsub"
+	"hareta/common"
+	"hareta/pubsub"
 	"log"
 	"sync"
 )

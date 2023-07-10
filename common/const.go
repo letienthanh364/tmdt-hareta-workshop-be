@@ -15,6 +15,14 @@ const (
 	UserSessionId        = "USER_SESSION_ID"
 )
 
+const (
+	PluginAws    = "aws"
+	PluginGorm   = "mysql"
+	PluginJwt    = "jwt"
+	PluginMailer = "mail"
+	PluginRedis  = "redis"
+)
+
 var (
 	Host     = "smtp.gmail.com"
 	Port     = "587"

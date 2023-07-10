@@ -1,26 +1,30 @@
 package usergin
 
 import (
-	"demo/common"
-	component "demo/components"
-	userbiz "demo/modules/user/biz"
-	usermodel "demo/modules/user/model"
-	userstorage "demo/modules/user/storage"
 	"github.com/gin-gonic/gin"
+	goservice "github.com/leductoan3082004/go-sdk"
+	"github.com/leductoan3082004/go-sdk/plugin/tokenprovider"
+	"github.com/redis/go-redis/v9"
+	"gorm.io/gorm"
+	"hareta/common"
+	userbiz "hareta/modules/user/biz"
+	usermodel "hareta/modules/user/model"
+	userstorage "hareta/modules/user/storage"
 	"net/http"
 )
 
-func Login(appCtx component.AppContext) gin.HandlerFunc {
+func Login(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var data usermodel.UserLogin
 		if err := c.ShouldBind(&data); err != nil {
 			panic(common.ErrInvalidRequest(err))
 		}
-		db := appCtx.GetMainDBConnection()
-		secretKey := appCtx.SecretKey()
+		db := sc.MustGet(common.PluginGorm).(*gorm.DB)
+		rdc := sc.MustGet(common.PluginRedis).(*redis.Client)
+		tokenProvider := sc.MustGet(common.PluginJwt).(tokenprovider.Provider)
 		store := userstorage.NewSQLStore(db)
 		biz := userbiz.NewLoginBiz(store)
-		token, err := biz.Login(c.Request.Context(), &data, secretKey, appCtx.GetRedis())
+		token, err := biz.Login(c.Request.Context(), &data, tokenProvider, rdc)
 		if err != nil {
 			panic(err)
 		}

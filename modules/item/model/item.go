@@ -1,8 +1,8 @@
 package itemmodel
 
 import (
-	"demo/common"
-	imagemodel "demo/modules/image/model"
+	"hareta/common"
+	imagemodel "hareta/modules/image/model"
 	"math"
 )
 

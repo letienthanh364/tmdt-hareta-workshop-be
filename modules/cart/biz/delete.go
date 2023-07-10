@@ -2,9 +2,9 @@ package cartbiz
 
 import (
 	"context"
-	"demo/common"
-	cartmodel "demo/modules/cart/model"
-	usermodel "demo/modules/user/model"
+	"hareta/common"
+	cartmodel "hareta/modules/cart/model"
+	usermodel "hareta/modules/user/model"
 )
 
 type deleteStore interface {

@@ -3,9 +3,9 @@ package userbiz
 import (
 	"context"
 	"crypto/sha256"
-	"demo/common"
-	usermodel "demo/modules/user/model"
 	"fmt"
+	"hareta/common"
+	usermodel "hareta/modules/user/model"
 )
 
 type userStore interface {

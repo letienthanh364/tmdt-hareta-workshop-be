@@ -2,8 +2,8 @@ package itemstorage
 
 import (
 	"context"
-	"demo/common"
-	itemmodel "demo/modules/item/model"
+	"hareta/common"
+	itemmodel "hareta/modules/item/model"
 )
 
 func (s *sqlStore) Create(ctx context.Context, data *itemmodel.Item) error {

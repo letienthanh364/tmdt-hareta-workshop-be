@@ -2,7 +2,7 @@ package asyncjob
 
 import (
 	"context"
-	"demo/common"
+	"hareta/common"
 	"log"
 	"sync"
 )

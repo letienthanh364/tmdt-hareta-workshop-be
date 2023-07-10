@@ -2,8 +2,8 @@ package mailer
 
 import (
 	"context"
-	"demo/common"
-	"demo/components/asyncjob"
+	"hareta/common"
+	"hareta/components/asyncjob"
 	"net/smtp"
 )
 

@@ -2,11 +2,12 @@ package userbiz
 
 import (
 	"context"
-	"demo/common"
-	"demo/mailer"
-	usermodel "demo/modules/user/model"
 	"fmt"
-	"github.com/go-redis/redis/v8"
+	mailplugin "github.com/leductoan3082004/go-sdk/plugin/mailer"
+	mailengine "github.com/leductoan3082004/go-sdk/plugin/mailer/mail"
+	"github.com/redis/go-redis/v9"
+	"hareta/common"
+	usermodel "hareta/modules/user/model"
 	"time"
 )
 
@@ -22,7 +23,7 @@ func NewSendLinkBiz(store sendLinkStore) *sendLinkBiz {
 	return &sendLinkBiz{store: store}
 }
 
-func (biz *sendLinkBiz) SendLink(ctx context.Context, email string, mail *mailer.MailSender, rdc *redis.Client) error {
+func (biz *sendLinkBiz) SendLink(ctx context.Context, email string, mail mailplugin.MailEngine, rdc *redis.Client) error {
 	user, err := biz.store.FindDataWithCondition(ctx, map[string]interface{}{"email": email})
 	if err != nil {
 		if err == common.RecordNotFound {
@@ -53,7 +54,7 @@ func (biz *sendLinkBiz) SendLink(ctx context.Context, email string, mail *mailer
 		return common.ErrInternal(err)
 	}
 
-	data := mailer.Mail{
+	data := mailengine.Mail{
 		Subject:  "Your verification link for hareta",
 		Body:     fmt.Sprintf("Click this link to verify your email: <a href='http://localhost:8080/check-verification-code/%s'>Link</a>", link),
 		Receiver: email,

@@ -2,9 +2,9 @@ package itemimagebiz
 
 import (
 	"context"
-	"demo/common"
-	imagemodel "demo/modules/image/model"
-	itemimagemodel "demo/modules/item_image/model"
+	"hareta/common"
+	imagemodel "hareta/modules/image/model"
+	itemimagemodel "hareta/modules/item_image/model"
 )
 
 type createStore interface {

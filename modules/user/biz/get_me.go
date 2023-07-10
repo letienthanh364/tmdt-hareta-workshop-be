@@ -2,7 +2,7 @@ package userbiz
 
 import (
 	"context"
-	usermodel "demo/modules/user/model"
+	usermodel "hareta/modules/user/model"
 )
 
 type meStore interface {

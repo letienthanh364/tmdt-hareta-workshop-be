@@ -1,9 +1,9 @@
 package usermodel
 
 import (
-	"demo/common"
-	"demo/modules/image/model"
 	"errors"
+	"hareta/common"
+	imagemodel "hareta/modules/image/model"
 )
 
 const (

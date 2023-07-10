@@ -2,8 +2,8 @@ package cartstorage
 
 import (
 	"context"
-	"demo/common"
-	cartmodel "demo/modules/cart/model"
+	"hareta/common"
+	cartmodel "hareta/modules/cart/model"
 )
 
 func (s *sqlStore) List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, moreInfo ...string) ([]cartmodel.Cart, error) {

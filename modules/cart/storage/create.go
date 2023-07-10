@@ -2,8 +2,8 @@ package cartstorage
 
 import (
 	"context"
-	"demo/common"
-	cartmodel "demo/modules/cart/model"
+	"hareta/common"
+	cartmodel "hareta/modules/cart/model"
 )
 
 func (s *sqlStore) Create(ctx context.Context, data *cartmodel.Cart) error {

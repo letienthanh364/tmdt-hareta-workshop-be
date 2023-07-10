@@ -2,8 +2,8 @@ package itemimagestorage
 
 import (
 	"context"
-	"demo/common"
-	itemimagemodel "demo/modules/item_image/model"
+	"hareta/common"
+	itemimagemodel "hareta/modules/item_image/model"
 )
 
 func (s *sqlStore) List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, moreInfo ...string) ([]itemimagemodel.ItemImage, error) {

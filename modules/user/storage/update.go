@@ -2,8 +2,8 @@ package userstorage
 
 import (
 	"context"
-	"demo/common"
-	usermodel "demo/modules/user/model"
+	"hareta/common"
+	usermodel "hareta/modules/user/model"
 )
 
 func (s *sqlStore) UpdateWithCondition(ctx context.Context, conditions map[string]interface{}, data map[string]interface{}) error {

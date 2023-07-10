@@ -2,8 +2,8 @@ package cartstorage
 
 import (
 	"context"
-	"demo/common"
-	cartmodel "demo/modules/cart/model"
+	"hareta/common"
+	cartmodel "hareta/modules/cart/model"
 )
 
 func (s *sqlStore) DeleteWithCondition(ctx context.Context, conditions map[string]interface{}) error {

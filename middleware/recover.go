@@ -1,12 +1,12 @@
 package middleware
 
 import (
-	"demo/common"
-	component "demo/components"
 	"github.com/gin-gonic/gin"
+	goservice "github.com/leductoan3082004/go-sdk"
+	"hareta/common"
 )
 
-func Recover(ac component.AppContext) gin.HandlerFunc {
+func Recover(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		defer func() {
 			if err := recover(); err != nil {

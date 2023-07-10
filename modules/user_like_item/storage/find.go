@@ -2,10 +2,10 @@ package userlikeitemstorage
 
 import (
 	"context"
-	"demo/common"
-	userlikeitemmodel "demo/modules/user_like_item/model"
 	"fmt"
 	"gorm.io/gorm"
+	"hareta/common"
+	userlikeitemmodel "hareta/modules/user_like_item/model"
 )
 
 func (s *sqlStore) FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*userlikeitemmodel.UserLikeItem, error) {

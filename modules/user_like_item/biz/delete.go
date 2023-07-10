@@ -2,9 +2,9 @@ package userlikeitembiz
 
 import (
 	"context"
-	"demo/common"
-	usermodel "demo/modules/user/model"
-	userlikeitemmodel "demo/modules/user_like_item/model"
+	"hareta/common"
+	usermodel "hareta/modules/user/model"
+	userlikeitemmodel "hareta/modules/user_like_item/model"
 )
 
 type deleteStore interface {

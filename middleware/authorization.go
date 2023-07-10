@@ -2,13 +2,14 @@ package middleware
 
 import (
 	"context"
-	"demo/common"
-	component "demo/components"
-	jwtprovider "demo/components/tokenprovider/jwt"
-	usermodel "demo/modules/user/model"
 	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
+	goservice "github.com/leductoan3082004/go-sdk"
+	"github.com/leductoan3082004/go-sdk/plugin/tokenprovider"
+	"github.com/redis/go-redis/v9"
+	"hareta/common"
+	usermodel "hareta/modules/user/model"
 	"strings"
 )
 
@@ -35,9 +36,9 @@ func extractTokenFromHeaderString(s string) (string, error) {
 	return parts[1], nil
 }
 
-func RequiredAuth(appCtx component.AppContext, authStore authStore) func(c *gin.Context) {
-	tokenProvider := jwtprovider.NewTokenProvider(appCtx.SecretKey())
-	rdc := appCtx.GetRedis()
+func RequiredAuth(sc goservice.ServiceContext, authStore authStore) func(c *gin.Context) {
+	tokenProvider := sc.MustGet(common.PluginJwt).(tokenprovider.Provider)
+	rdc := sc.MustGet(common.PluginRedis).(*redis.Client)
 	return func(c *gin.Context) {
 		token, err := extractTokenFromHeaderString(c.GetHeader("Authorization"))
 		if err != nil {

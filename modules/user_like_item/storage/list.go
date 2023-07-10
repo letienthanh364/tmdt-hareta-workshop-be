@@ -2,8 +2,8 @@ package userlikeitemstorage
 
 import (
 	"context"
-	"demo/common"
-	userlikeitemmodel "demo/modules/user_like_item/model"
+	"hareta/common"
+	userlikeitemmodel "hareta/modules/user_like_item/model"
 )
 
 func (s *sqlStore) List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, moreInfo ...string) ([]userlikeitemmodel.UserLikeItem, error) {

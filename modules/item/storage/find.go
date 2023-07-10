@@ -2,10 +2,10 @@ package itemstorage
 
 import (
 	"context"
-	"demo/common"
-	itemmodel "demo/modules/item/model"
 	"fmt"
 	"gorm.io/gorm"
+	"hareta/common"
+	itemmodel "hareta/modules/item/model"
 )
 
 func (s *sqlStore) FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*itemmodel.Item, error) {

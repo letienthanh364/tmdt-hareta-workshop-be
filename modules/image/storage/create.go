@@ -2,8 +2,8 @@ package imagestorage
 
 import (
 	"context"
-	"demo/common"
-	imagemodel "demo/modules/image/model"
+	"hareta/common"
+	imagemodel "hareta/modules/image/model"
 )
 
 func (s *sqlStore) Create(ctx context.Context, data *imagemodel.Image) error {

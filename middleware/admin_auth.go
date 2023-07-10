@@ -1,14 +1,14 @@
 package middleware
 
 import (
-	"demo/common"
-	component "demo/components"
-	usermodel "demo/modules/user/model"
 	"errors"
 	"github.com/gin-gonic/gin"
+	goservice "github.com/leductoan3082004/go-sdk"
+	"hareta/common"
+	usermodel "hareta/modules/user/model"
 )
 
-func RequiredAdminAuth(appCtx component.AppContext) gin.HandlerFunc {
+func RequiredAdminAuth(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		user := c.MustGet(common.CurrentUser).(*usermodel.User)
 		if user.Role == "admin" {

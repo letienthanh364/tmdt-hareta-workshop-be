@@ -2,8 +2,8 @@ package userlikeitemstorage
 
 import (
 	"context"
-	"demo/common"
-	userlikeitemmodel "demo/modules/user_like_item/model"
+	"hareta/common"
+	userlikeitemmodel "hareta/modules/user_like_item/model"
 )
 
 func (s *sqlStore) DeleteWithCondition(ctx context.Context, conditions map[string]interface{}) error {

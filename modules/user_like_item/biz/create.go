@@ -2,11 +2,11 @@ package userlikeitembiz
 
 import (
 	"context"
-	"demo/common"
-	itemmodel "demo/modules/item/model"
-	usermodel "demo/modules/user/model"
-	userlikeitemmodel "demo/modules/user_like_item/model"
 	"errors"
+	"hareta/common"
+	itemmodel "hareta/modules/item/model"
+	usermodel "hareta/modules/user/model"
+	userlikeitemmodel "hareta/modules/user_like_item/model"
 )
 
 type likeStore interface {

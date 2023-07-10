@@ -2,8 +2,8 @@ package main
 
 import (
 	"context"
-	"demo/pubsub"
-	"demo/pubsub/pblocal"
+	"hareta/pubsub"
+	"hareta/pubsub/pblocal"
 	"log"
 	"time"
 )

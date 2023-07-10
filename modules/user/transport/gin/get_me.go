@@ -1,14 +1,14 @@
 package usergin
 
 import (
-	"demo/common"
-	component "demo/components"
-	usermodel "demo/modules/user/model"
 	"github.com/gin-gonic/gin"
+	goservice "github.com/leductoan3082004/go-sdk"
+	"hareta/common"
+	usermodel "hareta/modules/user/model"
 	"net/http"
 )
 
-func GetMe(appCtx component.AppContext) gin.HandlerFunc {
+func GetMe(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		user := c.MustGet(common.CurrentUser).(*usermodel.User)
 		user.Mask(false)

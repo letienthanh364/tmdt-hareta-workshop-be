@@ -2,8 +2,8 @@ package itemstorage
 
 import (
 	"context"
-	"demo/common"
-	itemmodel "demo/modules/item/model"
+	"hareta/common"
+	itemmodel "hareta/modules/item/model"
 )
 
 func (s *sqlStore) List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, lowerPrice, upperPrice int64, moreInfo ...string) ([]itemmodel.Item, error) {

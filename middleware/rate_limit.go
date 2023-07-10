@@ -1,21 +1,20 @@
 package middleware
 
 import (
-	"demo/common"
-	component "demo/components"
 	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
-	"github.com/go-redis/redis/v8"
+	goservice "github.com/leductoan3082004/go-sdk"
+	"github.com/redis/go-redis/v9"
+	"hareta/common"
 	"time"
 )
 
 const rateLimit = 40
 
-func RateLimit(appCtx component.AppContext) gin.HandlerFunc {
+func RateLimit(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		rdc := appCtx.GetRedis()
-
+		rdc := sc.MustGet(common.PluginRedis).(*redis.Client)
 		ip := c.ClientIP()
 		key := fmt.Sprintf("LIMIT_RATE_IP_%s", ip)
 		//rdc.Del(c.Request.Context(), key)

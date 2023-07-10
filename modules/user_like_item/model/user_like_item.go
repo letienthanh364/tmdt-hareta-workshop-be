@@ -1,10 +1,10 @@
 package userlikeitemmodel
 
 import (
-	"demo/common"
-	itemmodel "demo/modules/item/model"
-	usermodel "demo/modules/user/model"
 	"errors"
+	"hareta/common"
+	itemmodel "hareta/modules/item/model"
+	usermodel "hareta/modules/user/model"
 )
 
 const EntityName = "UserLikeItem"

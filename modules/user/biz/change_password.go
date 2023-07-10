@@ -3,10 +3,10 @@ package userbiz
 import (
 	"context"
 	"crypto/sha256"
-	"demo/common"
-	usermodel "demo/modules/user/model"
 	"fmt"
-	"github.com/go-redis/redis/v8"
+	"github.com/redis/go-redis/v9"
+	"hareta/common"
+	usermodel "hareta/modules/user/model"
 )
 
 type changePasswordStore interface {
