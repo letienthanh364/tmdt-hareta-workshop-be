@@ -6,7 +6,7 @@ import (
 	itemmodel "hareta/modules/item/model"
 )
 
-func (s *sqlStore) List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, lowerPrice, upperPrice int64, moreInfo ...string) ([]itemmodel.Item, error) {
+func (s *sqlStore) List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, lowerPrice, upperPrice int64, moreInfo ...string) ([]itemmodel.SimpleItem, error) {
 	db := s.db.Table(itemmodel.Item{}.TableName()).Where(conditions).Where("status != ?", itemmodel.StatusDeleted)
 	db = db.Where("price >= ? and price <= ?", lowerPrice, upperPrice)
 	if err := db.Count(&paging.Total).Error; err != nil {
@@ -19,7 +19,7 @@ func (s *sqlStore) List(ctx context.Context, paging *common.Paging, conditions m
 	} else {
 		db = db.Offset((paging.Page - 1) * paging.Limit)
 	}
-	result := make([]itemmodel.Item, 0)
+	result := make([]itemmodel.SimpleItem, 0)
 	for i := range moreInfo {
 		db = db.Preload(moreInfo[i])
 	}

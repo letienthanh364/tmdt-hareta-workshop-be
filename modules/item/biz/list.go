@@ -7,7 +7,7 @@ import (
 )
 
 type listStore interface {
-	List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, lowerPrice, upperPrice int64, moreInfo ...string) ([]itemmodel.Item, error)
+	List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, lowerPrice, upperPrice int64, moreInfo ...string) ([]itemmodel.SimpleItem, error)
 }
 type listBiz struct {
 	store listStore
@@ -17,7 +17,7 @@ func NewListBiz(store listStore) *listBiz {
 	return &listBiz{store: store}
 }
 
-func (biz *listBiz) List(ctx context.Context, paging *common.Paging, data *itemmodel.ItemList) ([]itemmodel.Item, error) {
+func (biz *listBiz) List(ctx context.Context, paging *common.Paging, data *itemmodel.ItemList) ([]itemmodel.SimpleItem, error) {
 	conditions := map[string]interface{}{
 		"type":         data.Type,
 		"collection":   data.Collection,

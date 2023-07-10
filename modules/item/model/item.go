@@ -29,6 +29,44 @@ type Item struct {
 	Avatar          *imagemodel.Image `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
 }
 
+func (s *ItemList) FulFill() {
+	if s.LowerPrice == nil {
+		s.LowerPrice = new(int64)
+		*s.LowerPrice = 0
+	}
+	if s.UpperPrice == nil {
+		s.UpperPrice = new(int64)
+		*s.UpperPrice = math.MaxInt64
+	}
+}
+func (Item) TableName() string {
+	return "item"
+}
+func (ItemUpdate) TableName() string {
+	return "item"
+}
+
+func (s *Item) Mask(isAdmin bool) {
+	s.GenUID(common.DbTypeItem)
+}
+func (s *SimpleItem) Mask(isAdmin bool) {
+	s.GenUID(common.DbTypeItem)
+}
+
+type SimpleItem struct {
+	common.SQLModel `json:",inline"`
+	Name            string            `json:"name" gorm:"column:name"`
+	Category        string            `json:"category" gorm:"column:category"`
+	Discount        int64             `json:"discount" gorm:"column:discount"`
+	Collection      string            `json:"collection" gorm:"column:collection"`
+	Type            string            `json:"type" gorm:"column:type"`
+	Price           int64             `json:"price" gorm:"column:price"`
+	LikeCount       int64             `json:"like_count" gorm:"column:like_count"`
+	ProductLine     string            `json:"product_line" gorm:"column:product_line"`
+	Quantity        int64             `json:"quantity" gorm:"column:quantity"`
+	Avatar          *imagemodel.Image `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
+}
+
 type ItemCreate struct {
 	Name        string `json:"name" binding:"required"`
 	Category    string `json:"category" binding:"required"`
@@ -64,25 +102,4 @@ type ItemUpdate struct {
 	Discount     int64  `json:"discount" gorm:"column:discount"`
 	AvatarId     int64  `json:"-" gorm:"avatar_id"`
 	AvatarFakeId string `json:"avatar_id" binding:"required" gorm:"-"`
-}
-
-func (s *ItemList) FulFill() {
-	if s.LowerPrice == nil {
-		s.LowerPrice = new(int64)
-		*s.LowerPrice = 0
-	}
-	if s.UpperPrice == nil {
-		s.UpperPrice = new(int64)
-		*s.UpperPrice = math.MaxInt64
-	}
-}
-func (Item) TableName() string {
-	return "item"
-}
-func (ItemUpdate) TableName() string {
-	return "item"
-}
-
-func (s *Item) Mask(isAdmin bool) {
-	s.GenUID(common.DbTypeItem)
 }
