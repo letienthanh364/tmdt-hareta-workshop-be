@@ -28,8 +28,7 @@ func Create(sc goservice.ServiceContext) gin.HandlerFunc {
 			panic(common.ErrInternal(err))
 		}
 
-		var itemId string
-		itemId = c.PostForm("id")
+		itemId, _ := c.GetPostForm("id")
 		db := sc.MustGet(common.PluginGorm).(*gorm.DB)
 		s3 := sc.MustGet(common.PluginAws).(aws.S3)
 		imgStore := imagestorage.NewSQLStore(db)

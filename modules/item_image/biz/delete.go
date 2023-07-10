@@ -27,5 +27,4 @@ func (biz *deleteBiz) Delete(ctx context.Context, data *itemimagemodel.ItemDelet
 		return common.ErrCannotDeleteEntity(itemimagemodel.EntityName, err)
 	}
 	return nil
-
 }

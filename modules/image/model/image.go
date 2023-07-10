@@ -2,6 +2,7 @@ package imagemodel
 
 import (
 	"errors"
+	"github.com/leductoan3082004/go-sdk/appCommon"
 	"hareta/common"
 )
 
@@ -30,4 +31,5 @@ var (
 		"Cannot upload the image",
 		"ErrCannotUploadImage",
 	)
+	ErrInvalidImageFormat = appCommon.NewCustomError(nil, "Invalid image format", "ErrInvalidImageFormat")
 )

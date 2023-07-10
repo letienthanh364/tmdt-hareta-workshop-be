@@ -64,6 +64,7 @@ type SimpleItem struct {
 	LikeCount       int64             `json:"like_count" gorm:"column:like_count"`
 	ProductLine     string            `json:"product_line" gorm:"column:product_line"`
 	Quantity        int64             `json:"quantity" gorm:"column:quantity"`
+	AvatarId        int64             `json:"-" gorm:"column:avatar_id"`
 	Avatar          *imagemodel.Image `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
 }
 
@@ -77,7 +78,6 @@ type ItemCreate struct {
 	Type        string `json:"type" binding:"required"`
 	Price       int64  `json:"price" binding:"required"`
 	ProductLine string `json:"product_line" binding:"required"`
-	AvatarId    string `json:"avatar_id" binding:"required"`
 }
 type ItemList struct {
 	Category    *string `json:"category" form:"category"`

@@ -7,9 +7,7 @@ import (
 	"hareta/common"
 	"hareta/middleware"
 	cartgin "hareta/modules/cart/transport/gin"
-	imagegin "hareta/modules/image/transport/gin"
 	itemgin "hareta/modules/item/transport/gin"
-	itemimagegin "hareta/modules/item_image/transport/gin"
 	userstorage "hareta/modules/user/storage"
 	usergin "hareta/modules/user/transport/gin"
 	userlikeitemgin "hareta/modules/user_like_item/transport/gin"
@@ -34,10 +32,6 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 
 	db := sc.MustGet(common.PluginGorm).(*gorm.DB)
 	store := userstorage.NewSQLStore(db)
-	image := r.Group("/image", middleware.RequiredAuth(sc, store), middleware.RequiredAdminAuth(sc))
-	{
-		image.POST("/upload", imagegin.UpLoadImage(sc))
-	}
 
 	Auth := r.Group("/auth", middleware.RequiredAuth(sc, store))
 	{
@@ -51,16 +45,9 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		AuthItem.PUT("/", itemgin.Update(sc))
 	}
 
-	ItemImage := Auth.Group("/item-image")
-	{
-		ItemImage.POST("/", itemimagegin.Create(sc))
-		ItemImage.GET("/", itemimagegin.List(sc))
-		ItemImage.DELETE("/", itemimagegin.Delete(sc))
-	}
-
 	Item := r.Group("/item")
 	{
-		Item.POST("/", itemgin.List(sc))
+		Item.GET("/", itemgin.List(sc))
 	}
 
 	Cart := Auth.Group("/cart")
