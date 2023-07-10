@@ -5,7 +5,6 @@ import (
 	goservice "github.com/leductoan3082004/go-sdk"
 	"gorm.io/gorm"
 	"hareta/common"
-	imagestorage "hareta/modules/image/storage"
 	itembiz "hareta/modules/item/biz"
 	itemmodel "hareta/modules/item/model"
 	itemstorage "hareta/modules/item/storage"
@@ -20,8 +19,7 @@ func Create(sc goservice.ServiceContext) gin.HandlerFunc {
 		}
 		db := sc.MustGet(common.PluginGorm).(*gorm.DB)
 		store := itemstorage.NewSQLStore(db)
-		imgStore := imagestorage.NewSQLStore(db)
-		biz := itembiz.NewCreateBiz(store, imgStore)
+		biz := itembiz.NewCreateBiz(store)
 		res, err := biz.Create(c.Request.Context(), &data)
 		if err != nil {
 			panic(err)

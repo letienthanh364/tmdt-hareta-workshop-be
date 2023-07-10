@@ -103,3 +103,8 @@ type ItemUpdate struct {
 	AvatarId     int64  `json:"-" gorm:"avatar_id"`
 	AvatarFakeId string `json:"avatar_id" binding:"required" gorm:"-"`
 }
+
+type ItemAvtUpdate struct {
+	Id      string
+	ImageId int64
+}

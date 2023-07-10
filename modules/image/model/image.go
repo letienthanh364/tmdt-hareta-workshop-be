@@ -11,6 +11,7 @@ const EntityName = "image"
 type Image struct {
 	common.SQLModel `json:",inline"`
 	URL             string `json:"url" binding:"required" gorm:"column:url"`
+	FileName        string `json:"file_name" gorm:"column:file_name"`
 	Width           int    `json:"width" gorm:"column:width"`
 	Height          int    `json:"height" gorm:"column:height"`
 	CloudName       string `json:"cloud_name" gorm:"column:cloud_name"`
@@ -22,6 +23,10 @@ func (Image) TableName() string {
 }
 func (s *Image) Mask(isAdmin bool) {
 	s.GenUID(common.DbTypeImage)
+}
+
+type ImageDelete struct {
+	Id int64 `json:"id"`
 }
 
 var (

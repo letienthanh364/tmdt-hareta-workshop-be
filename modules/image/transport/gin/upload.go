@@ -30,7 +30,7 @@ func UpLoadImage(sc goservice.ServiceContext) gin.HandlerFunc {
 		uploadProvider := sc.MustGet(common.PluginAws).(aws.S3)
 
 		biz := uploadbiz.NewUploadBiz(store, uploadProvider)
-		data, err := biz.Upload(c.Request.Context(), dataBytes, file.Filename)
+		data, err := biz.UploadImage(c.Request.Context(), dataBytes, file.Filename)
 
 		if err != nil {
 			panic(err)

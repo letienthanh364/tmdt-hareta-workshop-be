@@ -41,6 +41,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 
 	AuthItem := Auth.Group("/item", middleware.RequiredAdminAuth(sc))
 	{
+		AuthItem.PUT("/avatar", itemgin.UpdateAvt(sc))
 		AuthItem.POST("/", itemgin.Create(sc))
 		AuthItem.PUT("/", itemgin.Update(sc))
 	}
