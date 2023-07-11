@@ -108,3 +108,6 @@ type ItemAvtUpdate struct {
 	Id      string
 	ImageId int64
 }
+type ItemFind struct {
+	Id string `json:"id" binding:"required" form:"id"`
+}

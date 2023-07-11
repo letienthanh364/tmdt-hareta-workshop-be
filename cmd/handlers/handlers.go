@@ -34,42 +34,43 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	db := sc.MustGet(common.PluginGorm).(*gorm.DB)
 	store := userstorage.NewSQLStore(db)
 
-	Auth := r.Group("/auth", middleware.RequiredAuth(sc, store))
+	auth := r.Group("/auth", middleware.RequiredAuth(sc, store))
 	{
-		Auth.GET("/", usergin.GetMe(sc))
-		Auth.POST("/change-password", usergin.ChangePassword(sc))
+		auth.GET("/", usergin.GetMe(sc))
+		auth.POST("/change-password", usergin.ChangePassword(sc))
 	}
 
-	AuthItem := Auth.Group("/item", middleware.RequiredAdminAuth(sc))
+	authItem := auth.Group("/item", middleware.RequiredAdminAuth(sc))
 	{
-		AuthItem.PUT("/avatar", itemgin.UpdateAvt(sc))
-		AuthItem.POST("/", itemgin.Create(sc))
-		AuthItem.PUT("/", itemgin.Update(sc))
+		authItem.PUT("/avatar", itemgin.UpdateAvt(sc))
+		authItem.POST("/", itemgin.Create(sc))
+		authItem.PUT("/", itemgin.Update(sc))
 	}
 
-	Item := r.Group("/item")
+	item := r.Group("/item")
 	{
-		Item.GET("/", itemgin.List(sc))
+		item.GET("/list", itemgin.List(sc))
+		item.GET("/", itemgin.Find(sc))
 	}
 
-	itemImage := Auth.Group("/item-image", middleware.RequiredAdminAuth(sc))
+	itemImage := auth.Group("/item-image", middleware.RequiredAdminAuth(sc))
 	{
 		itemImage.POST("/", itemimagegin.AddImages(sc))
 		itemImage.GET("/", itemimagegin.List(sc))
 	}
 
-	Cart := Auth.Group("/cart")
+	cart := auth.Group("/cart")
 	{
-		Cart.POST("/", cartgin.Create(sc))
-		Cart.DELETE("/", cartgin.Delete(sc))
-		Cart.GET("/", cartgin.List(sc))
-		Cart.PUT("/", cartgin.Update(sc))
+		cart.POST("/", cartgin.Create(sc))
+		cart.DELETE("/", cartgin.Delete(sc))
+		cart.GET("/", cartgin.List(sc))
+		cart.PUT("/", cartgin.Update(sc))
 	}
 
-	UserLikeItem := Auth.Group("/user-like-item")
+	userLikeItem := auth.Group("/user-like-item")
 	{
-		UserLikeItem.POST("/", userlikeitemgin.Create(sc))
-		UserLikeItem.DELETE("/", userlikeitemgin.Delete(sc))
-		UserLikeItem.GET("/", userlikeitemgin.ListLikedItem(sc))
+		userLikeItem.POST("/", userlikeitemgin.Create(sc))
+		userLikeItem.DELETE("/", userlikeitemgin.Delete(sc))
+		userLikeItem.GET("/", userlikeitemgin.ListLikedItem(sc))
 	}
 }
