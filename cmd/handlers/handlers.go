@@ -8,6 +8,7 @@ import (
 	"hareta/middleware"
 	cartgin "hareta/modules/cart/transport/gin"
 	itemgin "hareta/modules/item/transport/gin"
+	itemimagegin "hareta/modules/item_image/transport/gin"
 	userstorage "hareta/modules/user/storage"
 	usergin "hareta/modules/user/transport/gin"
 	userlikeitemgin "hareta/modules/user_like_item/transport/gin"
@@ -49,6 +50,12 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	Item := r.Group("/item")
 	{
 		Item.GET("/", itemgin.List(sc))
+	}
+
+	itemImage := Auth.Group("/item-image", middleware.RequiredAdminAuth(sc))
+	{
+		itemImage.POST("/", itemimagegin.AddImages(sc))
+		itemImage.GET("/", itemimagegin.List(sc))
 	}
 
 	Cart := Auth.Group("/cart")
