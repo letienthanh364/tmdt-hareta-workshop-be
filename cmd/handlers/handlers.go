@@ -38,6 +38,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	{
 		auth.GET("/", usergin.GetMe(sc))
 		auth.POST("/change-password", usergin.ChangePassword(sc))
+		auth.POST("/avatar", usergin.UploadAvatar(sc))
 	}
 
 	authItem := auth.Group("/item", middleware.RequiredAdminAuth(sc))
