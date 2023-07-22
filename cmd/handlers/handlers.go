@@ -17,7 +17,7 @@ import (
 
 func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 
-	r.Use(middleware.Recover(sc), middleware.AllowCORS(), middleware.RateLimit(sc))
+	r.Use(middleware.AllowCORS(), middleware.Recover(sc), middleware.RateLimit(sc))
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"message": "pong",
@@ -52,6 +52,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	{
 		item.GET("/list", itemgin.List(sc))
 		item.GET("/", itemgin.Find(sc))
+		item.GET("/type", itemgin.ListItemType(sc))
 	}
 
 	itemImage := auth.Group("/item-image", middleware.RequiredAdminAuth(sc))

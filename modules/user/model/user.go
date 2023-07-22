@@ -19,10 +19,10 @@ type User struct {
 	Name            string            `json:"name" column:"name"`
 	Email           string            `json:"email" gorm:"column:email"`
 	Password        string            `json:"-" gorm:"column:password"`
-	Salt            string            `json:"-"`
-	Role            string            `json:"-" gorm:"column:role"`
+	Salt            string            `json:"-" gorm:"column:salt"`
+	Role            string            `json:"role" gorm:"column:role"`
 	Phone           string            `json:"phone" gorm:"column:phone"`
-	AvatarId        int64             `json:"avatar_id" gorm:"column:avatar_id"`
+	AvatarId        int64             `json:"-" gorm:"column:avatar_id"`
 	Avatar          *imagemodel.Image `json:"avatar" gorm:"references:AvatarId;foreignKey:Id"`
 }
 

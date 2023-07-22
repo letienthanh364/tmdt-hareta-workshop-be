@@ -29,6 +29,14 @@ type Item struct {
 	Avatar          *imagemodel.Image `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
 }
 
+const ItemTypeName = "ItemType"
+
+var Type = []string{"category", "collection", "type", "product_line"}
+
+type ItemListType struct {
+	Name string `json:"name" binding:"required" form:"name"`
+}
+
 func (s *ItemList) FulFill() {
 	if s.LowerPrice == nil {
 		s.LowerPrice = new(int64)
