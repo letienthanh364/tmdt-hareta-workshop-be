@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 	"hareta/common"
 	imagestorage "hareta/modules/image/storage"
+	itemstorage "hareta/modules/item/storage"
 	itemimagebiz "hareta/modules/item_image/biz"
 	itemimagestorage "hareta/modules/item_image/storage"
 	"net/http"
@@ -43,7 +44,8 @@ func AddImages(sc goservice.ServiceContext) gin.HandlerFunc {
 		store := itemimagestorage.NewSQLStore(db)
 		imgStore := imagestorage.NewSQLStore(db)
 		s3 := sc.MustGet(common.PluginAws).(aws.S3)
-		biz := itemimagebiz.NewAddBiz(store, imgStore, s3)
+		itemStore := itemstorage.NewSQLStore(db)
+		biz := itemimagebiz.NewAddBiz(store, imgStore, s3, itemStore)
 		res, err := biz.Add(c.Request.Context(), dataBytes, fileName, id)
 
 		if err != nil {

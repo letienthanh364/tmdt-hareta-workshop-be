@@ -7,6 +7,7 @@ import (
 	"hareta/common"
 	"hareta/components/asyncjob"
 	imagemodel "hareta/modules/image/model"
+	itemmodel "hareta/modules/item/model"
 	itemimagemodel "hareta/modules/item_image/model"
 	"path/filepath"
 	"time"
@@ -18,19 +19,33 @@ type addStore interface {
 type addImageStore interface {
 	CreateMany(ctx context.Context, data []*imagemodel.Image) error
 }
+type addItemStore interface {
+	FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*itemmodel.Item, error)
+}
 type addBiz struct {
-	store    addStore
-	imgStore addImageStore
-	s3       aws.S3
+	store     addStore
+	imgStore  addImageStore
+	s3        aws.S3
+	itemStore addItemStore
 }
 
-func NewAddBiz(store addStore, imgStore addImageStore, s3 aws.S3) *addBiz {
-	return &addBiz{store: store, s3: s3, imgStore: imgStore}
+func NewAddBiz(store addStore, imgStore addImageStore, s3 aws.S3, itemStore addItemStore) *addBiz {
+	return &addBiz{store: store, s3: s3, imgStore: imgStore, itemStore: itemStore}
 }
 func (biz *addBiz) Add(ctx context.Context, data [][]byte, fileName []string, fakeId string) ([]*itemimagemodel.ItemImage, error) {
+
 	id, err := common.FromBase58(fakeId)
 	if err != nil {
 		return nil, common.ErrInvalidRequest(err)
+	}
+	_, err = biz.itemStore.FindDataWithCondition(ctx, map[string]interface{}{
+		"id": id.GetLocalID(),
+	})
+	if err != nil {
+		if err == common.RecordNotFound {
+			return nil, common.ErrEntityNotFound(itemmodel.EntityName, err)
+		}
+		return nil, common.ErrCannotGetEntity(itemmodel.EntityName, err)
 	}
 	imageCreate := make([]*imagemodel.Image, len(fileName))
 	job := func(data []byte, index int) func(ctx context.Context) error {

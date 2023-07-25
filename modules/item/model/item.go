@@ -119,3 +119,6 @@ type ItemAvtUpdate struct {
 type ItemFind struct {
 	Id string `json:"id" binding:"required" form:"id"`
 }
+type ItemDelete struct {
+	Id string `json:"id" binding:"required"`
+}

@@ -46,6 +46,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		authItem.PUT("/avatar", itemgin.UpdateAvt(sc))
 		authItem.POST("/", itemgin.Create(sc))
 		authItem.PUT("/", itemgin.Update(sc))
+		authItem.DELETE("/", itemgin.Delete(sc))
 	}
 
 	item := r.Group("/item")
@@ -59,6 +60,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	{
 		itemImage.POST("/", itemimagegin.AddImages(sc))
 		itemImage.GET("/", itemimagegin.List(sc))
+		itemImage.DELETE("/", itemimagegin.Delete(sc))
 	}
 
 	cart := auth.Group("/cart")

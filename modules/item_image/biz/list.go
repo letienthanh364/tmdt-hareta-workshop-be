@@ -18,6 +18,7 @@ func NewListBiz(store listStore) *listBiz {
 	return &listBiz{store: store}
 }
 func (biz *listBiz) List(ctx context.Context, data *itemimagemodel.ItemList) ([]imagemodel.Image, error) {
+	data.Paging.Fulfill()
 	id, err := common.FromBase58(data.Id)
 	if err != nil {
 		return nil, common.ErrInvalidRequest(err)
