@@ -83,7 +83,6 @@ func (biz *addBiz) Add(ctx context.Context, data [][]byte, fileName []string, fa
 	}
 	dataCreate := make([]*itemimagemodel.ItemImage, len(fileName))
 	for i := range imageCreate {
-		fmt.Println(*imageCreate[i], id.GetLocalID())
 		dataCreate[i] = &itemimagemodel.ItemImage{
 			ItemId:  int64(id.GetLocalID()),
 			ImageId: imageCreate[i].Id,
