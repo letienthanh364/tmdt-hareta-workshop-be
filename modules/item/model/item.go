@@ -37,7 +37,7 @@ type ItemListType struct {
 	Name string `json:"name" binding:"required" form:"name"`
 }
 
-func (s *ItemList) FulFill() {
+func (s *PriceFilter) FulFill() {
 	if s.LowerPrice == nil {
 		s.LowerPrice = new(int64)
 		*s.LowerPrice = 0
@@ -87,15 +87,25 @@ type ItemCreate struct {
 	Price       int64  `json:"price" binding:"required"`
 	ProductLine string `json:"product_line" binding:"required"`
 }
-type ItemList struct {
+type PriceFilter struct {
+	LowerPrice *int64 `json:"lower_price" form:"lower_price"`
+	UpperPrice *int64 `json:"upper_price" form:"upper_price"`
+}
+type TypeFilter struct {
 	Category    *string `json:"category" form:"category"`
 	Collection  *string `json:"collection" form:"collection"`
 	Type        *string `json:"type" form:"type"`
 	ProductLine *string `json:"product_line" form:"product_line"`
-	LowerPrice  *int64  `json:"lower_price" form:"lower_price"`
-	UpperPrice  *int64  `json:"upper_price" form:"upper_price"`
-	common.Paging
 }
+type SearchFilter struct {
+	Name *string `json:"name" form:"name"`
+}
+type ItemList struct {
+	PriceFilter
+	TypeFilter
+	SearchFilter
+}
+
 type ItemUpdate struct {
 	Status       int    `json:"status"  gorm:"column:status"`
 	Id           string `json:"id" gorm:"-"`

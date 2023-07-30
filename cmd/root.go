@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"fmt"
 	"github.com/gin-gonic/gin"
 	goservice "github.com/leductoan3082004/go-sdk"
 	"github.com/leductoan3082004/go-sdk/plugin/aws"
@@ -51,7 +50,6 @@ var rootCmd = &cobra.Command{
 func Execute() {
 	rootCmd.AddCommand(outEnvCmd)
 	if err := rootCmd.Execute(); err != nil {
-		fmt.Println(err)
 		os.Exit(1)
 	}
 }

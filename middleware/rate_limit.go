@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-const rateLimit = 40
+const rateLimit = 100
 
 func RateLimit(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {

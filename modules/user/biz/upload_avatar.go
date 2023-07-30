@@ -29,7 +29,7 @@ func NewUploadBiz(store uploadStore, imgStore uploadImageStore, s3 aws.S3) *uplo
 }
 
 func (biz *uploadBiz) Upload(ctx context.Context, user *usermodel.User, dataBytes []byte, fileName string) error {
-	if user.AvatarId > 0 {
+	if user.Avatar != nil {
 		if err := biz.s3.DeleteImages(ctx, []string{user.Avatar.FileName}); err != nil {
 			return common.ErrInternal(err)
 		}

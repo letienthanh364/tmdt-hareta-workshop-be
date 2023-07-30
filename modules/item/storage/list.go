@@ -6,9 +6,12 @@ import (
 	itemmodel "hareta/modules/item/model"
 )
 
-func (s *sqlStore) List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, lowerPrice, upperPrice int64, moreInfo ...string) ([]itemmodel.SimpleItem, error) {
+func (s *sqlStore) List(ctx context.Context, paging *common.Paging, searchFilter *itemmodel.SearchFilter, priceFilter *itemmodel.PriceFilter, conditions map[string]interface{}, moreInfo ...string) ([]itemmodel.SimpleItem, error) {
 	db := s.db.Table(itemmodel.Item{}.TableName()).Where(conditions).Where("status != ?", itemmodel.StatusDeleted)
-	db = db.Where("price >= ? and price <= ?", lowerPrice, upperPrice)
+	db = db.Where("price >= ? and price <= ?", *priceFilter.LowerPrice, *priceFilter.UpperPrice)
+	if searchFilter != nil && searchFilter.Name != nil {
+		db = db.Where("name LIKE ?", "%"+*searchFilter.Name+"%")
+	}
 	if err := db.Count(&paging.Total).Error; err != nil {
 		return nil, common.ErrDB(err)
 	}
