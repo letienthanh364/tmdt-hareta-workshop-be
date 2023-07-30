@@ -11,6 +11,7 @@ import (
 	"github.com/spf13/cobra"
 	"hareta/cmd/handlers"
 	"hareta/common"
+	"hareta/plugin/locker"
 	"os"
 )
 
@@ -25,6 +26,10 @@ func newService() goservice.Service {
 		goservice.WithInitRunnable(sdkredis.NewRedisDB("redis", common.PluginRedis)),
 	)
 	if err := service.Init(); err != nil {
+		panic(err)
+	}
+	service.Add(goservice.WithInitRunnable(locker.NewLocker(common.PluginLocker, service)))
+	if err := service.InitPrefix(common.PluginLocker); err != nil {
 		panic(err)
 	}
 	return service

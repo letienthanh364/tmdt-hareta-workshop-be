@@ -21,6 +21,7 @@ const (
 	PluginJwt    = "jwt"
 	PluginMailer = "mail"
 	PluginRedis  = "redis"
+	PluginLocker = "locker"
 )
 
 var (
