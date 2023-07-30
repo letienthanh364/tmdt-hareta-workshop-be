@@ -3,7 +3,7 @@ package userbiz
 import (
 	"context"
 	"fmt"
-	"github.com/redis/go-redis/v9"
+	"github.com/go-redis/redis/v8"
 	"hareta/common"
 	usermodel "hareta/modules/user/model"
 	"strconv"

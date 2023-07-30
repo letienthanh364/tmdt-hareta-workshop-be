@@ -3,9 +3,9 @@ package userbiz
 import (
 	"context"
 	"fmt"
+	"github.com/go-redis/redis/v8"
 	mailplugin "github.com/leductoan3082004/go-sdk/plugin/mailer"
 	mailengine "github.com/leductoan3082004/go-sdk/plugin/mailer/mail"
-	"github.com/redis/go-redis/v9"
 	"hareta/common"
 	usermodel "hareta/modules/user/model"
 	"time"

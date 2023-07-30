@@ -51,9 +51,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 
 	item := r.Group("/item")
 	{
-		item.GET("/list", itemgin.List(sc))
 		item.GET("/", itemgin.Find(sc))
-		item.GET("/type", itemgin.ListItemType(sc))
 	}
 
 	itemImage := auth.Group("/item-image", middleware.RequiredAdminAuth(sc))

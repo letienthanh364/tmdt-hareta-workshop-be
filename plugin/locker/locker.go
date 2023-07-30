@@ -1,11 +1,11 @@
 package locker
 
 import (
+	"github.com/go-redis/redis/v8"
 	"github.com/go-redsync/redsync/v4"
 	"github.com/go-redsync/redsync/v4/redis/goredis/v8"
 	goservice "github.com/leductoan3082004/go-sdk"
 	logger "github.com/leductoan3082004/go-sdk/logger"
-	"github.com/redis/go-redis/v9"
 	"hareta/common"
 	"time"
 )

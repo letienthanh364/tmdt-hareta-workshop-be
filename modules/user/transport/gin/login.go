@@ -2,9 +2,9 @@ package usergin
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/go-redis/redis/v8"
 	goservice "github.com/leductoan3082004/go-sdk"
 	"github.com/leductoan3082004/go-sdk/plugin/tokenprovider"
-	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
 	"hareta/common"
 	userbiz "hareta/modules/user/biz"

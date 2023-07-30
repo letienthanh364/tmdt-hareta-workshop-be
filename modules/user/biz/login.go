@@ -4,8 +4,8 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
+	"github.com/go-redis/redis/v8"
 	"github.com/leductoan3082004/go-sdk/plugin/tokenprovider"
-	"github.com/redis/go-redis/v9"
 	"hareta/common"
 	usermodel "hareta/modules/user/model"
 )
