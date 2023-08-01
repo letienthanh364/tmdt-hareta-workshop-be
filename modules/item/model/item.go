@@ -140,26 +140,48 @@ type ItemUpdateAttr struct {
 	Discount    *int64  `json:"discount" mapstructure:"discount,omitempty"`
 }
 
+type ItemUpdateSystem struct {
+	CronStatus *int `json:"cron_status" mapstructure:"cron_status,omitempty"`
+	Tag        *int `json:"tag" mapstructure:"tag,omitempty"`
+}
+type ItemUpdateAll struct {
+	ItemUpdateSystem `json:",inline" mapstructure:",inline"`
+	ItemUpdateAttr   `json:",inline" mapstructure:",inline"`
+}
+
 func (s *ItemUpdateAttr) ToMap() (map[string]interface{}, error) {
 	mData := make(map[string]interface{})
 	if err := mapstructure.Decode(s, &mData); err != nil {
 		return nil, common.ErrInternal(err)
 	}
-	var deleteKeys []string
-	for key, item := range mData {
-		if item == nil {
-			deleteKeys = append(deleteKeys, key)
-		}
-	}
-	for i := range deleteKeys {
-		delete(mData, deleteKeys[i])
+	return mData, nil
+}
+
+func (s *ItemUpdateSystem) ToMap() (map[string]interface{}, error) {
+	mData := make(map[string]interface{})
+	if err := mapstructure.Decode(s, &mData); err != nil {
+		return nil, common.ErrInternal(err)
 	}
 	return mData, nil
+}
+func (s *ItemUpdateAll) ToMap() (map[string]interface{}, error) {
+	m1, err := s.ItemUpdateSystem.ToMap()
+	if err != nil {
+		return nil, err
+	}
+	m2, err := s.ItemUpdateAttr.ToMap()
+	if err != nil {
+		return nil, err
+	}
+	for key, item := range m2 {
+		m1[key] = item
+	}
+	return m1, nil
 }
 
 type ItemUpdate struct {
 	Id string `json:"id" gorm:"-" binding:"required"`
-	ItemUpdateAttr
+	ItemUpdateAll
 	AvatarId     int64   `json:"-" gorm:"avatar_id"`
 	AvatarFakeId *string `json:"avatar_id" gorm:"-"`
 }
@@ -173,4 +195,9 @@ type ItemFind struct {
 }
 type ItemDelete struct {
 	Id string `json:"id" binding:"required"`
+}
+type ItemCronUpdate struct {
+	Id         string `json:"id" binding:"required"`
+	Tag        *int   `json:"tag"`
+	CronStatus *int   `json:"cron_status"`
 }
