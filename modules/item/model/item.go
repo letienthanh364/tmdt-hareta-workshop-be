@@ -1,6 +1,7 @@
 package itemmodel
 
 import (
+	"github.com/mitchellh/mapstructure"
 	"hareta/common"
 	imagemodel "hareta/modules/image/model"
 	"math"
@@ -107,20 +108,41 @@ type ItemList struct {
 	SearchFilter
 }
 
+type ItemUpdateAttr struct {
+	Status      *int    `json:"status" mapstructure:"status,omitempty"`
+	Name        *string `json:"name" mapstructure:"name,omitempty"`
+	Category    *string `json:"category" mapstructure:"category,omitempty"`
+	Quantity    *int64  `json:"quantity" mapstructure:"quantity,omitempty"`
+	Description *string `json:"description" mapstructure:"description,omitempty"`
+	Collection  *string `json:"collection" mapstructure:"collection,omitempty"`
+	Type        *string `json:"type" mapstructure:"type,omitempty"`
+	Price       *int64  `json:"price" mapstructure:"price,omitempty"`
+	ProductLine *string `json:"product_line" mapstructure:"product_line,omitempty"`
+	Discount    *int64  `json:"discount" mapstructure:"discount,omitempty"`
+}
+
+func (s *ItemUpdateAttr) ToMap() (map[string]interface{}, error) {
+	mData := make(map[string]interface{})
+	if err := mapstructure.Decode(s, &mData); err != nil {
+		return nil, common.ErrInternal(err)
+	}
+	var deleteKeys []string
+	for key, item := range mData {
+		if item == nil {
+			deleteKeys = append(deleteKeys, key)
+		}
+	}
+	for i := range deleteKeys {
+		delete(mData, deleteKeys[i])
+	}
+	return mData, nil
+}
+
 type ItemUpdate struct {
-	Status       int    `json:"status"  gorm:"column:status"`
-	Id           string `json:"id" gorm:"-"`
-	Name         string `json:"name" gorm:"column:name"`
-	Category     string `json:"category" gorm:"column:category"`
-	Quantity     int64  `json:"quantity" gorm:"column:name"`
-	Description  string `json:"description" gorm:"column:description"`
-	Collection   string `json:"collection" gorm:"column:collection"`
-	Type         string `json:"type" gorm:"column:type"`
-	Price        int64  `json:"price" gorm:"column:price"`
-	ProductLine  string `json:"product_line" gorm:"column:product_line"`
-	Discount     int64  `json:"discount" gorm:"column:discount"`
-	AvatarId     int64  `json:"-" gorm:"avatar_id"`
-	AvatarFakeId string `json:"avatar_id" binding:"required" gorm:"-"`
+	Id string `json:"id" gorm:"-" binding:"required"`
+	ItemUpdateAttr
+	AvatarId     int64   `json:"-" gorm:"avatar_id"`
+	AvatarFakeId *string `json:"avatar_id" gorm:"-"`
 }
 
 type ItemAvtUpdate struct {

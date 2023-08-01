@@ -10,33 +10,27 @@ import (
 	imagestorage "hareta/modules/image/storage"
 	itemstorage "hareta/modules/item/storage"
 	itemimagebiz "hareta/modules/item_image/biz"
+	itemimagemodel "hareta/modules/item_image/model"
 	itemimagestorage "hareta/modules/item_image/storage"
 	"net/http"
 )
 
 func AddImages(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		form, err := c.MultipartForm()
-		if err != nil {
-			panic(err)
+		file, err := c.FormFile("file")
+		var data itemimagemodel.ItemCreate
+		if err := c.ShouldBind(&data); err != nil {
+			panic(common.ErrInvalidRequest(err))
 		}
-		id := c.PostForm("id")
-		files := form.File["file"]
 
-		fileName := make([]string, len(files))
-		dataBytes := make([][]byte, len(fileName))
-
-		for i := range files {
-			fileName[i] = files[i].Filename
-			img, err := files[i].Open()
-			if err != nil {
-				panic(appCommon.ErrInvalidRequest(err))
-			}
-			defer img.Close()
-			dataBytes[i] = make([]byte, files[i].Size)
-			if _, err := img.Read(dataBytes[i]); err != nil {
-				panic(common.ErrInternal(err))
-			}
+		img, err := file.Open()
+		if err != nil {
+			panic(appCommon.ErrInvalidRequest(err))
+		}
+		defer img.Close()
+		dataBytes := make([]byte, file.Size)
+		if _, err := img.Read(dataBytes); err != nil {
+			panic(common.ErrInternal(err))
 		}
 
 		db := sc.MustGet(common.PluginGorm).(*gorm.DB)
@@ -46,7 +40,7 @@ func AddImages(sc goservice.ServiceContext) gin.HandlerFunc {
 		s3 := sc.MustGet(common.PluginAws).(aws.S3)
 		itemStore := itemstorage.NewSQLStore(db)
 		biz := itemimagebiz.NewAddBiz(store, imgStore, s3, itemStore)
-		res, err := biz.Add(c.Request.Context(), dataBytes, fileName, id)
+		res, err := biz.Add(c.Request.Context(), dataBytes, file.Filename, &data)
 
 		if err != nil {
 			db.Rollback()

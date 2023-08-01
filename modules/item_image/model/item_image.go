@@ -9,13 +9,15 @@ import (
 type ItemImage struct {
 	common.SQLModel
 	ItemId  int64             `json:"-" gorm:"column:item_id"`
-	ImageId int64             `json:"-" gorm:"image_id"`
+	ImageId int64             `json:"-" gorm:"column:image_id"`
+	Color   string            `json:"color" gorm:"column:color"`
 	Item    *itemmodel.Item   `json:"-" gorm:"references:ItemId;foreignKey:Id"`
 	Image   *imagemodel.Image `json:"image" gorm:"references:ImageId;foreignKey:Id"`
 }
+
 type ItemCreate struct {
-	ItemId  string `json:"item_id" binding:"required"`
-	ImageId string `json:"image_id" binding:"required"`
+	ItemId string `json:"item_id" form:"item_id" binding:"required"`
+	Color  string `json:"color" form:"color" binding:"required"`
 }
 type ItemDelete struct {
 	Id string `json:"id" binding:"required"`

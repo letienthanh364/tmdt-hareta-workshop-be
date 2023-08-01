@@ -2,19 +2,26 @@ package itembiz
 
 import (
 	"context"
+	"github.com/leductoan3082004/go-sdk/logger"
 	"hareta/common"
+	imagemodel "hareta/modules/image/model"
 	itemmodel "hareta/modules/item/model"
 )
 
 type updateStore interface {
-	Update(ctx context.Context, conditions map[string]interface{}, data *itemmodel.ItemUpdate) error
+	UpdateWithCondition(ctx context.Context, conditions map[string]interface{}, data map[string]interface{}) error
+}
+type imgUpdateStore interface {
+	FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*imagemodel.Image, error)
 }
 type updateBiz struct {
-	store updateStore
+	store    updateStore
+	imgStore imgUpdateStore
+	logger   logger.Logger
 }
 
-func NewUpdateBiz(store updateStore) *updateBiz {
-	return &updateBiz{store: store}
+func NewUpdateBiz(store updateStore, imgStore imgStore) *updateBiz {
+	return &updateBiz{store: store, imgStore: imgStore, logger: logger.GetCurrent().GetLogger("ItemUpdateBiz")}
 }
 
 func (biz *updateBiz) Update(ctx context.Context, data *itemmodel.ItemUpdate) error {
@@ -22,12 +29,33 @@ func (biz *updateBiz) Update(ctx context.Context, data *itemmodel.ItemUpdate) er
 	if err != nil {
 		return common.ErrInvalidRequest(err)
 	}
-	avtId, err := common.FromBase58(data.AvatarFakeId)
+
+	updateData, err := data.ToMap()
 	if err != nil {
-		return common.ErrInvalidRequest(err)
+		return err
 	}
-	data.AvatarId = int64(avtId.GetLocalID())
-	if err := biz.store.Update(ctx, map[string]interface{}{"id": id.GetLocalID()}, data); err != nil {
+
+	if data.AvatarFakeId != nil {
+		avtId, err := common.FromBase58(*data.AvatarFakeId)
+
+		if err != nil {
+			return common.ErrInvalidRequest(err)
+		}
+		_, err = biz.imgStore.FindDataWithCondition(ctx, map[string]interface{}{
+			"id": avtId.GetLocalID(),
+		})
+		if err != nil {
+			biz.logger.WithSrc().Errorln(err)
+			if err == common.RecordNotFound {
+				return common.ErrEntityNotFound(imagemodel.EntityName, err)
+			}
+			return common.ErrCannotGetEntity(imagemodel.EntityName, err)
+		}
+		updateData["avatar_id"] = avtId.GetLocalID()
+	}
+
+	if err := biz.store.UpdateWithCondition(ctx, map[string]interface{}{"id": id.GetLocalID()}, updateData); err != nil {
+		biz.logger.WithSrc().Errorln(err)
 		return common.ErrCannotUpdateEntity(itemmodel.EntityName, err)
 	}
 	return nil

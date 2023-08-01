@@ -16,7 +16,7 @@ import (
 )
 
 func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
-
+	r.MaxMultipartMemory = 15 << 20
 	r.Use(middleware.AllowCORS(), middleware.Recover(sc), middleware.RateLimit(sc))
 	r.GET("/ping", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
@@ -57,9 +57,9 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 
 	itemImage := r.Group("/item-image")
 	{
-		itemImage.POST("/", middleware.RequiredAdminAuth(sc), itemimagegin.AddImages(sc))
+		itemImage.POST("/", middleware.RequiredAuth(sc, store), middleware.RequiredAdminAuth(sc), itemimagegin.AddImages(sc))
 		itemImage.GET("/", itemimagegin.List(sc))
-		itemImage.DELETE("/", middleware.RequiredAdminAuth(sc), itemimagegin.Delete(sc))
+		itemImage.DELETE("/", middleware.RequiredAuth(sc, store), middleware.RequiredAdminAuth(sc), itemimagegin.Delete(sc))
 	}
 
 	cart := auth.Group("/cart")
