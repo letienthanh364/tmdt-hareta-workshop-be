@@ -14,18 +14,52 @@ const (
 	StatusOutOfStock
 )
 
+const (
+	TagNothing = iota
+	TagTopSeller
+	TagSignature
+	TagFavorite
+)
+
+const (
+	CronAutoUpdate = iota
+	CronNoUpdate
+)
+
+type ItemSystem struct {
+	Sold       int64 `json:"sold" gorm:"column:sold"`
+	LikeCount  int64 `json:"like_count" gorm:"column:like_count"`
+	Tag        int   `json:"tag" gorm:"column:tag"`
+	CronStatus int   `json:"cron_status" gorm:"column:cron_status"`
+}
+
+func (s *ItemSystem) HideSensitiveData() {
+	s.Sold = 0
+	s.CronStatus = 0
+}
+
+type ItemAttr struct {
+	Name        string `json:"name" gorm:"column:name"`
+	ProductLine string `json:"product_line" gorm:"column:product_line"`
+	Category    string `json:"category" gorm:"column:category"`
+	Quantity    int64  `json:"quantity" gorm:"column:quantity"`
+	Discount    int64  `json:"discount" gorm:"column:discount"`
+	Collection  string `json:"collection" gorm:"column:collection"`
+	Type        string `json:"type" gorm:"column:type"`
+	Price       int64  `json:"price" gorm:"column:price"`
+}
 type Item struct {
 	common.SQLModel `json:",inline"`
-	Name            string            `json:"name" gorm:"column:name"`
-	Category        string            `json:"category" gorm:"column:category"`
-	Quantity        int64             `json:"quantity" gorm:"column:quantity"`
-	Discount        int64             `json:"discount" gorm:"column:discount"`
+	ItemAttr        `json:",inline"`
+	ItemSystem      `json:",inline"`
 	Description     string            `json:"description" gorm:"column:description"`
-	Collection      string            `json:"collection" gorm:"column:collection"`
-	Type            string            `json:"type" gorm:"column:type"`
-	Price           int64             `json:"price" gorm:"column:price"`
-	LikeCount       int64             `json:"like_count" gorm:"column:like_count"`
-	ProductLine     string            `json:"product_line" gorm:"column:product_line"`
+	AvatarId        int64             `json:"-" gorm:"column:avatar_id"`
+	Avatar          *imagemodel.Image `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
+}
+type SimpleItem struct {
+	common.SQLModel `json:",inline"`
+	ItemAttr        `json:",inline"`
+	ItemSystem      `json:",inline"`
 	AvatarId        int64             `json:"-" gorm:"column:avatar_id"`
 	Avatar          *imagemodel.Image `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
 }
@@ -60,21 +94,6 @@ func (s *Item) Mask(isAdmin bool) {
 }
 func (s *SimpleItem) Mask(isAdmin bool) {
 	s.GenUID(common.DbTypeItem)
-}
-
-type SimpleItem struct {
-	common.SQLModel `json:",inline"`
-	Name            string            `json:"name" gorm:"column:name"`
-	Category        string            `json:"category" gorm:"column:category"`
-	Discount        int64             `json:"discount" gorm:"column:discount"`
-	Collection      string            `json:"collection" gorm:"column:collection"`
-	Type            string            `json:"type" gorm:"column:type"`
-	Price           int64             `json:"price" gorm:"column:price"`
-	LikeCount       int64             `json:"like_count" gorm:"column:like_count"`
-	ProductLine     string            `json:"product_line" gorm:"column:product_line"`
-	Quantity        int64             `json:"quantity" gorm:"column:quantity"`
-	AvatarId        int64             `json:"-" gorm:"column:avatar_id"`
-	Avatar          *imagemodel.Image `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
 }
 
 type ItemCreate struct {

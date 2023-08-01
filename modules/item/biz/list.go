@@ -48,6 +48,7 @@ func (biz *listBiz) List(ctx context.Context, paging *common.Paging, filter *ite
 		if res[i].Avatar != nil {
 			res[i].Avatar.Mask(false)
 		}
+		res[i].HideSensitiveData()
 	}
 	if len(res) > 0 {
 		paging.NextCursor = res[len(res)-1].FakeId.String()

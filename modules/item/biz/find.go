@@ -36,5 +36,6 @@ func (biz *findBiz) Find(ctx context.Context, filter *itemmodel.ItemFind) (*item
 	if item.Avatar != nil {
 		item.Avatar.Mask(false)
 	}
+	item.HideSensitiveData()
 	return item, nil
 }
