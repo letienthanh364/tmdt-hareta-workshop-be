@@ -52,13 +52,14 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	item := r.Group("/item")
 	{
 		item.GET("/", itemgin.Find(sc))
+		item.GET("/list", itemgin.List(sc))
 	}
 
-	itemImage := auth.Group("/item-image", middleware.RequiredAdminAuth(sc))
+	itemImage := r.Group("/item-image")
 	{
-		itemImage.POST("/", itemimagegin.AddImages(sc))
+		itemImage.POST("/", middleware.RequiredAdminAuth(sc), itemimagegin.AddImages(sc))
 		itemImage.GET("/", itemimagegin.List(sc))
-		itemImage.DELETE("/", itemimagegin.Delete(sc))
+		itemImage.DELETE("/", middleware.RequiredAdminAuth(sc), itemimagegin.Delete(sc))
 	}
 
 	cart := auth.Group("/cart")

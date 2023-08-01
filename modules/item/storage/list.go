@@ -12,6 +12,13 @@ func (s *sqlStore) List(ctx context.Context, paging *common.Paging, searchFilter
 	if searchFilter != nil && searchFilter.Name != nil {
 		db = db.Where("name LIKE ?", "%"+*searchFilter.Name+"%")
 	}
+	if priceFilter != nil && priceFilter.Desc != nil {
+		if *priceFilter.Desc {
+			db = db.Order("price desc")
+		} else {
+			db = db.Order("price asc")
+		}
+	}
 	if err := db.Count(&paging.Total).Error; err != nil {
 		return nil, common.ErrDB(err)
 	}

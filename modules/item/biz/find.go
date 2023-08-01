@@ -25,7 +25,7 @@ func (biz *findBiz) Find(ctx context.Context, filter *itemmodel.ItemFind) (*item
 	}
 	item, err := biz.store.FindDataWithCondition(ctx, map[string]interface{}{
 		"id": id.GetLocalID(),
-	})
+	}, "Avatar")
 	if err != nil {
 		if err == common.RecordNotFound {
 			return nil, common.ErrEntityNotFound(itemmodel.EntityName, err)
@@ -33,5 +33,8 @@ func (biz *findBiz) Find(ctx context.Context, filter *itemmodel.ItemFind) (*item
 		return nil, common.ErrCannotGetEntity(itemmodel.EntityName, err)
 	}
 	item.Mask(false)
+	if item.Avatar != nil {
+		item.Avatar.Mask(false)
+	}
 	return item, nil
 }

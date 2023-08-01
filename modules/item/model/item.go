@@ -90,6 +90,7 @@ type ItemCreate struct {
 type PriceFilter struct {
 	LowerPrice *int64 `json:"lower_price" form:"lower_price"`
 	UpperPrice *int64 `json:"upper_price" form:"upper_price"`
+	Desc       *bool  `json:"desc" form:"desc"`
 }
 type TypeFilter struct {
 	Category    *string `json:"category" form:"category"`
