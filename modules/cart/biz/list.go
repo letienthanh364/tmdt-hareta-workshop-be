@@ -26,16 +26,20 @@ func (biz *listBiz) List(ctx context.Context, user *usermodel.User, paging *comm
 		}
 	}
 	paging.Fulfill()
-	res, err := biz.store.List(ctx, paging, map[string]interface{}{"user_id": user.Id}, "Item")
+	res, err := biz.store.List(ctx, paging, map[string]interface{}{"user_id": user.Id}, "Item", "Item.Avatar")
 	if err != nil {
 		return nil, common.ErrCannotListEntity(cartmodel.EntityName, err)
 	}
 	for i := range res {
 		res[i].Mask(false)
 		res[i].Item.Mask(false)
+		if res[i].Item.Avatar != nil {
+			res[i].Item.Avatar.Mask(false)
+		}
 	}
 	if len(res) > 0 {
 		paging.NextCursor = res[len(res)-1].FakeId.String()
 	}
+
 	return res, nil
 }

@@ -23,4 +23,6 @@ docker run -d --name ${APP_NAME} \
     -e AWS_API_SECRET="cXM8Le7LGPbNkqCjN3ksPNERc13IoBGUpMyOYYwH" \
     -e AWS_API_KEY="AKIA3RAXFZZ4ESEBKTE5" \
     -p 3000:3000 \
+    -e VIRTUAL_HOST=api.hareta.me \
+    -e LETSENCRYPT_HOST=api.hareta.me \
     ${APP_NAME}

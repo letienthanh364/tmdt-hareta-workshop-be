@@ -26,6 +26,10 @@ type ItemList struct {
 	Id            string `json:"id" form:"id" binding:"required"`
 	common.Paging `json:",inline"`
 }
+type ItemUpdate struct {
+	Id    string `json:"id" binding:"required"`
+	Color string `json:"color" binding:"required"`
+}
 
 func (s *ItemImage) Mask(isAdmin bool) {
 	s.GenUID(common.DbTypeItemImage)

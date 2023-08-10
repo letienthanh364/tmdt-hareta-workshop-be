@@ -60,6 +60,8 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		itemImage.POST("/", middleware.RequiredAuth(sc, store), middleware.RequiredAdminAuth(sc), itemimagegin.AddImages(sc))
 		itemImage.GET("/", itemimagegin.List(sc))
 		itemImage.DELETE("/", middleware.RequiredAuth(sc, store), middleware.RequiredAdminAuth(sc), itemimagegin.Delete(sc))
+		itemImage.PUT("/", middleware.RequiredAuth(sc, store), middleware.RequiredAdminAuth(sc), itemimagegin.Update(sc))
+
 	}
 
 	cart := auth.Group("/cart")
