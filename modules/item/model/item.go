@@ -1,6 +1,7 @@
 package itemmodel
 
 import (
+	"errors"
 	"github.com/mitchellh/mapstructure"
 	"hareta/common"
 	imagemodel "hareta/modules/image/model"
@@ -201,3 +202,15 @@ type ItemCronUpdate struct {
 	Tag        *int   `json:"tag"`
 	CronStatus *int   `json:"cron_status"`
 }
+type ItemTypeCollectionList struct {
+	Category string `json:"category" form:"category" binding:"required"`
+	Name     string `json:"name" form:"name" binding:"required"`
+}
+
+var (
+	ErrCannotListCategory = common.NewCustomError(
+		errors.New("cannot list category"),
+		"cannot list category",
+		"ErrCannotListCategory",
+	)
+)

@@ -7,7 +7,7 @@ import (
 )
 
 func (s *sqlStore) List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, moreInfo ...string) ([]cartmodel.Cart, error) {
-	db := s.db.Table(cartmodel.Cart{}.TableName()).Where(conditions)
+	db := s.db.Table(cartmodel.Cart{}.TableName()).Where(conditions).Order("created_at desc")
 	if err := db.Count(&paging.Total).Error; err != nil {
 		return nil, common.ErrDB(err)
 	}

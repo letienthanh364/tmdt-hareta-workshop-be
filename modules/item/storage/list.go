@@ -8,7 +8,7 @@ import (
 
 func (s *sqlStore) List(ctx context.Context, paging *common.Paging, searchFilter *itemmodel.SearchFilter, priceFilter *itemmodel.PriceFilter, conditions map[string]interface{}, moreInfo ...string) ([]itemmodel.SimpleItem, error) {
 	db := s.db.Table(itemmodel.Item{}.TableName()).Where(conditions).Where("status != ?", itemmodel.StatusDeleted)
-	db = db.Where("price >= ? and price <= ?", *priceFilter.LowerPrice, *priceFilter.UpperPrice)
+	db = db.Where("price >= ? and price <= ?", *priceFilter.LowerPrice, *priceFilter.UpperPrice).Order("created_at desc")
 	if searchFilter != nil && searchFilter.Name != nil {
 		db = db.Where("name LIKE ?", "%"+*searchFilter.Name+"%")
 	}

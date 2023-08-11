@@ -80,5 +80,6 @@ func (biz *createBiz) Create(ctx context.Context, user *usermodel.User, data *ca
 		return nil, common.ErrCannotUpdateEntity(cartmodel.EntityName, err)
 	}
 	cart.Quantity += data.Quantity
+	cart.Mask(false)
 	return cart, nil
 }

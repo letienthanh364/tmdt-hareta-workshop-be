@@ -53,6 +53,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	{
 		item.GET("/", itemgin.Find(sc))
 		item.GET("/list", itemgin.List(sc))
+		item.GET("/category", itemgin.ListCategory(sc))
 	}
 
 	itemImage := r.Group("/item-image")
