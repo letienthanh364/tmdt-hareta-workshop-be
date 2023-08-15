@@ -4,7 +4,7 @@ import (
 	"github.com/gin-gonic/gin"
 	goservice "github.com/leductoan3082004/go-sdk"
 	"gorm.io/gorm"
-	"hareta/common"
+	"hareta/appCommon"
 	"hareta/middleware"
 	cartgin "hareta/modules/cart/transport/gin"
 	itemgin "hareta/modules/item/transport/gin"
@@ -31,7 +31,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 
 	r.GET("/check-verification-code/:id", usergin.CheckLink(sc))
 
-	db := sc.MustGet(common.PluginGorm).(*gorm.DB)
+	db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
 	store := userstorage.NewSQLStore(db)
 
 	auth := r.Group("/auth", middleware.RequiredAuth(sc, store))
@@ -53,7 +53,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	{
 		item.GET("/", itemgin.Find(sc))
 		item.GET("/list", itemgin.List(sc))
-		item.GET("/category", itemgin.ListCategory(sc))
+		item.GET("/filter", itemgin.ListType(sc))
 	}
 
 	itemImage := r.Group("/item-image")

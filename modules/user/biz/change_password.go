@@ -4,8 +4,8 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
-	"github.com/redis/go-redis/v9"
-	"hareta/common"
+	"github.com/go-redis/redis/v8"
+	"hareta/appCommon"
 	usermodel "hareta/modules/user/model"
 )
 
@@ -29,10 +29,10 @@ func (biz *changePasswordBiz) ChangePassword(ctx context.Context, user *usermode
 	item, err := biz.store.FindDataWithCondition(ctx, map[string]interface{}{"id": user.Id})
 
 	if err != nil {
-		if err == common.RecordNotFound {
-			return common.ErrEntityNotFound(usermodel.EntityName, err)
+		if err == appCommon.RecordNotFound {
+			return appCommon.ErrEntityNotFound(usermodel.EntityName, err)
 		}
-		return common.ErrCannotGetEntity(usermodel.EntityName, err)
+		return appCommon.ErrCannotGetEntity(usermodel.EntityName, err)
 	}
 	hash := sha256.New()
 	hash.Write([]byte(data.OldPassword + item.Salt))
@@ -48,10 +48,10 @@ func (biz *changePasswordBiz) ChangePassword(ctx context.Context, user *usermode
 	if err := biz.store.UpdateWithCondition(ctx, map[string]interface{}{"id": user.Id}, map[string]interface{}{
 		"password": newPassword,
 	}); err != nil {
-		return common.ErrCannotUpdateEntity(usermodel.EntityName, err)
+		return appCommon.ErrCannotUpdateEntity(usermodel.EntityName, err)
 	}
 
-	keys, _ := rdc.Keys(ctx, fmt.Sprintf("%s_%d*", common.UserSessionId, item.Id)).Result()
+	keys, _ := rdc.Keys(ctx, fmt.Sprintf("%s_%d*", appCommon.UserSessionId, item.Id)).Result()
 	for i := range keys {
 		rdc.Del(ctx, keys[i])
 	}

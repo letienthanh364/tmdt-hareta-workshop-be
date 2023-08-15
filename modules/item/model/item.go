@@ -1,9 +1,8 @@
 package itemmodel
 
 import (
-	"errors"
 	"github.com/mitchellh/mapstructure"
-	"hareta/common"
+	"hareta/appCommon"
 	imagemodel "hareta/modules/image/model"
 	"math"
 )
@@ -50,16 +49,16 @@ type ItemAttr struct {
 	Price       int64  `json:"price" gorm:"column:price"`
 }
 type Item struct {
-	common.SQLModel `json:",inline"`
-	ItemAttr        `json:",inline"`
+	appCommon.SQLModel `json:",inline"`
+	ItemAttr           `json:",inline"`
 	ItemSystem      `json:",inline"`
 	Description     string            `json:"description" gorm:"column:description"`
 	AvatarId        int64             `json:"-" gorm:"column:avatar_id"`
 	Avatar          *imagemodel.Image `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
 }
 type SimpleItem struct {
-	common.SQLModel `json:",inline"`
-	ItemAttr        `json:",inline"`
+	appCommon.SQLModel `json:",inline"`
+	ItemAttr           `json:",inline"`
 	ItemSystem      `json:",inline"`
 	AvatarId        int64             `json:"-" gorm:"column:avatar_id"`
 	Avatar          *imagemodel.Image `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
@@ -68,10 +67,6 @@ type SimpleItem struct {
 const ItemTypeName = "ItemType"
 
 var Type = []string{"category", "collection", "type", "product_line"}
-
-type ItemListType struct {
-	Name string `json:"name" binding:"required" form:"name"`
-}
 
 func (s *PriceFilter) FulFill() {
 	if s.LowerPrice == nil {
@@ -91,10 +86,10 @@ func (ItemUpdate) TableName() string {
 }
 
 func (s *Item) Mask(isAdmin bool) {
-	s.GenUID(common.DbTypeItem)
+	s.GenUID(appCommon.DbTypeItem)
 }
 func (s *SimpleItem) Mask(isAdmin bool) {
-	s.GenUID(common.DbTypeItem)
+	s.GenUID(appCommon.DbTypeItem)
 }
 
 type ItemCreate struct {
@@ -153,7 +148,7 @@ type ItemUpdateAll struct {
 func (s *ItemUpdateAttr) ToMap() (map[string]interface{}, error) {
 	mData := make(map[string]interface{})
 	if err := mapstructure.Decode(s, &mData); err != nil {
-		return nil, common.ErrInternal(err)
+		return nil, appCommon.ErrInternal(err)
 	}
 	return mData, nil
 }
@@ -161,7 +156,7 @@ func (s *ItemUpdateAttr) ToMap() (map[string]interface{}, error) {
 func (s *ItemUpdateSystem) ToMap() (map[string]interface{}, error) {
 	mData := make(map[string]interface{})
 	if err := mapstructure.Decode(s, &mData); err != nil {
-		return nil, common.ErrInternal(err)
+		return nil, appCommon.ErrInternal(err)
 	}
 	return mData, nil
 }
@@ -202,15 +197,7 @@ type ItemCronUpdate struct {
 	Tag        *int   `json:"tag"`
 	CronStatus *int   `json:"cron_status"`
 }
-type ItemTypeCollectionList struct {
-	Category string `json:"category" form:"category" binding:"required"`
-	Name     string `json:"name" form:"name" binding:"required"`
+type ItemTypeList struct {
+	Query string `json:"query" form:"query"`
+	Field string `json:"field" form:"field" binding:"required"`
 }
-
-var (
-	ErrCannotListCategory = common.NewCustomError(
-		errors.New("cannot list category"),
-		"cannot list category",
-		"ErrCannotListCategory",
-	)
-)

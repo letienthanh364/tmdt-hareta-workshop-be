@@ -3,10 +3,9 @@ package itemimagegin
 import (
 	"github.com/gin-gonic/gin"
 	goservice "github.com/leductoan3082004/go-sdk"
-	"github.com/leductoan3082004/go-sdk/appCommon"
 	"github.com/leductoan3082004/go-sdk/plugin/aws"
 	"gorm.io/gorm"
-	"hareta/common"
+	"hareta/appCommon"
 	imagestorage "hareta/modules/image/storage"
 	itemstorage "hareta/modules/item/storage"
 	itemimagebiz "hareta/modules/item_image/biz"
@@ -20,7 +19,7 @@ func AddImages(sc goservice.ServiceContext) gin.HandlerFunc {
 		file, err := c.FormFile("file")
 		var data itemimagemodel.ItemCreate
 		if err := c.ShouldBind(&data); err != nil {
-			panic(common.ErrInvalidRequest(err))
+			panic(appCommon.ErrInvalidRequest(err))
 		}
 
 		img, err := file.Open()
@@ -30,14 +29,14 @@ func AddImages(sc goservice.ServiceContext) gin.HandlerFunc {
 		defer img.Close()
 		dataBytes := make([]byte, file.Size)
 		if _, err := img.Read(dataBytes); err != nil {
-			panic(common.ErrInternal(err))
+			panic(appCommon.ErrInternal(err))
 		}
 
-		db := sc.MustGet(common.PluginGorm).(*gorm.DB)
+		db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
 		db = db.Begin()
 		store := itemimagestorage.NewSQLStore(db)
 		imgStore := imagestorage.NewSQLStore(db)
-		s3 := sc.MustGet(common.PluginAws).(aws.S3)
+		s3 := sc.MustGet(appCommon.PluginAws).(aws.S3)
 		itemStore := itemstorage.NewSQLStore(db)
 		biz := itemimagebiz.NewAddBiz(store, imgStore, s3, itemStore)
 		res, err := biz.Add(c.Request.Context(), dataBytes, file.Filename, &data)
@@ -47,8 +46,8 @@ func AddImages(sc goservice.ServiceContext) gin.HandlerFunc {
 			panic(err)
 		}
 		if err := db.Commit().Error; err != nil {
-			panic(common.ErrInternal(err))
+			panic(appCommon.ErrInternal(err))
 		}
-		c.JSON(http.StatusOK, common.SimpleSuccessResponse(res))
+		c.JSON(http.StatusOK, appCommon.SimpleSuccessResponse(res))
 	}
 }

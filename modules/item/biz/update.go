@@ -3,7 +3,7 @@ package itembiz
 import (
 	"context"
 	"github.com/leductoan3082004/go-sdk/logger"
-	"hareta/common"
+	"hareta/appCommon"
 	imagemodel "hareta/modules/image/model"
 	itemmodel "hareta/modules/item/model"
 )
@@ -25,9 +25,9 @@ func NewUpdateBiz(store updateStore, imgStore imgStore) *updateBiz {
 }
 
 func (biz *updateBiz) Update(ctx context.Context, data *itemmodel.ItemUpdate) error {
-	id, err := common.FromBase58(data.Id)
+	id, err := appCommon.FromBase58(data.Id)
 	if err != nil {
-		return common.ErrInvalidRequest(err)
+		return appCommon.ErrInvalidRequest(err)
 	}
 
 	updateData, err := data.ToMap()
@@ -36,27 +36,27 @@ func (biz *updateBiz) Update(ctx context.Context, data *itemmodel.ItemUpdate) er
 	}
 
 	if data.AvatarFakeId != nil {
-		avtId, err := common.FromBase58(*data.AvatarFakeId)
+		avtId, err := appCommon.FromBase58(*data.AvatarFakeId)
 
 		if err != nil {
-			return common.ErrInvalidRequest(err)
+			return appCommon.ErrInvalidRequest(err)
 		}
 		_, err = biz.imgStore.FindDataWithCondition(ctx, map[string]interface{}{
 			"id": avtId.GetLocalID(),
 		})
 		if err != nil {
 			biz.logger.WithSrc().Errorln(err)
-			if err == common.RecordNotFound {
-				return common.ErrEntityNotFound(imagemodel.EntityName, err)
+			if err == appCommon.RecordNotFound {
+				return appCommon.ErrEntityNotFound(imagemodel.EntityName, err)
 			}
-			return common.ErrCannotGetEntity(imagemodel.EntityName, err)
+			return appCommon.ErrCannotGetEntity(imagemodel.EntityName, err)
 		}
 		updateData["avatar_id"] = avtId.GetLocalID()
 	}
 
 	if err := biz.store.UpdateWithCondition(ctx, map[string]interface{}{"id": id.GetLocalID()}, updateData); err != nil {
 		biz.logger.WithSrc().Errorln(err)
-		return common.ErrCannotUpdateEntity(itemmodel.EntityName, err)
+		return appCommon.ErrCannotUpdateEntity(itemmodel.EntityName, err)
 	}
 	return nil
 }

@@ -2,8 +2,7 @@ package itembiz
 
 import (
 	"context"
-	"github.com/leductoan3082004/go-sdk/appCommon"
-	"hareta/common"
+	"hareta/appCommon"
 	itemmodel "hareta/modules/item/model"
 )
 
@@ -20,7 +19,7 @@ func NewCreateBiz(store createStore) *createBiz {
 
 func (biz *createBiz) Create(ctx context.Context, data *itemmodel.ItemCreate) (*itemmodel.Item, error) {
 	item := &itemmodel.Item{
-		SQLModel: common.SQLModel{},
+		SQLModel: appCommon.SQLModel{},
 		ItemAttr: itemmodel.ItemAttr{
 			Name:        data.Name,
 			ProductLine: data.ProductLine,

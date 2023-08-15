@@ -2,7 +2,7 @@ package userlikeitembiz
 
 import (
 	"context"
-	"hareta/common"
+	"hareta/appCommon"
 	usermodel "hareta/modules/user/model"
 	userlikeitemmodel "hareta/modules/user_like_item/model"
 )
@@ -20,15 +20,15 @@ func NewDeleteBiz(store deleteStore) *deleteBiz {
 }
 
 func (biz *deleteBiz) Delete(ctx context.Context, user *usermodel.User, data *userlikeitemmodel.UserLikeItemDelete) error {
-	id, err := common.FromBase58(data.ItemId)
+	id, err := appCommon.FromBase58(data.ItemId)
 	if err != nil {
-		return common.ErrInvalidRequest(err)
+		return appCommon.ErrInvalidRequest(err)
 	}
 	if err := biz.store.DeleteWithCondition(ctx, map[string]interface{}{
 		"user_id": user.Id,
 		"item_id": id.GetLocalID(),
 	}); err != nil {
-		return common.ErrCannotDeleteEntity(userlikeitemmodel.EntityName, err)
+		return appCommon.ErrCannotDeleteEntity(userlikeitemmodel.EntityName, err)
 	}
 	return nil
 }

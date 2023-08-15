@@ -6,7 +6,7 @@ import (
 	"github.com/go-redsync/redsync/v4/redis/goredis/v8"
 	goservice "github.com/leductoan3082004/go-sdk"
 	logger "github.com/leductoan3082004/go-sdk/logger"
-	"hareta/common"
+	"hareta/appCommon"
 	"time"
 )
 
@@ -27,7 +27,7 @@ type locker struct {
 func NewLocker(prefix string, gc goservice.ServiceContext) *locker {
 	return &locker{
 		prefix:    prefix,
-		rdbClient: gc.MustGet(common.PluginRedis).(*redis.Client),
+		rdbClient: gc.MustGet(appCommon.PluginRedis).(*redis.Client),
 	}
 }
 

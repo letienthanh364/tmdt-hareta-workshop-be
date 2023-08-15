@@ -2,7 +2,7 @@ package mailer
 
 import (
 	"context"
-	"hareta/common"
+	"hareta/appCommon"
 	"hareta/components/asyncjob"
 	"net/smtp"
 )
@@ -41,7 +41,7 @@ func (u *MailSender) SendMail(mail Mail) error {
 	})
 	err := job.ExecuteWithRetry(context.Background())
 	if err != nil {
-		return common.NewCustomError(err, "cannot send mail", "ErrCannotSendMail")
+		return appCommon.NewCustomError(err, "cannot send mail", "ErrCannotSendMail")
 	}
 	return nil
 }

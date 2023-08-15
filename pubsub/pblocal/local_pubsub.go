@@ -2,7 +2,7 @@ package pblocal
 
 import (
 	"context"
-	"hareta/common"
+	"hareta/appCommon"
 	"hareta/pubsub"
 	"log"
 	"sync"
@@ -34,7 +34,7 @@ func (ps *localPubSub) Publish(ctx context.Context, topic pubsub.Topic, data *pu
 	data.SetChannel(topic)
 
 	go func() {
-		defer common.AppRecover()
+		defer appCommon.AppRecover()
 		ps.messageQueue <- data
 		log.Println("New event published:", data.String(), "with data", data.Data())
 	}()

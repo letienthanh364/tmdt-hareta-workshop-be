@@ -3,7 +3,7 @@ package itemimagebiz
 import (
 	"context"
 	"github.com/leductoan3082004/go-sdk/logger"
-	"hareta/common"
+	"hareta/appCommon"
 	itemimagemodel "hareta/modules/item_image/model"
 )
 
@@ -20,9 +20,9 @@ func NewUpdateBiz(store updateStore) *updateBiz {
 }
 
 func (biz *updateBiz) Update(ctx context.Context, data *itemimagemodel.ItemUpdate) error {
-	id, err := common.FromBase58(data.Id)
+	id, err := appCommon.FromBase58(data.Id)
 	if err != nil {
-		return common.ErrInvalidRequest(err)
+		return appCommon.ErrInvalidRequest(err)
 	}
 	if err := biz.store.UpdateWithCondition(ctx, map[string]interface{}{
 		"id": id.GetLocalID(),
@@ -30,7 +30,7 @@ func (biz *updateBiz) Update(ctx context.Context, data *itemimagemodel.ItemUpdat
 		"color": data.Color,
 	}); err != nil {
 		biz.logger.WithSrc().Errorln(err)
-		return common.ErrCannotUpdateEntity(itemimagemodel.EntityName, err)
+		return appCommon.ErrCannotUpdateEntity(itemimagemodel.EntityName, err)
 	}
 	return nil
 }

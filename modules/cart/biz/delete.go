@@ -2,7 +2,7 @@ package cartbiz
 
 import (
 	"context"
-	"hareta/common"
+	"hareta/appCommon"
 	cartmodel "hareta/modules/cart/model"
 	usermodel "hareta/modules/user/model"
 )
@@ -20,15 +20,15 @@ func NewDeleteBiz(store deleteStore) *deleteBiz {
 }
 
 func (biz *deleteBiz) Delete(ctx context.Context, user *usermodel.User, data *cartmodel.CartDelete) error {
-	id, err := common.FromBase58(data.Id)
+	id, err := appCommon.FromBase58(data.Id)
 	if err != nil {
-		return common.ErrInvalidRequest(err)
+		return appCommon.ErrInvalidRequest(err)
 	}
 	if err := biz.store.DeleteWithCondition(ctx, map[string]interface{}{
 		"id":      id.GetLocalID(),
 		"user_id": user.Id,
 	}); err != nil {
-		return common.ErrCannotDeleteEntity(cartmodel.EntityName, err)
+		return appCommon.ErrCannotDeleteEntity(cartmodel.EntityName, err)
 	}
 	return nil
 }

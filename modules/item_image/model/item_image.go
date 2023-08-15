@@ -1,13 +1,13 @@
 package itemimagemodel
 
 import (
-	"hareta/common"
+	"hareta/appCommon"
 	imagemodel "hareta/modules/image/model"
 	itemmodel "hareta/modules/item/model"
 )
 
 type ItemImage struct {
-	common.SQLModel
+	appCommon.SQLModel
 	ItemId  int64             `json:"-" gorm:"column:item_id"`
 	ImageId int64             `json:"-" gorm:"column:image_id"`
 	Color   string            `json:"color" gorm:"column:color"`
@@ -23,8 +23,8 @@ type ItemDelete struct {
 	Id string `json:"id" binding:"required"`
 }
 type ItemList struct {
-	Id            string `json:"id" form:"id" binding:"required"`
-	common.Paging `json:",inline"`
+	Id               string `json:"id" form:"id" binding:"required"`
+	appCommon.Paging `json:",inline"`
 }
 type ItemUpdate struct {
 	Id    string `json:"id" binding:"required"`
@@ -32,7 +32,7 @@ type ItemUpdate struct {
 }
 
 func (s *ItemImage) Mask(isAdmin bool) {
-	s.GenUID(common.DbTypeItemImage)
+	s.GenUID(appCommon.DbTypeItemImage)
 }
 
 const EntityName = "ItemImage"

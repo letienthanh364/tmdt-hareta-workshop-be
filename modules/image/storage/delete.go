@@ -2,7 +2,7 @@ package imagestorage
 
 import (
 	"context"
-	"hareta/common"
+	"hareta/appCommon"
 	imagemodel "hareta/modules/image/model"
 )
 
@@ -10,7 +10,7 @@ func (s *sqlStore) DeleteWithCondition(ctx context.Context, conditions map[strin
 	db := s.db.Table(imagemodel.Image{}.TableName()).Where(conditions)
 	db = db.Delete(&imagemodel.Image{})
 	if db.Error != nil {
-		return common.ErrDB(db.Error)
+		return appCommon.ErrDB(db.Error)
 	}
 	return nil
 }

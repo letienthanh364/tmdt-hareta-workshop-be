@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/go-redis/redis/v8"
-	"hareta/common"
+	"hareta/appCommon"
 	usermodel "hareta/modules/user/model"
 	"strconv"
 )
@@ -21,22 +21,22 @@ func NewCheckLinkBiz(store checkVerificationStore) *checkLinkBiz {
 }
 
 func (biz *checkLinkBiz) CheckLink(ctx context.Context, rdc *redis.Client, link string) error {
-	s, err := rdc.Get(ctx, fmt.Sprintf("%s_%s", common.UserVerification, link)).Result()
+	s, err := rdc.Get(ctx, fmt.Sprintf("%s_%s", appCommon.UserVerification, link)).Result()
 	if err != nil {
 		if err == redis.Nil {
 			return usermodel.ErrLinkIsInvalid
 		}
-		return common.ErrInternal(err)
+		return appCommon.ErrInternal(err)
 	}
 	userId, err := strconv.Atoi(s)
 	if err != nil {
-		return common.ErrInternal(err)
+		return appCommon.ErrInternal(err)
 	}
 	if err := biz.store.UpdateWithCondition(ctx, map[string]interface{}{"id": userId}, map[string]interface{}{"status": usermodel.StatusVerified}); err != nil {
-		return common.ErrCannotUpdateEntity(usermodel.EntityName, err)
+		return appCommon.ErrCannotUpdateEntity(usermodel.EntityName, err)
 	}
-	rdc.Del(ctx, fmt.Sprintf("%s_%s", common.UserVerification, link))
-	rdc.Del(ctx, fmt.Sprintf("%s_%d", common.UserVerificationTime, userId))
+	rdc.Del(ctx, fmt.Sprintf("%s_%s", appCommon.UserVerification, link))
+	rdc.Del(ctx, fmt.Sprintf("%s_%d", appCommon.UserVerificationTime, userId))
 
 	return nil
 }

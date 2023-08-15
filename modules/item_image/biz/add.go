@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/leductoan3082004/go-sdk/plugin/aws"
-	"hareta/common"
+	"hareta/appCommon"
 	imagemodel "hareta/modules/image/model"
 	itemmodel "hareta/modules/item/model"
 	itemimagemodel "hareta/modules/item_image/model"
@@ -33,18 +33,18 @@ func NewAddBiz(store addStore, imgStore addImageStore, s3 aws.S3, itemStore addI
 }
 func (biz *addBiz) Add(ctx context.Context, data []byte, fileName string, query *itemimagemodel.ItemCreate) (*itemimagemodel.ItemImage, error) {
 
-	id, err := common.FromBase58(query.ItemId)
+	id, err := appCommon.FromBase58(query.ItemId)
 	if err != nil {
-		return nil, common.ErrInvalidRequest(err)
+		return nil, appCommon.ErrInvalidRequest(err)
 	}
 	_, err = biz.itemStore.FindDataWithCondition(ctx, map[string]interface{}{
 		"id": id.GetLocalID(),
 	})
 	if err != nil {
-		if err == common.RecordNotFound {
-			return nil, common.ErrEntityNotFound(itemmodel.EntityName, err)
+		if err == appCommon.RecordNotFound {
+			return nil, appCommon.ErrEntityNotFound(itemmodel.EntityName, err)
 		}
-		return nil, common.ErrCannotGetEntity(itemmodel.EntityName, err)
+		return nil, appCommon.ErrCannotGetEntity(itemmodel.EntityName, err)
 	}
 	fileExt := filepath.Ext(fileName) // "img.jpg" => ".jpg"
 	if fileExt != ".png" && fileExt != ".jpg" && fileExt != ".jpeg" {
@@ -54,7 +54,7 @@ func (biz *addBiz) Add(ctx context.Context, data []byte, fileName string, query 
 	_, err = biz.s3.UploadFileData(ctx, data, "image/"+fileName)
 
 	if err != nil {
-		return nil, common.ErrInternal(err)
+		return nil, appCommon.ErrInternal(err)
 	}
 
 	createData := imagemodel.Image{
@@ -63,7 +63,7 @@ func (biz *addBiz) Add(ctx context.Context, data []byte, fileName string, query 
 	}
 
 	if err := biz.imgStore.Create(ctx, &createData); err != nil {
-		return nil, common.ErrCannotCreateEntity(imagemodel.EntityName, err)
+		return nil, appCommon.ErrCannotCreateEntity(imagemodel.EntityName, err)
 	}
 	createData.Mask(false)
 	dataCreate := itemimagemodel.ItemImage{
@@ -73,7 +73,7 @@ func (biz *addBiz) Add(ctx context.Context, data []byte, fileName string, query 
 		Image:   &createData,
 	}
 	if err := biz.store.Create(ctx, &dataCreate); err != nil {
-		return nil, common.ErrCannotCreateEntity(itemimagemodel.EntityName, err)
+		return nil, appCommon.ErrCannotCreateEntity(itemimagemodel.EntityName, err)
 	}
 	dataCreate.Mask(false)
 	return &dataCreate, nil

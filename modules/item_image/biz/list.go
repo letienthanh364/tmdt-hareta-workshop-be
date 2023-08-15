@@ -2,12 +2,12 @@ package itemimagebiz
 
 import (
 	"context"
-	"hareta/common"
+	"hareta/appCommon"
 	itemimagemodel "hareta/modules/item_image/model"
 )
 
 type listStore interface {
-	List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, moreInfo ...string) ([]itemimagemodel.ItemImage, error)
+	List(ctx context.Context, paging *appCommon.Paging, conditions map[string]interface{}, moreInfo ...string) ([]itemimagemodel.ItemImage, error)
 }
 type listBiz struct {
 	store listStore
@@ -18,9 +18,9 @@ func NewListBiz(store listStore) *listBiz {
 }
 func (biz *listBiz) List(ctx context.Context, data *itemimagemodel.ItemList) ([]itemimagemodel.ItemImage, error) {
 	data.Paging.Fulfill()
-	id, err := common.FromBase58(data.Id)
+	id, err := appCommon.FromBase58(data.Id)
 	if err != nil {
-		return nil, common.ErrInvalidRequest(err)
+		return nil, appCommon.ErrInvalidRequest(err)
 	}
 	res, err := biz.store.List(ctx, &data.Paging, map[string]interface{}{"item_id": id.GetLocalID()}, "Image")
 

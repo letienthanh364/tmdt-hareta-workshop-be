@@ -4,7 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
-	"hareta/common"
+	"hareta/appCommon"
 	usermodel "hareta/modules/user/model"
 )
 
@@ -22,14 +22,14 @@ func NewUserBiz(store userStore) *userBiz {
 }
 func (biz *userBiz) Register(ctx context.Context, user *usermodel.UserCreate) error {
 	_, err := biz.store.FindDataWithCondition(ctx, map[string]interface{}{"email": user.Email})
-	if err != nil && err != common.RecordNotFound {
-		return common.ErrCannotGetEntity(usermodel.EntityName, err)
+	if err != nil && err != appCommon.RecordNotFound {
+		return appCommon.ErrCannotGetEntity(usermodel.EntityName, err)
 	}
 	if err == nil {
 		return usermodel.ErrEmailExisted
 	}
 
-	salt := common.GenSalt(30)
+	salt := appCommon.GenSalt(30)
 	hash := sha256.New()
 	hash.Write([]byte(user.Password + salt))
 
@@ -44,7 +44,7 @@ func (biz *userBiz) Register(ctx context.Context, user *usermodel.UserCreate) er
 		Name:     user.Name,
 	}
 	if err := biz.store.Create(ctx, &userCreate); err != nil {
-		return common.ErrCannotCreateEntity(usermodel.EntityName, err)
+		return appCommon.ErrCannotCreateEntity(usermodel.EntityName, err)
 	}
 	return nil
 }
