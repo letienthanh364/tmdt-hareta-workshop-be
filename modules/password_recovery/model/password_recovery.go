@@ -1,6 +1,9 @@
 package passwordrecoverymodel
 
-import "hareta/appCommon"
+import (
+	"errors"
+	"hareta/appCommon"
+)
 
 const EntityName = "PasswordRecovery"
 
@@ -21,3 +24,18 @@ func (s *PasswordRecovery) Mask(isAdmin bool) {
 type UserRecreatePassword struct {
 	Email string `json:"email" binding:"required"`
 }
+type PasswordRecoveryFind struct {
+	Slug string `json:"slug" form:"slug" binding:"required"`
+}
+type RecoverData struct {
+	Password string `json:"password" binding:"required"`
+	Slug     string `json:"slug" binding:"required"`
+}
+
+var (
+	ErrLinkHasBeenExpired = appCommon.NewCustomError(
+		errors.New("your link has been expired"),
+		"your link has been expired",
+		"ErrLinkHasBeenExpired",
+	)
+)

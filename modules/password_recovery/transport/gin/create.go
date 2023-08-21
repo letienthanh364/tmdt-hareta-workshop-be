@@ -6,7 +6,7 @@ import (
 	"gorm.io/gorm"
 	"hareta/appCommon"
 	passwordrecoverybiz "hareta/modules/password_recovery/biz"
-	userforgotpasswordmodel "hareta/modules/password_recovery/model"
+	passwordrecoverymodel "hareta/modules/password_recovery/model"
 	passwordrecoverystorage "hareta/modules/password_recovery/storage"
 	userstorage "hareta/modules/user/storage"
 	"net/http"
@@ -14,7 +14,7 @@ import (
 
 func Create(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		var data userforgotpasswordmodel.UserRecreatePassword
+		var data passwordrecoverymodel.UserRecreatePassword
 		if err := c.ShouldBind(&data); err != nil {
 			panic(appCommon.ErrInvalidRequest(err))
 		}
