@@ -9,6 +9,7 @@ import (
 	cartgin "hareta/modules/cart/transport/gin"
 	itemgin "hareta/modules/item/transport/gin"
 	itemimagegin "hareta/modules/item_image/transport/gin"
+	passwordrecoverygin "hareta/modules/password_recovery/transport/gin"
 	userstorage "hareta/modules/user/storage"
 	usergin "hareta/modules/user/transport/gin"
 	userlikeitemgin "hareta/modules/user_like_item/transport/gin"
@@ -33,6 +34,11 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 
 	db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
 	store := userstorage.NewSQLStore(db)
+
+	passwordRecovery := r.Group("/password-recovery")
+	{
+		passwordRecovery.POST("/", passwordrecoverygin.Create(sc))
+	}
 
 	auth := r.Group("/auth", middleware.RequiredAuth(sc, store))
 	{
@@ -80,4 +86,5 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		userLikeItem.DELETE("/", userlikeitemgin.Delete(sc))
 		userLikeItem.GET("/", userlikeitemgin.ListLikedItem(sc))
 	}
+
 }
