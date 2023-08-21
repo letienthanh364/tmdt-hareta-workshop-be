@@ -39,7 +39,9 @@ func (biz *listLikedItemBiz) ListLikedItem(ctx context.Context, user *usermodel.
 		}
 		ans = append(ans, *res[i].Item)
 		ans[len(ans)-1].Mask(false)
-		ans[len(ans)-1].Avatar.Mask(false)
+		if ans[len(ans)-1].Avatar != nil {
+			ans[len(ans)-1].Avatar.Mask(false)
+		}
 	}
 	if len(ans) > 0 {
 		paging.NextCursor = ans[len(ans)-1].FakeId.String()

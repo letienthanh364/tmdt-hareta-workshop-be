@@ -17,15 +17,19 @@ const (
 type User struct {
 	appCommon.SQLModel `json:",inline"`
 	Name               string            `json:"name" column:"name"`
-	Email           string            `json:"email" gorm:"column:email"`
-	Password        string            `json:"-" gorm:"column:password"`
-	Salt            string            `json:"-" gorm:"column:salt"`
-	Role            string            `json:"role" gorm:"column:role"`
-	Phone           string            `json:"phone" gorm:"column:phone"`
-	AvatarId        int64             `json:"-" gorm:"column:avatar_id"`
-	Avatar          *imagemodel.Image `json:"avatar" gorm:"references:AvatarId;foreignKey:Id"`
+	Email              string            `json:"email" gorm:"column:email"`
+	Password           string            `json:"-" gorm:"column:password"`
+	Salt               string            `json:"-" gorm:"column:salt"`
+	Role               string            `json:"role" gorm:"column:role"`
+	Phone              string            `json:"phone" gorm:"column:phone"`
+	AvatarId           int64             `json:"-" gorm:"column:avatar_id"`
+	Avatar             *imagemodel.Image `json:"avatar" gorm:"references:AvatarId;foreignKey:Id"`
 }
 
+type UserUpdate struct {
+	Name  *string `json:"name"`
+	Phone *string `json:"phone"`
+}
 type UserCreate struct {
 	Email    string `json:"email" binding:"required"`
 	Name     string `json:"name" binding:"required"`
