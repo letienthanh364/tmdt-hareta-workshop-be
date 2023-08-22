@@ -1,4 +1,8 @@
 pipeline {
+    environment {
+        IMAGE_NAME = "toan3082004/hareta"
+        IMAGE_TAG = "latest"
+    }
     agent {
         kubernetes {
             yamlFile 'pod.yaml' 
@@ -8,6 +12,11 @@ pipeline {
         stage('Build') {
             steps {
                 echo "build"
+                container("docker") {
+                    script {
+                        sh 'docker build -t ${IMAGE_NAME}:{IMAGE_TAG} .'
+                    }
+                }
             }
         }
         stage('Test') {
