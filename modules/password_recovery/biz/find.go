@@ -20,20 +20,21 @@ func NewFindBiz(store findStore) *findBiz {
 	return &findBiz{store: store, logger: logger.GetCurrent().GetLogger("PasswordRecoveryFindBiz")}
 }
 
-func (biz *findBiz) Find(ctx context.Context, data *passwordrecoverymodel.PasswordRecoveryFind) (bool, error) {
+func (biz *findBiz) Find(ctx context.Context, data *passwordrecoverymodel.PasswordRecoveryFind) (*passwordrecoverymodel.PasswordRecovery, error) {
 	item, err := biz.store.FindDataWithCondition(ctx, map[string]interface{}{
 		"slug": data.Slug,
 	})
 	if err != nil {
 		biz.logger.WithSrc().Errorln(err)
 		if err == appCommon.RecordNotFound {
-			return false, appCommon.ErrEntityNotFound(passwordrecoverymodel.EntityName, err)
+			return nil, appCommon.ErrEntityNotFound(passwordrecoverymodel.EntityName, err)
 		}
-		return false, appCommon.ErrCannotGetEntity(passwordrecoverymodel.EntityName, err)
+		return nil, appCommon.ErrCannotGetEntity(passwordrecoverymodel.EntityName, err)
 	}
 	diff := time.Now().Sub(*item.UpdatedAt)
 	if diff.Minutes() > 5 {
-		return false, passwordrecoverymodel.ErrLinkHasBeenExpired
+		return nil, passwordrecoverymodel.ErrLinkHasBeenExpired
 	}
-	return true, nil
+	item.Mask(false)
+	return item, nil
 }
