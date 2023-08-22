@@ -17,12 +17,18 @@ const (
 )
 
 const (
-	PluginAws    = "aws"
-	PluginGorm   = "mysql"
-	PluginJwt    = "jwt"
-	PluginMailer = "mail"
-	PluginRedis  = "redis"
-	PluginLocker = "locker"
+	PluginAws      = "aws"
+	PluginGorm     = "mysql"
+	PluginJwt      = "jwt"
+	PluginMailer   = "mail"
+	PluginRedis    = "redis"
+	PluginLocker   = "locker"
+	PluginRabbitMQ = "rabbitmq"
+)
+
+const (
+	TopicSendMailRecoveryPassword = "send_mail_recovery_password"
+	TopicSendMailVerificationCode = "send_mail_verification_code"
 )
 
 var (

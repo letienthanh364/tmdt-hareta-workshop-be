@@ -32,6 +32,11 @@ type RecoverData struct {
 	Slug     string `json:"slug" binding:"required"`
 }
 
+type RecoveryPasswordRabbitMQ struct {
+	Email string `json:"email" mapstructure:"email"`
+	Slug  string `json:"slug" mapstructure:"slug"`
+}
+
 var (
 	ErrLinkHasBeenExpired = appCommon.NewCustomError(
 		errors.New("your link has been expired"),

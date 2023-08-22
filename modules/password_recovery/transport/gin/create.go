@@ -9,6 +9,7 @@ import (
 	passwordrecoverymodel "hareta/modules/password_recovery/model"
 	passwordrecoverystorage "hareta/modules/password_recovery/storage"
 	userstorage "hareta/modules/user/storage"
+	"hareta/plugin/pubsub"
 	"net/http"
 )
 
@@ -22,7 +23,8 @@ func Create(sc goservice.ServiceContext) gin.HandlerFunc {
 		db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
 		store := passwordrecoverystorage.NewSQLStore(db)
 		userStore := userstorage.NewSQLStore(db)
-		biz := passwordrecoverybiz.NewCreateBiz(store, userStore)
+		rabbitMQ := sc.MustGet(appCommon.PluginRabbitMQ).(pubsub.PubSub)
+		biz := passwordrecoverybiz.NewCreateBiz(store, userStore, rabbitMQ)
 		res, err := biz.Create(c.Request.Context(), &data)
 		if err != nil {
 			panic(err)

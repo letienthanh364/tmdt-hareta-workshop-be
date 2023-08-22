@@ -6,6 +6,7 @@ import (
 	"hareta/appCommon"
 	passwordrecoverymodel "hareta/modules/password_recovery/model"
 	usermodel "hareta/modules/user/model"
+	"hareta/plugin/pubsub"
 	"time"
 )
 
@@ -21,11 +22,13 @@ type createUserStore interface {
 type createBiz struct {
 	store     createStore
 	userStore createUserStore
+	rabbitMQ  pubsub.PubSub
 	logger    logger.Logger
 }
 
-func NewCreateBiz(store createStore, userStore createUserStore) *createBiz {
+func NewCreateBiz(store createStore, userStore createUserStore, rabbitMQ pubsub.PubSub) *createBiz {
 	return &createBiz{
+		rabbitMQ:  rabbitMQ,
 		store:     store,
 		userStore: userStore,
 		logger:    logger.GetCurrent().GetLogger("UserForgotPasswordCreateBiz"),
@@ -63,7 +66,7 @@ func (biz *createBiz) Create(ctx context.Context, data *passwordrecoverymodel.Us
 			biz.logger.WithSrc().Errorln(err)
 		}
 		createData.Mask(false)
-		return createData, nil
+		item = createData
 	} else {
 		diff := time.Now().Sub(*item.UpdatedAt)
 		if diff.Seconds() <= 60 {
@@ -78,6 +81,18 @@ func (biz *createBiz) Create(ctx context.Context, data *passwordrecoverymodel.Us
 			biz.logger.WithSrc().Errorln(err)
 			return nil, appCommon.ErrCannotUpdateEntity(passwordrecoverymodel.EntityName, err)
 		}
+	}
+
+	dataSend := passwordrecoverymodel.RecoveryPasswordRabbitMQ{
+		Email: item.Email,
+		Slug:  item.Slug,
+	}
+	message, err := appCommon.StructToMap(dataSend)
+	if err != nil {
+		return nil, appCommon.ErrInternal(err)
+	}
+	if err := biz.rabbitMQ.Publish(ctx, appCommon.TopicSendMailRecoveryPassword, pubsub.NewMessage(message)); err != nil {
+		return nil, appCommon.ErrInternal(err)
 	}
 	item.Mask(false)
 	return item, nil

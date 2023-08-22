@@ -9,9 +9,11 @@ import (
 	"github.com/leductoan3082004/go-sdk/plugin/storage/sdkredis"
 	jwtProvider "github.com/leductoan3082004/go-sdk/plugin/tokenprovider/jwt"
 	"github.com/spf13/cobra"
-	"hareta/cmd/handlers"
 	"hareta/appCommon"
+	"hareta/cmd/handlers"
 	"hareta/plugin/locker"
+	"hareta/plugin/rabbitmq"
+	"hareta/subscriber"
 	"os"
 )
 
@@ -23,7 +25,11 @@ func newService() goservice.Service {
 		goservice.WithInitRunnable(mailer.NewMailEngine("mail", appCommon.PluginMailer)),
 		goservice.WithInitRunnable(sdkgorm.NewGormDB("gorm", appCommon.PluginGorm)),
 		goservice.WithInitRunnable(aws.New(appCommon.PluginAws)),
-		goservice.WithInitRunnable(sdkredis.NewRedisDB("redis", appCommon.PluginRedis)),
+		goservice.WithInitRunnable(sdkredis.NewRedisDB(appCommon.PluginRedis, appCommon.PluginRedis)),
+		goservice.WithInitRunnable(rabbitmq.NewRabbitMQ(
+			appCommon.PluginRabbitMQ,
+			appCommon.TopicSendMailRecoveryPassword,
+		)),
 	)
 	if err := service.Init(); err != nil {
 		panic(err)
@@ -46,6 +52,9 @@ var rootCmd = &cobra.Command{
 			handlers.MainRoute(engine, service)
 		})
 
+		if err := subscriber.NewEngine(service).Start(); err != nil {
+			serviceLogger.Fatalln(err)
+		}
 		if err := service.Start(); err != nil {
 			serviceLogger.Fatalln(err)
 		}
