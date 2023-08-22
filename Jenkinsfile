@@ -1,7 +1,8 @@
 pipeline {
     environment {
-        IMAGE_NAME = "toan3082004/hareta"
-        IMAGE_TAG = "latest"
+        DOCKER_REGISTRY = 'docker.io'
+		DOCKER_IMAGE_NAME = "toan3082004"
+		DOCKER_IMAGE = "harbor.prod.viettq.com/${DOCKER_IMAGE_NAME}"
     }
     agent {
         kubernetes {
@@ -11,12 +12,7 @@ pipeline {
     stages {
         stage('Build') {
             steps {
-                echo "build"
-                container("docker") {
-                    script {
-                        sh 'docker build --network=host -t ${IMAGE_NAME}:{IMAGE_TAG} .'
-                    }
-                }
+                sh 'docker build -t toan3082004/hareta:latest .'
             }
         }
         stage('Test') {
