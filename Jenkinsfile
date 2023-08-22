@@ -14,7 +14,7 @@ pipeline {
                 echo "build"
                 container("docker") {
                     script {
-                        sh 'docker build -t ${IMAGE_NAME}:{IMAGE_TAG} .'
+                        sh 'docker build --network=host -t ${IMAGE_NAME}:{IMAGE_TAG} .'
                     }
                 }
             }
