@@ -19,3 +19,5 @@ spec:
           command:
               - cat
           tty: true
+    imagePullSecrets:
+        - name: docker
