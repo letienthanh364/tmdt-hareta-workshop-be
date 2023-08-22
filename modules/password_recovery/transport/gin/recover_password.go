@@ -23,8 +23,13 @@ func RecoverPassword(sc goservice.ServiceContext) gin.HandlerFunc {
 		store := passwordrecoverystorage.NewSQLStore(db)
 		userStore := userstorage.NewSQLStore(db)
 		biz := passwordrecoverybiz.NewRecoverBiz(store, userStore)
+		db = db.Begin()
 		if err := biz.Recover(c.Request.Context(), &data); err != nil {
+			db.Rollback()
 			panic(err)
+		}
+		if err := db.Commit().Error; err != nil {
+			panic(appCommon.ErrInternal(err))
 		}
 		c.JSON(http.StatusOK, appCommon.SimpleSuccessResponse("success"))
 	}

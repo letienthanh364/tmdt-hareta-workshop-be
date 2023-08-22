@@ -39,6 +39,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	{
 		passwordRecovery.POST("/", passwordrecoverygin.Create(sc))
 		passwordRecovery.POST("/recovery", passwordrecoverygin.RecoverPassword(sc))
+		passwordRecovery.GET("/", passwordrecoverygin.Find(sc))
 	}
 
 	auth := r.Group("/auth", middleware.RequiredAuth(sc, store))

@@ -32,17 +32,8 @@ func NewCreateBiz(store createStore, userStore createUserStore) *createBiz {
 	}
 }
 func (biz *createBiz) Create(ctx context.Context, data *passwordrecoverymodel.UserRecreatePassword) (*passwordrecoverymodel.PasswordRecovery, error) {
-	item, err := biz.store.FindDataWithCondition(ctx, map[string]interface{}{
-		"email": data.Email,
-	})
-	if err != nil {
-		if err != appCommon.RecordNotFound {
-			biz.logger.WithSrc().Errorln(err)
-			return nil, appCommon.ErrCannotGetEntity(passwordrecoverymodel.EntityName, err)
-		}
-	}
 
-	_, err = biz.userStore.FindDataWithCondition(ctx, map[string]interface{}{
+	_, err := biz.userStore.FindDataWithCondition(ctx, map[string]interface{}{
 		"email": data.Email,
 	})
 	if err != nil {
@@ -53,21 +44,32 @@ func (biz *createBiz) Create(ctx context.Context, data *passwordrecoverymodel.Us
 		return nil, appCommon.ErrCannotGetEntity(usermodel.EntityName, err)
 	}
 
+	item, err := biz.store.FindDataWithCondition(ctx, map[string]interface{}{
+		"email": data.Email,
+	})
+	if err != nil {
+		if err != appCommon.RecordNotFound {
+			biz.logger.WithSrc().Errorln(err)
+			return nil, appCommon.ErrCannotGetEntity(passwordrecoverymodel.EntityName, err)
+		}
+	}
+
 	if err == appCommon.RecordNotFound {
 		createData := &passwordrecoverymodel.PasswordRecovery{
 			Email: data.Email,
-			Slug:  appCommon.GenSalt(10),
+			Slug:  appCommon.GenSalt(20),
 		}
 		if err := biz.store.Create(ctx, createData); err != nil {
 			biz.logger.WithSrc().Errorln(err)
 		}
+		createData.Mask(false)
 		return createData, nil
 	} else {
 		diff := time.Now().Sub(*item.UpdatedAt)
 		if diff.Seconds() <= 60 {
 			return nil, usermodel.ErrWaitingForANewLink
 		}
-		item.Slug = appCommon.GenSalt(10)
+		item.Slug = appCommon.GenSalt(20)
 		if err := biz.store.UpdateWithCondition(ctx, map[string]interface{}{
 			"email": data.Email,
 		}, map[string]interface{}{
@@ -77,5 +79,6 @@ func (biz *createBiz) Create(ctx context.Context, data *passwordrecoverymodel.Us
 			return nil, appCommon.ErrCannotUpdateEntity(passwordrecoverymodel.EntityName, err)
 		}
 	}
+	item.Mask(false)
 	return item, nil
 }

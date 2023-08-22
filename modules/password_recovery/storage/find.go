@@ -5,11 +5,10 @@ import (
 	"gorm.io/gorm"
 	"hareta/appCommon"
 	passwordrecoverymodel "hareta/modules/password_recovery/model"
-	usermodel "hareta/modules/user/model"
 )
 
 func (s *sqlStore) FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*passwordrecoverymodel.PasswordRecovery, error) {
-	db := s.db.Table(usermodel.User{}.TableName()).Where(condition)
+	db := s.db.Table(passwordrecoverymodel.PasswordRecovery{}.TableName()).Where(condition)
 	for i := range moreInfo {
 		db = db.Preload(moreInfo[i])
 	}
