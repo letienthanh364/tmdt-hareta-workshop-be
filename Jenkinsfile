@@ -11,26 +11,26 @@ pipeline {
         }
     }
     stages {
-        stage('Build') {
-            steps {
-                container("docker") {
-                    script {
-                        sh 'docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .'
-                    }
-                }
-            }
-        }
-        stage('Pushing image') {
-            steps {
-                container("docker") {
-                    script {
-                        sh 'echo ${DOCKER_PASSWORD} | docker login -u ${DOCKER_USERNAME} --password-stdin'
-                        sh 'docker tag toan3082004/hareta toan3082004/hareta'
-                        sh 'docker push toan3082004/hareta:latest'
-                    }
-                }
-            }
-        }
+        // stage('Build') {
+        //     steps {
+        //         container("docker") {
+        //             script {
+        //                 sh 'docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .'
+        //             }
+        //         }
+        //     }
+        // }
+        // stage('Pushing image') {
+        //     steps {
+        //         container("docker") {
+        //             script {
+        //                 sh 'echo ${DOCKER_PASSWORD} | docker login -u ${DOCKER_USERNAME} --password-stdin'
+        //                 sh 'docker tag toan3082004/hareta toan3082004/hareta'
+        //                 sh 'docker push toan3082004/hareta:latest'
+        //             }
+        //         }
+        //     }
+        // }
         stage('Test') {
             steps {
                 echo 'Testing..'
