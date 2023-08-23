@@ -2,8 +2,6 @@ pipeline {
     environment {
         IMAGE_NAME = "toan3082004/hareta"
         IMAGE_TAG = "latest"
-        DOCKER_USERNAME = "toan3082004"
-        DOCKER_PASSWORD = "toan2004@"
     }
     agent {
         kubernetes {
@@ -24,7 +22,7 @@ pipeline {
             steps {
                 container("docker") {
                     withCredentials([usernamePassword(credentialsId: 'docker hub', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
-                        sh 'echo $PASSSWORD | docker login -u $USERNAME --password-stdin'
+                        sh 'echo $PASSWORD | docker login -u $USERNAME --password-stdin'
                         sh 'docker tag toan3082004/hareta toan3082004/hareta'
                         sh 'docker push toan3082004/hareta:latest'
                     }
