@@ -10,12 +10,15 @@ spec:
     serviceAccountName: jenkins-admin
     containers:
         - name: docker
-          image: docker:latest
+          image: docker:dind
           command:
               - cat
           tty: true
           securityContext:
               privileged: true
+          volumeMounts:
+              - mountPath: /var/run/docker.sock
+                name: docker-sock
 
         - name: kubectl
           image: bitnami/kubectl:latest
@@ -25,7 +28,6 @@ spec:
     imagePullSecrets:
         - name: docker
     volumes:
-        - name: docker-socket-volume
+        - name: docker-sock
           hostPath:
               path: /var/run/docker.sock
-              type: File
