@@ -7,7 +7,7 @@ pipeline {
     }
     agent {
         kubernetes {
-            yamlFile 'deploy/pod.yaml' 
+            yamlFile 'deploy/agent.yaml' 
         }
     }
     stages {
@@ -39,6 +39,11 @@ pipeline {
         stage('Deploy') {
             steps {
                 echo 'Deploying....'
+                container("kubectl") {
+                    script {
+                        sh 'kubectl apply -f deploy/deployment.yaml'
+                    }
+                }
             }
         }
     }
