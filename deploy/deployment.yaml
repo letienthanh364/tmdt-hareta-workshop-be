@@ -20,6 +20,7 @@ spec:
                   image: toan3082004/hareta:latest
                   ports:
                       - containerPort: 3000
+                  imagePullPolicy: Always
                   env:
                       - name: MYSQL_GORM_DB_URI
                         value: "doadmin:AVNS_nGzlFv3XsNwUL3vk9ph@tcp(db-hareta-do-user-14500431-0.b.db.ondigitalocean.com:25060)/hareta?charset=utf8mb4&parseTime=True&loc=Local"
