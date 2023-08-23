@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    namespace: backend
+    name: hareta-backend
+    labels:
+        app: hareta
+spec:
+    replicas: 3
+    selector:
+        matchLabels:
+            app: hareta
+    template:
+        metadata:
+            labels:
+                app: hareta
+        spec:
+            containers:
+                - name: hareta-backend
+                  image: toan3082004/hareta:latest
+                  ports:
+                      - containerPort: 3000
+            imagePullSecrets:
+                - name: docker
