@@ -41,8 +41,8 @@ pipeline {
                 echo 'Deploying....'
                 container("kubectl") {
                     script {
-                        withCredentials([file(credentialsId: 'kubernetes-config', variable: 'config')]) {
-                            sh "cp \$config /.kube/config"
+                        withCredentials([file(credentialsId: 'kubernetes-config', variable: 'CONFIG')]) {
+                            sh "cp \$CONFIG /.kube/config"
                             sh 'kubectl apply -f deploy/deployment.yaml'
                         }
                     }
