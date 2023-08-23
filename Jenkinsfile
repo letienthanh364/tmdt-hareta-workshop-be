@@ -23,8 +23,8 @@ pipeline {
         stage('Pushing image') {
             steps {
                 container("docker") {
-                    script {
-                        sh 'echo ${DOCKER_PASSWORD} | docker login -u ${DOCKER_USERNAME} --password-stdin'
+                    withCredentials([usernamePassword(credentialsId: 'docker hub', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                        sh 'echo $PASSSWORD | docker login -u $USERNAME --password-stdin'
                         sh 'docker tag toan3082004/hareta toan3082004/hareta'
                         sh 'docker push toan3082004/hareta:latest'
                     }
