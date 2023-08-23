@@ -1,9 +1,12 @@
 package main
 
-import "fmt"
+import (
+	"hareta/cmd"
+	"time"
+)
 
 func main() {
-	//time.Local = time.UTC
-	fmt.Println("ahihi")
-	//cmd.Execute()
+	time.Local = time.UTC
+	//fmt.Println("ahihi")
+	cmd.Execute()
 }
