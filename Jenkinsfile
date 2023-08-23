@@ -40,12 +40,10 @@ pipeline {
             steps {
                 echo 'Deploying....'
                 container("kubectl") {
-                    script {
-                        withCredentials([file(credentialsId: 'kubernetes-config', variable: 'CONFIG')]) {
-                            sh "echo concac"
-                            sh "cp \$CONFIG /.kube/config"
-                            sh 'kubectl apply -f deploy/deployment.yaml'
-                        }
+                    withCredentials([file(credentialsId: 'kubernetes-config', variable: 'CONFIG')]) {
+                        sh "echo concac"
+                        sh "cp \$CONFIG /.kube/config"
+                        sh 'kubectl apply -f deploy/deployment.yaml'
                     }
                 }
             }
