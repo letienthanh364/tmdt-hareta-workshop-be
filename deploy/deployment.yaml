@@ -48,5 +48,7 @@ spec:
                         value: "api.hareta.me"
                       - name: LETSENCRYPT_HOST
                         value: "api.hareta.me"
+                      - name: REDIS_GO_REDIS_URI
+                        value: "redis://:ngogiahan7203@redis:6379/0"
             imagePullSecrets:
                 - name: docker
