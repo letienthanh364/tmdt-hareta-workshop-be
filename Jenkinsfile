@@ -42,7 +42,7 @@ pipeline {
                 container("kubectl") {
                     withCredentials([file(credentialsId: 'kubernetes-config', variable: 'CONFIG')]) {
                         sh "cp \$CONFIG /.kube/config"
-                        sh 'kubectl delete -f deploy/hareta-backend -n backend'
+                        sh 'kubectl delete deploy/hareta-backend -n backend'
                         sh 'kubectl apply -f deploy/deployment.yaml'
                     }
                 }
