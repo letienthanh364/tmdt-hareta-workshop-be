@@ -14,9 +14,9 @@ spec:
           command:
               - cat
           tty: true
-          volumnMounts:
-              - mountPath: /var/run/docker.sock
-                name: docker-sock
+          securityContext:
+              privileged: true
+
         - name: kubectl
           image: bitnami/kubectl:latest
           command:
@@ -24,3 +24,8 @@ spec:
           tty: true
     imagePullSecrets:
         - name: docker
+    volumes:
+        - name: docker-socket-volume
+          hostPath:
+              path: /var/run/docker.sock
+              type: File
