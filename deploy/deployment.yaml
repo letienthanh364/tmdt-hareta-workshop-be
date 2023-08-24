@@ -32,6 +32,8 @@ spec:
                         value: "pyvufdtbjociioiz"
                       - name: MAIL_HOST
                         value: "smtp.gmail.com"
+                      - name: MAIL_ADDRESS
+                        value: "smtp.gmail.com:587"
                       - name: JWT_SECRET_KEY
                         value: "giahanismylover"
                       - name: AWS_REGION
