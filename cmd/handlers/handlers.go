@@ -19,7 +19,7 @@ import (
 func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	r.MaxMultipartMemory = 15 << 20
 	r.Use(middleware.AllowCORS(), middleware.Recover(sc), middleware.RateLimit(sc))
-	r.GET("/ping", func(c *gin.Context) {
+	r.GET("/", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"message": "pong",
 		})
