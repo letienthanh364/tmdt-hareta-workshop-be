@@ -4,7 +4,7 @@ metadata:
     name: redis
     namespace: backend
     labels:
-      app: hareta
+      redis: redis-service
 spec:
     containers:
       - name: redis

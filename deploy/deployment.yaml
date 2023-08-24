@@ -4,16 +4,16 @@ metadata:
     namespace: backend
     name: hareta-backend
     labels:
-        app: hareta
+      app: app-service
 spec:
     replicas: 3
     selector:
         matchLabels:
-            app: hareta
+          app: app-service
     template:
         metadata:
             labels:
-                app: hareta
+                app: app-service
         spec:
             containers:
                 - name: hareta-backend
@@ -51,6 +51,6 @@ spec:
                       - name: LETSENCRYPT_HOST
                         value: "api.hareta.me"
                       - name: REDIS_GO_REDIS_URI
-                        value: "redis://:ngogiahan7203@my-service.backend.svc.cluster.local:6379/0"
+                        value: "redis://:ngogiahan7203@redis-service.backend.svc.cluster.local:6379/0"
             imagePullSecrets:
                 - name: docker
