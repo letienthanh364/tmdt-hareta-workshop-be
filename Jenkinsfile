@@ -40,6 +40,7 @@ pipeline {
                 container("kubectl") {
                     withCredentials([file(credentialsId: 'kubernetes-config', variable: 'CONFIG')]) {
                         sh "cp \$CONFIG /.kube/config"
+                        sh 'kubectl apply -f deploy/deployment.yaml'
                         sh 'kubectl rollout restart deploy/hareta-backend -n backend'
                     }
                 }
