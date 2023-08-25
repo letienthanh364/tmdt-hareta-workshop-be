@@ -61,7 +61,7 @@ func (biz *sendLinkBiz) SendLink(ctx context.Context, email string, mail mailplu
 
 	data := mailengine.Mail{
 		Subject:  "Your verification link for hareta",
-		Body:     fmt.Sprintf("Click this link to verify your email: <a href='http://localhost/check-verification-code/%s'>Link</a>", link),
+		Body:     fmt.Sprintf("Click this link to verify your email: <a href='https://hareta.me/check-verification-code/%s'>Link</a>", link),
 		Receiver: email,
 	}
 	if err := mail.SendMail(data); err != nil {
