@@ -41,6 +41,10 @@ type OrderCreate struct {
 	Phone   string   `json:"phone" binding:"required"`
 	Name    string   `json:"name" binding:"required"`
 }
+type OrderUpdate struct {
+	Id     string `json:"id" binding:"required"`
+	Status int    `json:"status"`
+}
 
 var (
 	ErrQuantityLimitExceed = appCommon.NewCustomError(

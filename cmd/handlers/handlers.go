@@ -94,6 +94,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	{
 		order.POST("/", ordergin.Create(sc))
 		order.GET("/", ordergin.List(sc))
+		order.PUT("/", middleware.RequiredAdminAuth(sc), ordergin.Update(sc))
 	}
 
 }

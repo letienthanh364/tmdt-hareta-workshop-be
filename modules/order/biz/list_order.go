@@ -30,5 +30,8 @@ func (biz *listOrderBiz) ListOrder(ctx context.Context, paging *appCommon.Paging
 		biz.logger.WithSrc().Errorln(err)
 		return nil, appCommon.ErrCannotListEntity(ordermodel.EntityName, err)
 	}
+	for i := range orders {
+		orders[i].Mask(false)
+	}
 	return orders, nil
 }

@@ -3,7 +3,6 @@ package orderbiz
 import (
 	"context"
 	"errors"
-	"fmt"
 	"github.com/leductoan3082004/go-sdk/logger"
 	"hareta/appCommon"
 	cartmodel "hareta/modules/cart/model"
@@ -17,6 +16,7 @@ type createStore interface {
 	Create(ctx context.Context, data *ordermodel.Order) error
 }
 type itemStore interface {
+	UpdateWithCondition(ctx context.Context, conditions map[string]interface{}, data map[string]interface{}) error
 	ListInIds(ctx context.Context, ids []int64, moreInfo ...string) ([]itemmodel.Item, error)
 }
 type cartListStore interface {
@@ -53,7 +53,6 @@ func (biz *createBiz) Create(ctx context.Context, user *usermodel.User, data *or
 		}
 		cartIds[i] = int64(id.GetLocalID())
 	}
-	fmt.Println(cartIds)
 
 	cartItems, err := biz.cartStore.ListInIds(ctx, cartIds, "Item")
 	if err != nil {
@@ -61,7 +60,6 @@ func (biz *createBiz) Create(ctx context.Context, user *usermodel.User, data *or
 		return nil, appCommon.ErrCannotListEntity(cartmodel.EntityName, err)
 	}
 
-	fmt.Println(cartItems)
 	if cartItems == nil || len(cartItems) != len(data.Id) {
 		return nil, appCommon.ErrInvalidRequest(errors.New("len of data ids does not match with system ids"))
 	}
@@ -69,6 +67,14 @@ func (biz *createBiz) Create(ctx context.Context, user *usermodel.User, data *or
 	for i := range cartItems {
 		if cartItems[i].Quantity > cartItems[i].Item.Quantity {
 			return nil, cartmodel.ErrQuantityExceed
+		}
+		if err := biz.itemStore.UpdateWithCondition(ctx, map[string]interface{}{
+			"id": cartItems[i].Item.Id,
+		}, map[string]interface{}{
+			"quantity": cartItems[i].Item.Quantity - cartItems[i].Quantity,
+		}); err != nil {
+			biz.logger.WithSrc().Errorln(err)
+			return nil, appCommon.ErrCannotUpdateEntity(itemmodel.EntityName, err)
 		}
 	}
 	var totalCost int64
