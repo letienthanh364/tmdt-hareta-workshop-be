@@ -25,7 +25,9 @@ const (
 	PluginLocker   = "locker"
 	PluginRabbitMQ = "rabbitmq"
 )
-
+const (
+	LockOrder = "LOCK_ORDER_"
+)
 const (
 	TopicSendMailRecoveryPassword = "send_mail_recovery_password"
 	TopicSendMailVerificationCode = "send_mail_verification_code"

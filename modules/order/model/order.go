@@ -1,7 +1,47 @@
 package ordermodel
 
-import "hareta/appCommon"
+import (
+	"errors"
+	"hareta/appCommon"
+	usermodel "hareta/modules/user/model"
+)
+
+const (
+	StatusPreparing = iota
+	StatusTransferring
+	StatusDelivered
+	StatusRejected
+)
+
+const EntityName = "Order"
 
 type Order struct {
 	appCommon.SQLModel
+	Address string          `json:"address" gorm:"column:address"`
+	Name    string          `json:"name" gorm:"column:name"`
+	Email   string          `json:"email" gorm:"column:email"`
+	Phone   string          `json:"phone" gorm:"column:phone"`
+	UserId  int64           `json:"-" gorm:"column:user_id"`
+	Total   int64           `json:"total" gorm:"column:total"`
+	User    *usermodel.User `json:"-" gorm:"references:UserId;foreignKey:Id"`
 }
+
+func (Order) TableName() string {
+	return "order"
+}
+
+type OrderCreate struct {
+	Id      []string `json:"id" binding:"required"`
+	Address string   `json:"address" binding:"required"`
+	Email   string   `json:"email" binding:"required"`
+	Phone   string   `json:"phone" binding:"required"`
+	Name    string   `json:"name" binding:"required"`
+}
+
+var (
+	ErrQuantityLimitExceed = appCommon.NewCustomError(
+		errors.New("quantity limit exceed"),
+		"Quantity limit exceed",
+		"ErrQuantityLimitExceed",
+	)
+)
