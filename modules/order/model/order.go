@@ -26,6 +26,10 @@ type Order struct {
 	User    *usermodel.User `json:"-" gorm:"references:UserId;foreignKey:Id"`
 }
 
+func (s *Order) Mask(isAdmin bool) {
+	s.GenUID(appCommon.DbTypeOrder)
+}
+
 func (Order) TableName() string {
 	return "order"
 }

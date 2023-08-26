@@ -9,6 +9,7 @@ import (
 	cartgin "hareta/modules/cart/transport/gin"
 	itemgin "hareta/modules/item/transport/gin"
 	itemimagegin "hareta/modules/item_image/transport/gin"
+	ordergin "hareta/modules/order/transport/gin"
 	passwordrecoverygin "hareta/modules/password_recovery/transport/gin"
 	userstorage "hareta/modules/user/storage"
 	usergin "hareta/modules/user/transport/gin"
@@ -87,6 +88,12 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		userLikeItem.POST("/", userlikeitemgin.Create(sc))
 		userLikeItem.DELETE("/", userlikeitemgin.Delete(sc))
 		userLikeItem.GET("/", userlikeitemgin.ListLikedItem(sc))
+	}
+
+	order := auth.Group("/order")
+	{
+		order.POST("/", ordergin.Create(sc))
+		order.GET("/", ordergin.List(sc))
 	}
 
 }

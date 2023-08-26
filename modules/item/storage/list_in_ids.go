@@ -14,7 +14,7 @@ func (s *sqlStore) ListInIds(ctx context.Context, ids []int64, moreInfo ...strin
 	}
 	var result []itemmodel.Item
 
-	if err := db.Where("id in ?", ids).Find(&result).Error; err != nil {
+	if err := db.Where("id IN ?", ids).Find(&result).Error; err != nil {
 		return nil, appCommon.ErrDB(err)
 	}
 	return result, nil
