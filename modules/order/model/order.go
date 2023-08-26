@@ -45,6 +45,9 @@ type OrderUpdate struct {
 	Id     string `json:"id" binding:"required"`
 	Status int    `json:"status"`
 }
+type OrderListAdmin struct {
+	Status *int `form:"status"`
+}
 
 var (
 	ErrQuantityLimitExceed = appCommon.NewCustomError(

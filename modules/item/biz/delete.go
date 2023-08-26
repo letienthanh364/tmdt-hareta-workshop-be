@@ -84,9 +84,11 @@ func (biz *deleteBiz) Delete(ctx context.Context, data *itemmodel.ItemDelete) er
 		files = append(files, "image/"+item.Avatar.FileName)
 	}
 
-	if err := biz.s3.DeleteImages(ctx, files); err != nil {
-		biz.logger.WithSrc().Errorln(err)
-		return appCommon.ErrInternal(err)
+	if len(files) > 0 {
+		if err := biz.s3.DeleteImages(ctx, files); err != nil {
+			biz.logger.WithSrc().Errorln(err)
+			return appCommon.ErrInternal(err)
+		}
 	}
 
 	if err != nil {
