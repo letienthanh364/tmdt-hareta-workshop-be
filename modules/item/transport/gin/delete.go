@@ -3,15 +3,12 @@ package itemgin
 import (
 	"github.com/gin-gonic/gin"
 	goservice "github.com/leductoan3082004/go-sdk"
-	"github.com/leductoan3082004/go-sdk/plugin/aws"
 	"gorm.io/gorm"
 	"hareta/appCommon"
-	imagestorage "hareta/modules/image/storage"
+	cartstorage "hareta/modules/cart/storage"
 	itembiz "hareta/modules/item/biz"
 	itemmodel "hareta/modules/item/model"
 	itemstorage "hareta/modules/item/storage"
-	itemimagestorage "hareta/modules/item_image/storage"
-	userlikeitemstorage "hareta/modules/user_like_item/storage"
 	"net/http"
 )
 
@@ -23,11 +20,8 @@ func Delete(sc goservice.ServiceContext) gin.HandlerFunc {
 		}
 		db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
 		store := itemstorage.NewSQLStore(db)
-		itemImageStore := itemimagestorage.NewSQLStore(db)
-		s3 := sc.MustGet(appCommon.PluginAws).(aws.S3)
-		itemLikeStore := userlikeitemstorage.NewSQLStore(db)
-		imageStore := imagestorage.NewSQLStore(db)
-		biz := itembiz.NewDeleteBiz(store, itemImageStore, itemLikeStore, imageStore, s3)
+		cartStore := cartstorage.NewSQLStore(db)
+		biz := itembiz.NewDeleteBiz(store, cartStore)
 
 		db = db.Begin()
 		if err := biz.Delete(c.Request.Context(), &data); err != nil {

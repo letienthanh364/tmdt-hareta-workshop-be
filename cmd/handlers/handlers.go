@@ -34,6 +34,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	r.GET("/check-verification-code/:id", usergin.CheckLink(sc))
 
 	db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
+
 	store := userstorage.NewSQLStore(db)
 
 	passwordRecovery := r.Group("/password-recovery")
