@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/leductoan3082004/go-sdk/plugin/aws"
-	"hareta/common"
+	"hareta/appCommon"
 	imagemodel "hareta/modules/image/model"
 	usermodel "hareta/modules/user/model"
 	"path/filepath"
@@ -29,14 +29,14 @@ func NewUploadBiz(store uploadStore, imgStore uploadImageStore, s3 aws.S3) *uplo
 }
 
 func (biz *uploadBiz) Upload(ctx context.Context, user *usermodel.User, dataBytes []byte, fileName string) error {
-	if user.AvatarId > 0 {
+	if user.Avatar != nil {
 		if err := biz.s3.DeleteImages(ctx, []string{user.Avatar.FileName}); err != nil {
-			return common.ErrInternal(err)
+			return appCommon.ErrInternal(err)
 		}
 		if err := biz.imgStore.DeleteWithCondition(ctx, map[string]interface{}{
 			"id": user.Avatar.Id,
 		}); err != nil {
-			return common.ErrCannotDeleteEntity(imagemodel.EntityName, err)
+			return appCommon.ErrCannotDeleteEntity(imagemodel.EntityName, err)
 		}
 	}
 	fileExt := filepath.Ext(fileName) // "img.jpg" => ".jpg"
@@ -46,21 +46,21 @@ func (biz *uploadBiz) Upload(ctx context.Context, user *usermodel.User, dataByte
 	fileName = fmt.Sprintf("%d%s", time.Now().Nanosecond(), fileExt) // 9129324893248.jpg
 	_, err := biz.s3.UploadFileData(ctx, dataBytes, "image/"+fileName)
 	if err != nil {
-		return common.ErrInternal(err)
+		return appCommon.ErrInternal(err)
 	}
 	createData := imagemodel.Image{
 		URL:      "https://d2csq352pki9k7.cloudfront.net/image/" + fileName,
 		FileName: fileName,
 	}
 	if err := biz.imgStore.Create(ctx, &createData); err != nil {
-		return common.ErrCannotCreateEntity(imagemodel.EntityName, err)
+		return appCommon.ErrCannotCreateEntity(imagemodel.EntityName, err)
 	}
 	if err := biz.store.UpdateWithCondition(ctx, map[string]interface{}{
 		"id": user.Id,
 	}, map[string]interface{}{
 		"avatar_id": createData.Id,
 	}); err != nil {
-		return common.ErrCannotUpdateEntity(usermodel.EntityName, err)
+		return appCommon.ErrCannotUpdateEntity(usermodel.EntityName, err)
 	}
 	return nil
 }

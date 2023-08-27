@@ -3,10 +3,11 @@ package userbiz
 import (
 	"context"
 	"fmt"
+	"github.com/go-redis/redis/v8"
+	"github.com/leductoan3082004/go-sdk/logger"
 	mailplugin "github.com/leductoan3082004/go-sdk/plugin/mailer"
 	mailengine "github.com/leductoan3082004/go-sdk/plugin/mailer/mail"
-	"github.com/redis/go-redis/v9"
-	"hareta/common"
+	"hareta/appCommon"
 	usermodel "hareta/modules/user/model"
 	"time"
 )
@@ -16,50 +17,55 @@ type sendLinkStore interface {
 }
 
 type sendLinkBiz struct {
-	store sendLinkStore
+	logger logger.Logger
+	store  sendLinkStore
 }
 
 func NewSendLinkBiz(store sendLinkStore) *sendLinkBiz {
-	return &sendLinkBiz{store: store}
+	return &sendLinkBiz{store: store, logger: logger.GetCurrent().GetLogger("SendLinkBiz")}
 }
 
 func (biz *sendLinkBiz) SendLink(ctx context.Context, email string, mail mailplugin.MailEngine, rdc *redis.Client) error {
 	user, err := biz.store.FindDataWithCondition(ctx, map[string]interface{}{"email": email})
 	if err != nil {
-		if err == common.RecordNotFound {
-			return common.ErrEntityNotFound(usermodel.EntityName, err)
+		biz.logger.WithSrc().Errorln(err)
+		if err == appCommon.RecordNotFound {
+			return appCommon.ErrEntityNotFound(usermodel.EntityName, err)
 		}
-		return common.ErrCannotGetEntity(usermodel.EntityName, err)
+		return appCommon.ErrCannotGetEntity(usermodel.EntityName, err)
 	}
 
 	if user.Status == usermodel.StatusVerified {
 		return usermodel.ErrEmailVerified
 	}
 
-	res, err := rdc.Exists(ctx, fmt.Sprintf("%s_%d", common.UserVerificationTime, user.Id)).Result()
+	res, err := rdc.Exists(ctx, fmt.Sprintf("%s_%d", appCommon.UserVerificationTime, user.Id)).Result()
 	if err != nil {
-		return common.ErrInternal(err)
+		biz.logger.WithSrc().Errorln(err)
+		return appCommon.ErrInternal(err)
 	}
 	if res == 1 {
 		return usermodel.ErrWaitingForANewLink
 	}
 
-	link := common.GenSalt(15)
+	link := appCommon.GenSalt(15)
 
 	tx := rdc.TxPipeline()
-	tx.Set(ctx, fmt.Sprintf("%s_%s", common.UserVerification, link), fmt.Sprintf("%d", user.Id), time.Minute*5)
-	tx.Set(ctx, fmt.Sprintf("%s_%d", common.UserVerificationTime, user.Id), "1", time.Minute)
+	tx.Set(ctx, fmt.Sprintf("%s_%s", appCommon.UserVerification, link), fmt.Sprintf("%d", user.Id), time.Minute*5)
+	tx.Set(ctx, fmt.Sprintf("%s_%d", appCommon.UserVerificationTime, user.Id), "1", time.Minute)
 	_, err = tx.Exec(ctx)
 	if err != nil {
-		return common.ErrInternal(err)
+		biz.logger.WithSrc().Errorln(err)
+		return appCommon.ErrInternal(err)
 	}
 
 	data := mailengine.Mail{
 		Subject:  "Your verification link for hareta",
-		Body:     fmt.Sprintf("Click this link to verify your email: <a href='http://localhost:8080/check-verification-code/%s'>Link</a>", link),
+		Body:     fmt.Sprintf("Click this link to verify your email: <a href='https://hareta.me/check-verification-code/%s'>Link</a>", link),
 		Receiver: email,
 	}
 	if err := mail.SendMail(data); err != nil {
+		biz.logger.WithSrc().Errorln(err)
 		return err
 	}
 	return nil

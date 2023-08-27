@@ -4,7 +4,7 @@ import (
 	"github.com/gin-gonic/gin"
 	goservice "github.com/leductoan3082004/go-sdk"
 	"gorm.io/gorm"
-	"hareta/common"
+	"hareta/appCommon"
 	itembiz "hareta/modules/item/biz"
 	itemmodel "hareta/modules/item/model"
 	itemstorage "hareta/modules/item/storage"
@@ -14,16 +14,20 @@ import (
 func List(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var data itemmodel.ItemList
+		var paging appCommon.Paging
 		if err := c.ShouldBind(&data); err != nil {
-			panic(common.ErrInvalidRequest(err))
+			panic(appCommon.ErrInvalidRequest(err))
 		}
-		db := sc.MustGet(common.PluginGorm).(*gorm.DB)
+		if err := c.ShouldBind(&paging); err != nil {
+			panic(appCommon.ErrInvalidRequest(err))
+		}
+		db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
 		store := itemstorage.NewSQLStore(db)
 		biz := itembiz.NewListBiz(store)
-		res, err := biz.List(c.Request.Context(), &data.Paging, &data)
+		res, err := biz.List(c.Request.Context(), &paging, &data)
 		if err != nil {
 			panic(err)
 		}
-		c.JSON(http.StatusOK, common.NewSuccessResponse(res, &data.Paging, nil))
+		c.JSON(http.StatusOK, appCommon.NewSuccessResponse(res, paging, nil))
 	}
 }

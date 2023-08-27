@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
+	"github.com/go-redis/redis/v8"
 	goservice "github.com/leductoan3082004/go-sdk"
 	"github.com/leductoan3082004/go-sdk/plugin/tokenprovider"
-	"github.com/redis/go-redis/v9"
-	"hareta/common"
+	"hareta/appCommon"
 	usermodel "hareta/modules/user/model"
 	"strings"
 )
@@ -17,8 +17,8 @@ type authStore interface {
 	FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*usermodel.User, error)
 }
 
-func ErrWrongAuthHeader(err error) *common.AppError {
-	return common.NewCustomError(
+func ErrWrongAuthHeader(err error) *appCommon.AppError {
+	return appCommon.NewCustomError(
 		err,
 		fmt.Sprintf("wrong authen header"),
 		fmt.Sprintf("ErrWrongAuthHeader"),
@@ -37,8 +37,8 @@ func extractTokenFromHeaderString(s string) (string, error) {
 }
 
 func RequiredAuth(sc goservice.ServiceContext, authStore authStore) func(c *gin.Context) {
-	tokenProvider := sc.MustGet(common.PluginJwt).(tokenprovider.Provider)
-	rdc := sc.MustGet(common.PluginRedis).(*redis.Client)
+	tokenProvider := sc.MustGet(appCommon.PluginJwt).(tokenprovider.Provider)
+	rdc := sc.MustGet(appCommon.PluginRedis).(*redis.Client)
 	return func(c *gin.Context) {
 		token, err := extractTokenFromHeaderString(c.GetHeader("Authorization"))
 		if err != nil {
@@ -50,13 +50,13 @@ func RequiredAuth(sc goservice.ServiceContext, authStore authStore) func(c *gin.
 			panic(err)
 		}
 
-		id, err := common.FromBase58(payload.UserId)
-		res, err := rdc.Exists(c.Request.Context(), fmt.Sprintf("%s_%d_%s", common.UserSessionId, id.GetLocalID(), payload.SessionID)).Result()
+		id, err := appCommon.FromBase58(payload.UserId)
+		res, err := rdc.Exists(c.Request.Context(), fmt.Sprintf("%s_%d_%s", appCommon.UserSessionId, id.GetLocalID(), payload.SessionID)).Result()
 		if err != nil {
-			panic(common.ErrInternal(err))
+			panic(appCommon.ErrInternal(err))
 		}
 		if res != 1 {
-			panic(common.ErrNoPermission(errors.New("your session has been expired")))
+			panic(appCommon.ErrNoPermission(errors.New("your session has been expired")))
 		}
 
 		user, err := authStore.FindDataWithCondition(c.Request.Context(), map[string]interface{}{"id": id.GetLocalID()}, "Avatar")
@@ -67,7 +67,7 @@ func RequiredAuth(sc goservice.ServiceContext, authStore authStore) func(c *gin.
 		if user.Status != usermodel.StatusVerified {
 			panic(usermodel.ErrEmailNotVerified)
 		}
-		c.Set(common.CurrentUser, user)
+		c.Set(appCommon.CurrentUser, user)
 		c.Next()
 	}
 }

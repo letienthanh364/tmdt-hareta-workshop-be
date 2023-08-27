@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"gorm.io/gorm"
-	"hareta/common"
+	"hareta/appCommon"
 	cartmodel "hareta/modules/cart/model"
 )
 
@@ -17,9 +17,9 @@ func (s *sqlStore) FindDataWithCondition(ctx context.Context, condition map[stri
 	var data cartmodel.Cart
 	if err := db.First(&data).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
-			return nil, common.RecordNotFound
+			return nil, appCommon.RecordNotFound
 		}
-		return nil, common.ErrDB(err)
+		return nil, appCommon.ErrDB(err)
 	}
 	return &data, nil
 }

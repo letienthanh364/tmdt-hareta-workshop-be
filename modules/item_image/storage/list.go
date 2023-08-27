@@ -2,17 +2,17 @@ package itemimagestorage
 
 import (
 	"context"
-	"hareta/common"
+	"hareta/appCommon"
 	itemimagemodel "hareta/modules/item_image/model"
 )
 
-func (s *sqlStore) List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, moreInfo ...string) ([]itemimagemodel.ItemImage, error) {
+func (s *sqlStore) List(ctx context.Context, paging *appCommon.Paging, conditions map[string]interface{}, moreInfo ...string) ([]itemimagemodel.ItemImage, error) {
 	db := s.db.Table(itemimagemodel.ItemImage{}.TableName()).Where(conditions)
 	if err := db.Count(&paging.Total).Error; err != nil {
-		return nil, common.ErrDB(err)
+		return nil, appCommon.ErrDB(err)
 	}
 	if v := paging.FakeCursor; v != "" {
-		if uid, err := common.FromBase58(v); err == nil {
+		if uid, err := appCommon.FromBase58(v); err == nil {
 			db = db.Where("id > ?", uid.GetLocalID())
 		}
 	} else {
@@ -25,7 +25,7 @@ func (s *sqlStore) List(ctx context.Context, paging *common.Paging, conditions m
 	if err := db.
 		Limit(paging.Limit).
 		Find(&result).Error; err != nil {
-		return nil, common.ErrDB(err)
+		return nil, appCommon.ErrDB(err)
 	}
 	return result, nil
 }

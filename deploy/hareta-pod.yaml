@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: Pod
+metadata:
+    name: hareta
+spec:
+    containers:
+        - name: hareta
+          image: toan3082004/hareta:latest
+          imagePullPolicy: Always
+          ports:
+              - containerPort: 3000
+          env:
+            - name: MYSQL_GORM_DB_URI
+              value: "doadmin:AVNS_nGzlFv3XsNwUL3vk9ph@tcp(db-hareta-do-user-14500431-0.b.db.ondigitalocean.com:25060)/hareta?charset=utf8mb4&parseTime=True&loc=Local"
+            - name: MAIL_USERNAME
+              value: "leductoan3082004@gmail.com"
+            - name: MAIL_PORT
+              value: "587"
+            - name: MAIL_PASSWORD
+              value: "pyvufdtbjociioiz"
+            - name: MAIL_HOST
+              value: "smtp.gmail.com"
+            - name: JWT_SECRET_KEY
+              value: "giahanismylover"
+            - name: AWS_REGION
+              value: "ap-southeast-1"
+            - name: AWS_DOMAIN
+              value: "d2csq352pki9k7.cloudfront.net"
+            - name: AWS_BUCKET
+              value: "hareta-bucket"
+            - name: AWS_API_SECRET
+              value: "cXM8Le7LGPbNkqCjN3ksPNERc13IoBGUpMyOYYwH"
+            - name: AWS_API_KEY
+              value: "AKIA3RAXFZZ4ESEBKTE5"
+            - name: VIRTUAL_HOST
+              value: "api.hareta.me"
+            - name: LETSENCRYPT_HOST
+              value: "api.hareta.me"
+    imagePullSecrets:
+        - name: docker

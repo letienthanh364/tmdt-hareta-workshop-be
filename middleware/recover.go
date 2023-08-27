@@ -3,7 +3,7 @@ package middleware
 import (
 	"github.com/gin-gonic/gin"
 	goservice "github.com/leductoan3082004/go-sdk"
-	"hareta/common"
+	"hareta/appCommon"
 )
 
 func Recover(sc goservice.ServiceContext) gin.HandlerFunc {
@@ -12,13 +12,13 @@ func Recover(sc goservice.ServiceContext) gin.HandlerFunc {
 			if err := recover(); err != nil {
 				c.Header("Content-Type", "application/json")
 
-				if appErr, ok := err.(*common.AppError); ok {
+				if appErr, ok := err.(*appCommon.AppError); ok {
 					c.AbortWithStatusJSON(appErr.StatusCode, appErr)
 					panic(err)
 					return
 				}
 
-				appErr := common.ErrInternal(err.(error))
+				appErr := appCommon.ErrInternal(err.(error))
 				c.AbortWithStatusJSON(appErr.StatusCode, appErr)
 				panic(err)
 				return

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Pod
+metadata:
+    name: redis
+    namespace: backend
+    labels:
+      redis: redis-service
+spec:
+    containers:
+      - name: redis
+        image: bitnami/redis:latest
+        env:
+          - name: REDIS_PASSWORD
+            value: "ngogiahan7203"
+        ports:
+          - containerPort: 6379

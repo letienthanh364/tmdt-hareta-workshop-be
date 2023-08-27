@@ -2,7 +2,7 @@ package cartmodel
 
 import (
 	"errors"
-	"hareta/common"
+	"hareta/appCommon"
 	itemmodel "hareta/modules/item/model"
 	usermodel "hareta/modules/user/model"
 )
@@ -14,8 +14,8 @@ const (
 )
 
 type Cart struct {
-	common.SQLModel `json:",inline"`
-	UserId          int64           `json:"-" gorm:"column:user_id"`
+	appCommon.SQLModel `json:",inline"`
+	UserId             int64           `json:"-" gorm:"column:user_id"`
 	ItemId          int64           `json:"-" gorm:"column:item_id"`
 	Quantity        int64           `json:"quantity" gorm:"column:quantity"`
 	User            *usermodel.User `json:"-" gorm:"references:UserId;foreignKey:Id;"`
@@ -39,11 +39,11 @@ func (Cart) TableName() string {
 }
 
 func (s *Cart) Mask(isAdmin bool) {
-	s.GenUID(common.DbTypeCart)
+	s.GenUID(appCommon.DbTypeCart)
 }
 
 var (
-	ErrQuantityExceed = common.NewCustomError(
+	ErrQuantityExceed = appCommon.NewCustomError(
 		errors.New("your quantity exceed the item store"),
 		"your quantity exceed the item store",
 		"ErrQuantityExceed",

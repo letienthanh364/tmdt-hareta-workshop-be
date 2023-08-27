@@ -4,17 +4,17 @@ import (
 	"errors"
 	"fmt"
 	"github.com/gin-gonic/gin"
+	"github.com/go-redis/redis/v8"
 	goservice "github.com/leductoan3082004/go-sdk"
-	"github.com/redis/go-redis/v9"
-	"hareta/common"
+	"hareta/appCommon"
 	"time"
 )
 
-const rateLimit = 40
+const rateLimit = 500
 
 func RateLimit(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		rdc := sc.MustGet(common.PluginRedis).(*redis.Client)
+		rdc := sc.MustGet(appCommon.PluginRedis).(*redis.Client)
 		ip := c.ClientIP()
 		key := fmt.Sprintf("LIMIT_RATE_IP_%s", ip)
 		//rdc.Del(c.Request.Context(), key)
@@ -22,7 +22,7 @@ func RateLimit(sc goservice.ServiceContext) gin.HandlerFunc {
 			_ = rdc.SetNX(c.Request.Context(), key, 0, time.Minute)
 			count, err := rdc.Incr(c.Request.Context(), key).Result()
 			if count > rateLimit {
-				panic(common.ErrInvalidRequest(errors.New("You have requested so many")))
+				panic(appCommon.ErrInvalidRequest(errors.New("You have requested so many")))
 			}
 			if err != nil {
 				return err
@@ -30,7 +30,7 @@ func RateLimit(sc goservice.ServiceContext) gin.HandlerFunc {
 			return nil
 		}, key)
 		if err != nil {
-			panic(common.ErrInternal(err))
+			panic(appCommon.ErrInternal(err))
 		}
 		c.Next()
 	}

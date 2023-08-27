@@ -4,9 +4,9 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
+	"github.com/go-redis/redis/v8"
 	"github.com/leductoan3082004/go-sdk/plugin/tokenprovider"
-	"github.com/redis/go-redis/v9"
-	"hareta/common"
+	"hareta/appCommon"
 	usermodel "hareta/modules/user/model"
 )
 
@@ -24,10 +24,10 @@ func NewLoginBiz(store loginStore) *loginBiz {
 func (biz *loginBiz) Login(ctx context.Context, data *usermodel.UserLogin, tokenProvider tokenprovider.Provider, rdc *redis.Client) (*tokenprovider.Token, error) {
 	item, err := biz.store.FindDataWithCondition(ctx, map[string]interface{}{"email": data.Email})
 	if err != nil {
-		if err == common.RecordNotFound {
-			return nil, common.ErrEntityNotFound(usermodel.EntityName, err)
+		if err == appCommon.RecordNotFound {
+			return nil, appCommon.ErrEntityNotFound(usermodel.EntityName, err)
 		}
-		return nil, common.ErrCannotGetEntity(usermodel.EntityName, err)
+		return nil, appCommon.ErrCannotGetEntity(usermodel.EntityName, err)
 	}
 
 	hash := sha256.New()
@@ -41,14 +41,14 @@ func (biz *loginBiz) Login(ctx context.Context, data *usermodel.UserLogin, token
 	}
 
 	item.Mask(false)
-	sessionId := common.GenSalt(20)
+	sessionId := appCommon.GenSalt(20)
 	payload := tokenprovider.TokenPayload{
 		UserId:    item.FakeId.String(),
 		Role:      item.Role,
 		SessionID: sessionId,
 	}
-	_, err = rdc.Set(ctx, fmt.Sprintf("%s_%d_%s", common.UserSessionId, item.Id, sessionId), "1", 0).Result()
-	token, err := tokenProvider.Generate(payload, common.ExpiryAccessToken)
+	_, err = rdc.Set(ctx, fmt.Sprintf("%s_%d_%s", appCommon.UserSessionId, item.Id, sessionId), "1", 0).Result()
+	token, err := tokenProvider.Generate(payload, appCommon.ExpiryAccessToken)
 	if err != nil {
 		return nil, tokenprovider.ErrEncodingToken
 	}

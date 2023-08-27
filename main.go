@@ -1,7 +1,13 @@
 package main
 
-import "hareta/cmd"
+import (
+	"hareta/cmd"
+	"time"
+)
 
 func main() {
+
+	time.Local = time.UTC
 	cmd.Execute()
+
 }

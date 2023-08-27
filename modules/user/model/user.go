@@ -2,7 +2,7 @@ package usermodel
 
 import (
 	"errors"
-	"hareta/common"
+	"hareta/appCommon"
 	imagemodel "hareta/modules/image/model"
 )
 
@@ -15,17 +15,21 @@ const (
 )
 
 type User struct {
-	common.SQLModel `json:",inline"`
-	Name            string            `json:"name" column:"name"`
-	Email           string            `json:"email" gorm:"column:email"`
-	Password        string            `json:"-" gorm:"column:password"`
-	Salt            string            `json:"-"`
-	Role            string            `json:"-" gorm:"column:role"`
-	Phone           string            `json:"phone" gorm:"column:phone"`
-	AvatarId        int64             `json:"avatar_id" gorm:"column:avatar_id"`
-	Avatar          *imagemodel.Image `json:"avatar" gorm:"references:AvatarId;foreignKey:Id"`
+	appCommon.SQLModel `json:",inline"`
+	Name               string            `json:"name" column:"name"`
+	Email              string            `json:"email" gorm:"column:email"`
+	Password           string            `json:"-" gorm:"column:password"`
+	Salt               string            `json:"-" gorm:"column:salt"`
+	Role               string            `json:"role" gorm:"column:role"`
+	Phone              string            `json:"phone" gorm:"column:phone"`
+	AvatarId           int64             `json:"-" gorm:"column:avatar_id"`
+	Avatar             *imagemodel.Image `json:"avatar" gorm:"references:AvatarId;foreignKey:Id"`
 }
 
+type UserUpdate struct {
+	Name  *string `json:"name"`
+	Phone *string `json:"phone"`
+}
 type UserCreate struct {
 	Email    string `json:"email" binding:"required"`
 	Name     string `json:"name" binding:"required"`
@@ -50,51 +54,51 @@ func (User) TableName() string {
 }
 
 func (s *User) Mask(isAdmin bool) {
-	s.GenUID(common.DbTypeUser)
+	s.GenUID(appCommon.DbTypeUser)
 }
 
 var (
-	ErrUsernameExisted = common.NewCustomError(
+	ErrUsernameExisted = appCommon.NewCustomError(
 		errors.New("username Existed"),
 		"Username Existed",
 		"ErrUsernameExisted",
 	)
-	ErrEmailExisted = common.NewCustomError(
+	ErrEmailExisted = appCommon.NewCustomError(
 		errors.New("email Existed"),
 		"Email Existed",
 		"ErrEmailExisted",
 	)
-	ErrEmailNotVerified = common.NewCustomError(
+	ErrEmailNotVerified = appCommon.NewCustomError(
 		errors.New("email is not verified"),
 		"Email is not verified",
 		"ErrEmailNotVerified",
 	)
-	ErrUsernameOrPasswordInvalid = common.NewCustomError(
+	ErrUsernameOrPasswordInvalid = appCommon.NewCustomError(
 		errors.New("username or password is invalid"),
 		"username or password is invalid",
 		"ErrUsernameOrPasswordInvalid",
 	)
-	ErrEmailVerified = common.NewCustomError(
+	ErrEmailVerified = appCommon.NewCustomError(
 		errors.New("email has been verified"),
 		"Email has been verified",
 		"ErrEmailVerified",
 	)
-	ErrWaitingForANewLink = common.NewCustomError(
+	ErrWaitingForANewLink = appCommon.NewCustomError(
 		errors.New("you have to wait for 1 minute to resend the link"),
 		"You have to wait for 1 minute to resend the link",
 		"ErrWaitingForANewLink",
 	)
-	ErrLinkIsInvalid = common.NewCustomError(
+	ErrLinkIsInvalid = appCommon.NewCustomError(
 		errors.New("your link is invalid"),
 		"Your link is invalid",
 		"ErrLinkIsInvalid",
 	)
-	ErrNewPasswordIsInvalid = common.NewCustomError(
+	ErrNewPasswordIsInvalid = appCommon.NewCustomError(
 		errors.New("your new password is not matched"),
 		"Your new password is not matched",
 		"ErrNewPasswordIsInvalid",
 	)
-	ErrOldPasswordIsInvalid = common.NewCustomError(
+	ErrOldPasswordIsInvalid = appCommon.NewCustomError(
 		errors.New("your old password is incorrect"),
 		"Your old password is incorrect",
 		"ErrOldPasswordIsInvalid",

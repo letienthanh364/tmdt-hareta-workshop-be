@@ -1,32 +1,38 @@
 package itemimagemodel
 
 import (
-	"hareta/common"
+	"hareta/appCommon"
 	imagemodel "hareta/modules/image/model"
 	itemmodel "hareta/modules/item/model"
 )
 
 type ItemImage struct {
-	common.SQLModel
+	appCommon.SQLModel
 	ItemId  int64             `json:"-" gorm:"column:item_id"`
-	ImageId int64             `json:"-" gorm:"image_id"`
-	Item    *itemmodel.Item   `json:"item" gorm:"references:ItemId;foreignKey:Id"`
+	ImageId int64             `json:"-" gorm:"column:image_id"`
+	Color   string            `json:"color" gorm:"column:color"`
+	Item    *itemmodel.Item   `json:"-" gorm:"references:ItemId;foreignKey:Id"`
 	Image   *imagemodel.Image `json:"image" gorm:"references:ImageId;foreignKey:Id"`
 }
+
 type ItemCreate struct {
-	ItemId  string `json:"item_id" binding:"required"`
-	ImageId string `json:"image_id" binding:"required"`
+	ItemId string `json:"item_id" form:"item_id" binding:"required"`
+	Color  string `json:"color" form:"color" binding:"required"`
 }
 type ItemDelete struct {
 	Id string `json:"id" binding:"required"`
 }
 type ItemList struct {
-	Id            string `json:"id" form:"id" binding:"required"`
-	common.Paging `json:",inline"`
+	Id               string `json:"id" form:"id" binding:"required"`
+	appCommon.Paging `json:",inline"`
+}
+type ItemUpdate struct {
+	Id    string `json:"id" binding:"required"`
+	Color string `json:"color" binding:"required"`
 }
 
 func (s *ItemImage) Mask(isAdmin bool) {
-	s.GenUID(common.DbTypeItemImage)
+	s.GenUID(appCommon.DbTypeItemImage)
 }
 
 const EntityName = "ItemImage"

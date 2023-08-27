@@ -3,7 +3,7 @@ package itembiz
 import (
 	"context"
 	"github.com/leductoan3082004/go-sdk/plugin/aws"
-	"hareta/common"
+	"hareta/appCommon"
 	imagemodel "hareta/modules/image/model"
 	itemmodel "hareta/modules/item/model"
 )
@@ -27,32 +27,32 @@ func NewUpdateAvtBiz(store updateAvtStore, imgStore imgStore, s3 aws.S3) *update
 }
 
 func (biz *updateAvtBiz) UpdateAvt(ctx context.Context, data *itemmodel.ItemAvtUpdate) error {
-	id, err := common.FromBase58(data.Id)
+	id, err := appCommon.FromBase58(data.Id)
 	if err != nil {
-		return common.ErrInvalidRequest(err)
+		return appCommon.ErrInvalidRequest(err)
 	}
 	item, err := biz.store.FindDataWithCondition(ctx, map[string]interface{}{"id": id.GetLocalID()})
 	if err != nil {
-		if err == common.RecordNotFound {
-			return common.ErrEntityNotFound(itemmodel.EntityName, err)
+		if err == appCommon.RecordNotFound {
+			return appCommon.ErrEntityNotFound(itemmodel.EntityName, err)
 		}
-		return common.ErrCannotGetEntity(itemmodel.EntityName, err)
+		return appCommon.ErrCannotGetEntity(itemmodel.EntityName, err)
 	}
 
 	if item.AvatarId != 0 {
 		img, err := biz.imgStore.FindDataWithCondition(ctx, map[string]interface{}{"id": item.AvatarId})
 		if err != nil {
-			if err == common.RecordNotFound {
-				return common.ErrEntityNotFound(imagemodel.EntityName, err)
+			if err == appCommon.RecordNotFound {
+				return appCommon.ErrEntityNotFound(imagemodel.EntityName, err)
 			}
-			return common.ErrCannotGetEntity(imagemodel.EntityName, err)
+			return appCommon.ErrCannotGetEntity(imagemodel.EntityName, err)
 		}
 		if err := biz.imgStore.DeleteWithCondition(ctx, map[string]interface{}{"id": img.Id}); err != nil {
-			return common.ErrCannotDeleteEntity(imagemodel.EntityName, err)
+			return appCommon.ErrCannotDeleteEntity(imagemodel.EntityName, err)
 		}
 
 		if err := biz.s3.DeleteImages(ctx, []string{img.FileName}); err != nil {
-			return common.ErrInternal(err)
+			return appCommon.ErrInternal(err)
 		}
 	}
 
@@ -61,7 +61,7 @@ func (biz *updateAvtBiz) UpdateAvt(ctx context.Context, data *itemmodel.ItemAvtU
 	}, map[string]interface{}{
 		"avatar_id": data.ImageId,
 	}); err != nil {
-		return common.ErrCannotUpdateEntity(itemmodel.EntityName, err)
+		return appCommon.ErrCannotUpdateEntity(itemmodel.EntityName, err)
 	}
 	return nil
 }

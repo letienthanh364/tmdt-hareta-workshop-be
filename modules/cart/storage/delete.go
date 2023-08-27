@@ -2,7 +2,7 @@ package cartstorage
 
 import (
 	"context"
-	"hareta/common"
+	"hareta/appCommon"
 	cartmodel "hareta/modules/cart/model"
 )
 
@@ -10,7 +10,7 @@ func (s *sqlStore) DeleteWithCondition(ctx context.Context, conditions map[strin
 	db := s.db.Table(cartmodel.Cart{}.TableName()).Where(conditions)
 	db = db.Delete(&cartmodel.Cart{})
 	if db.Error != nil {
-		return common.ErrDB(db.Error)
+		return appCommon.ErrDB(db.Error)
 	}
 	return nil
 }

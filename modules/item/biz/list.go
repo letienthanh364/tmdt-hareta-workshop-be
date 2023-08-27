@@ -2,51 +2,53 @@ package itembiz
 
 import (
 	"context"
-	"hareta/common"
+	"github.com/leductoan3082004/go-sdk/logger"
+	"hareta/appCommon"
 	itemmodel "hareta/modules/item/model"
 )
 
 type listStore interface {
-	List(ctx context.Context, paging *common.Paging, conditions map[string]interface{}, lowerPrice, upperPrice int64, moreInfo ...string) ([]itemmodel.SimpleItem, error)
+	List(ctx context.Context, paging *appCommon.Paging, searchFilter *itemmodel.SearchFilter, priceFilter *itemmodel.PriceFilter, conditions map[string]interface{}, moreInfo ...string) ([]itemmodel.SimpleItem, error)
 }
 type listBiz struct {
-	store listStore
+	store  listStore
+	logger logger.Logger
 }
 
 func NewListBiz(store listStore) *listBiz {
-	return &listBiz{store: store}
+	return &listBiz{store: store, logger: logger.GetCurrent().GetLogger("ListItemBiz")}
 }
 
-func (biz *listBiz) List(ctx context.Context, paging *common.Paging, data *itemmodel.ItemList) ([]itemmodel.SimpleItem, error) {
-	conditions := map[string]interface{}{
-		"type":         data.Type,
-		"collection":   data.Collection,
-		"category":     data.Category,
-		"product_line": data.ProductLine,
-	}
-	if paging == nil {
-		paging.Page = 1
-		paging.Limit = 50
-	}
-	data.FulFill()
+func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging, filter *itemmodel.ItemList) ([]itemmodel.SimpleItem, error) {
+	conditions := make(map[string]interface{})
+	filter.FulFill()
 	paging.Fulfill()
-	for key, value := range conditions {
-		if value.(*string) == nil {
-			delete(conditions, key)
-		}
+	if filter.Type != nil {
+		conditions["type"] = *filter.Type
 	}
-	res, err := biz.store.List(ctx, paging, conditions, *data.LowerPrice, *data.UpperPrice, "Avatar")
+	if filter.Category != nil {
+		conditions["category"] = *filter.Category
+	}
+	if filter.Collection != nil {
+		conditions["collection"] = *filter.Collection
+	}
+	if filter.ProductLine != nil {
+		conditions["product_line"] = *filter.ProductLine
+	}
+	res, err := biz.store.List(ctx, paging, &filter.SearchFilter, &filter.PriceFilter, conditions, "Avatar")
 	if err != nil {
-		return nil, common.ErrCannotListEntity(itemmodel.EntityName, err)
+		biz.logger.WithSrc().Error(err)
+		return []itemmodel.SimpleItem{}, appCommon.ErrCannotListEntity(itemmodel.EntityName, err)
+	}
+	if len(res) == 0 {
+		return []itemmodel.SimpleItem{}, nil
 	}
 	for i := range res {
 		res[i].Mask(false)
-		if res[i].Quantity == 0 {
-			res[i].Status = itemmodel.StatusOutOfStock
-		}
 		if res[i].Avatar != nil {
 			res[i].Avatar.Mask(false)
 		}
+		res[i].HideSensitiveData()
 	}
 	if len(res) > 0 {
 		paging.NextCursor = res[len(res)-1].FakeId.String()

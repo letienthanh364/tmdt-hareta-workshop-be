@@ -4,11 +4,13 @@ import (
 	"github.com/gin-gonic/gin"
 	goservice "github.com/leductoan3082004/go-sdk"
 	"gorm.io/gorm"
-	"hareta/common"
+	"hareta/appCommon"
 	"hareta/middleware"
 	cartgin "hareta/modules/cart/transport/gin"
 	itemgin "hareta/modules/item/transport/gin"
 	itemimagegin "hareta/modules/item_image/transport/gin"
+	ordergin "hareta/modules/order/transport/gin"
+	passwordrecoverygin "hareta/modules/password_recovery/transport/gin"
 	userstorage "hareta/modules/user/storage"
 	usergin "hareta/modules/user/transport/gin"
 	userlikeitemgin "hareta/modules/user_like_item/transport/gin"
@@ -16,9 +18,9 @@ import (
 )
 
 func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
-
-	r.Use(middleware.Recover(sc), middleware.AllowCORS(), middleware.RateLimit(sc))
-	r.GET("/ping", func(c *gin.Context) {
+	r.MaxMultipartMemory = 15 << 20
+	r.Use(middleware.AllowCORS(), middleware.Recover(sc), middleware.RateLimit(sc))
+	r.GET("/", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"message": "pong",
 		})
@@ -31,14 +33,22 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 
 	r.GET("/check-verification-code/:id", usergin.CheckLink(sc))
 
-	db := sc.MustGet(common.PluginGorm).(*gorm.DB)
+	db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
 	store := userstorage.NewSQLStore(db)
+
+	passwordRecovery := r.Group("/password-recovery")
+	{
+		passwordRecovery.POST("/", passwordrecoverygin.Create(sc))
+		passwordRecovery.POST("/recovery", passwordrecoverygin.RecoverPassword(sc))
+		passwordRecovery.GET("/", passwordrecoverygin.Find(sc))
+	}
 
 	auth := r.Group("/auth", middleware.RequiredAuth(sc, store))
 	{
 		auth.GET("/", usergin.GetMe(sc))
 		auth.POST("/change-password", usergin.ChangePassword(sc))
 		auth.POST("/avatar", usergin.UploadAvatar(sc))
+		auth.PUT("/", usergin.Update(sc))
 	}
 
 	authItem := auth.Group("/item", middleware.RequiredAdminAuth(sc))
@@ -46,18 +56,23 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		authItem.PUT("/avatar", itemgin.UpdateAvt(sc))
 		authItem.POST("/", itemgin.Create(sc))
 		authItem.PUT("/", itemgin.Update(sc))
+		authItem.DELETE("/", itemgin.Delete(sc))
 	}
 
 	item := r.Group("/item")
 	{
-		item.GET("/list", itemgin.List(sc))
 		item.GET("/", itemgin.Find(sc))
+		item.GET("/list", itemgin.List(sc))
+		item.GET("/filter", itemgin.ListType(sc))
 	}
 
-	itemImage := auth.Group("/item-image", middleware.RequiredAdminAuth(sc))
+	itemImage := r.Group("/item-image")
 	{
-		itemImage.POST("/", itemimagegin.AddImages(sc))
+		itemImage.POST("/", middleware.RequiredAuth(sc, store), middleware.RequiredAdminAuth(sc), itemimagegin.AddImages(sc))
 		itemImage.GET("/", itemimagegin.List(sc))
+		itemImage.DELETE("/", middleware.RequiredAuth(sc, store), middleware.RequiredAdminAuth(sc), itemimagegin.Delete(sc))
+		itemImage.PUT("/", middleware.RequiredAuth(sc, store), middleware.RequiredAdminAuth(sc), itemimagegin.Update(sc))
+
 	}
 
 	cart := auth.Group("/cart")
@@ -74,4 +89,13 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		userLikeItem.DELETE("/", userlikeitemgin.Delete(sc))
 		userLikeItem.GET("/", userlikeitemgin.ListLikedItem(sc))
 	}
+
+	order := auth.Group("/order")
+	{
+		order.POST("/", ordergin.Create(sc))
+		order.GET("/", ordergin.List(sc))
+		order.PUT("/", middleware.RequiredAdminAuth(sc), ordergin.Update(sc))
+		order.GET("/admin", middleware.RequiredAdminAuth(sc), ordergin.ListAdmin(sc))
+	}
+
 }

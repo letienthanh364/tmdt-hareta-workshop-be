@@ -3,7 +3,7 @@ package userlikeitembiz
 import (
 	"context"
 	"errors"
-	"hareta/common"
+	"hareta/appCommon"
 	itemmodel "hareta/modules/item/model"
 	usermodel "hareta/modules/user/model"
 	userlikeitemmodel "hareta/modules/user_like_item/model"
@@ -27,9 +27,9 @@ func NewLikeBiz(store likeStore, store2 itemLikeStore) *likeBiz {
 }
 
 func (biz *likeBiz) Like(ctx context.Context, user *usermodel.User, data *userlikeitemmodel.UserLikeItemCreate) error {
-	itemId, err := common.FromBase58(data.ItemId)
+	itemId, err := appCommon.FromBase58(data.ItemId)
 	if err != nil {
-		return common.ErrInvalidRequest(err)
+		return appCommon.ErrInvalidRequest(err)
 	}
 	res, err := biz.store.FindDataWithCondition(ctx, map[string]interface{}{
 		"user_id": user.Id,
@@ -37,13 +37,13 @@ func (biz *likeBiz) Like(ctx context.Context, user *usermodel.User, data *userli
 	})
 
 	if err != nil {
-		if err != common.RecordNotFound {
-			return common.ErrCannotGetEntity(userlikeitemmodel.EntityName, err)
+		if err != appCommon.RecordNotFound {
+			return appCommon.ErrCannotGetEntity(userlikeitemmodel.EntityName, err)
 		}
 	}
 
 	if res != nil {
-		return common.ErrEntityExisted(userlikeitemmodel.EntityName, errors.New("user has liked this item"))
+		return appCommon.ErrEntityExisted(userlikeitemmodel.EntityName, errors.New("user has liked this item"))
 	}
 
 	item, err := biz.itemStore.FindDataWithCondition(ctx, map[string]interface{}{
@@ -51,27 +51,27 @@ func (biz *likeBiz) Like(ctx context.Context, user *usermodel.User, data *userli
 	})
 
 	if item.Status == itemmodel.StatusDeleted {
-		return common.ErrEntityDeleted(itemmodel.EntityName, errors.New("item has been deleted"))
+		return appCommon.ErrEntityDeleted(itemmodel.EntityName, errors.New("item has been deleted"))
 	}
 	if err != nil {
-		if err == common.RecordNotFound {
-			return common.ErrEntityNotFound(itemmodel.EntityName, err)
+		if err == appCommon.RecordNotFound {
+			return appCommon.ErrEntityNotFound(itemmodel.EntityName, err)
 		}
-		return common.ErrCannotGetEntity(itemmodel.EntityName, err)
+		return appCommon.ErrCannotGetEntity(itemmodel.EntityName, err)
 	}
 
 	if err := biz.store.Create(ctx, &userlikeitemmodel.UserLikeItem{
 		UserId: user.Id,
 		ItemId: int64(itemId.GetLocalID()),
 	}); err != nil {
-		return common.ErrCannotCreateEntity(userlikeitemmodel.EntityName, err)
+		return appCommon.ErrCannotCreateEntity(userlikeitemmodel.EntityName, err)
 	}
 	if err = biz.itemStore.UpdateWithCondition(ctx, map[string]interface{}{
 		"id": item.Id,
 	}, map[string]interface{}{
 		"quantity": item.Quantity + 1,
 	}); err != nil {
-		return common.ErrCannotUpdateEntity(itemmodel.EntityName, err)
+		return appCommon.ErrCannotUpdateEntity(itemmodel.EntityName, err)
 	}
 	return nil
 }
