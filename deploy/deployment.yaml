@@ -6,7 +6,7 @@ metadata:
     labels:
       app: app-service
 spec:
-    replicas: 3
+    replicas: 1
     selector:
         matchLabels:
           app: app-service
@@ -15,6 +15,7 @@ spec:
             labels:
                 app: app-service
         spec:
+            restartPolicy: Always
             containers:
                 - name: hareta-backend
                   image: toan3082004/hareta:latest
@@ -23,7 +24,7 @@ spec:
                   imagePullPolicy: Always
                   env:
                       - name: MYSQL_GORM_DB_URI
-                        value: "doadmin:AVNS_nGzlFv3XsNwUL3vk9ph@tcp(db-hareta-do-user-14500431-0.b.db.ondigitalocean.com:25060)/hareta?charset=utf8mb4&parseTime=True&loc=Local"
+                        value: "doadmin:AVNS_qDaTZ61ATTo1kWi0L9O@tcp(hareta-do-user-14500431-0.b.db.ondigitalocean.com:25060)/hareta?charset=utf8mb4&parseTime=True&loc=Local"
                       - name: MAIL_USERNAME
                         value: "leductoan3082004@gmail.com"
                       - name: MAIL_PORT

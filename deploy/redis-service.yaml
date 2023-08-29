@@ -5,7 +5,7 @@ metadata:
   name: redis-service
 spec:
   selector:
-    redis: redis-service
+     redis: redis-service
   ports:
     - name: redis
       protocol: TCP

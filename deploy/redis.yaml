@@ -6,6 +6,7 @@ metadata:
     labels:
       redis: redis-service
 spec:
+    restartPolicy: Always
     containers:
       - name: redis
         image: bitnami/redis:latest
