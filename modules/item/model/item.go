@@ -3,6 +3,7 @@ package itemmodel
 import (
 	"github.com/mitchellh/mapstructure"
 	"hareta/appCommon"
+	groupitemmodel "hareta/modules/group_item/model"
 	imagemodel "hareta/modules/image/model"
 	"math"
 )
@@ -47,21 +48,26 @@ type ItemAttr struct {
 	Collection  string `json:"collection" gorm:"column:collection"`
 	Type        string `json:"type" gorm:"column:type"`
 	Price       int64  `json:"price" gorm:"column:price"`
+	Color       string `json:"color" gorm:"column:color"`
 }
 type Item struct {
 	appCommon.SQLModel `json:",inline"`
 	ItemAttr           `json:",inline"`
-	ItemSystem      `json:",inline"`
-	Description     string            `json:"description" gorm:"column:description"`
-	AvatarId        int64             `json:"-" gorm:"column:avatar_id"`
-	Avatar          *imagemodel.Image `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
+	ItemSystem         `json:",inline"`
+	GroupId            int64                     `json:"-" gorm:"column:group_id"`
+	Group              *groupitemmodel.GroupItem `json:"group" gorm:"foreignKey:Id;references:GroupId"`
+	Description        string                    `json:"description" gorm:"column:description"`
+	AvatarId           int64                     `json:"-" gorm:"column:avatar_id"`
+	Avatar             *imagemodel.Image         `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
 }
 type SimpleItem struct {
 	appCommon.SQLModel `json:",inline"`
 	ItemAttr           `json:",inline"`
-	ItemSystem      `json:",inline"`
-	AvatarId        int64             `json:"-" gorm:"column:avatar_id"`
-	Avatar          *imagemodel.Image `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
+	ItemSystem         `json:",inline"`
+	GroupId            int64                     `json:"-" gorm:"column:group_id"`
+	Group              *groupitemmodel.GroupItem `json:"group" gorm:"foreignKey:Id;references:GroupId"`
+	AvatarId           int64                     `json:"-" gorm:"column:avatar_id"`
+	Avatar             *imagemodel.Image         `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
 }
 
 const ItemTypeName = "ItemType"
@@ -102,6 +108,7 @@ type ItemCreate struct {
 	Type        string `json:"type" binding:"required"`
 	Price       int64  `json:"price" binding:"required"`
 	ProductLine string `json:"product_line" binding:"required"`
+	Color       string `json:"color" binding:"required"`
 }
 type PriceFilter struct {
 	LowerPrice *int64 `json:"lower_price" form:"lower_price"`

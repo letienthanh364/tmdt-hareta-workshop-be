@@ -29,6 +29,7 @@ func (biz *createBiz) Create(ctx context.Context, data *itemmodel.ItemCreate) (*
 			Collection:  data.Collection,
 			Type:        data.Type,
 			Price:       data.Price,
+			Color:       data.Color,
 		},
 		ItemSystem: itemmodel.ItemSystem{
 			Sold:       0,
