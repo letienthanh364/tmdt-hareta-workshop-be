@@ -35,7 +35,7 @@ func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging, filter *
 	if filter.ProductLine != nil {
 		conditions["product_line"] = *filter.ProductLine
 	}
-	res, err := biz.store.List(ctx, paging, &filter.SearchFilter, &filter.PriceFilter, conditions, "Avatar")
+	res, err := biz.store.List(ctx, paging, &filter.SearchFilter, &filter.PriceFilter, conditions, "Avatar", "Group")
 	if err != nil {
 		biz.logger.WithSrc().Error(err)
 		return []itemmodel.SimpleItem{}, appCommon.ErrCannotListEntity(itemmodel.EntityName, err)

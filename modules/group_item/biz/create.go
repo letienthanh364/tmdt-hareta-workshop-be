@@ -27,5 +27,6 @@ func (biz *createBiz) Create(ctx context.Context, data *groupitemmodel.GroupCrea
 		biz.logger.WithSrc().Errorln(err)
 		return nil, appCommon.ErrCannotCreateEntity(groupitemmodel.EntityName, err)
 	}
+	createData.Mask(false)
 	return createData, nil
 }

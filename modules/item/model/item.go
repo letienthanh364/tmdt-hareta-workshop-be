@@ -55,7 +55,7 @@ type Item struct {
 	ItemAttr           `json:",inline"`
 	ItemSystem         `json:",inline"`
 	GroupId            int64                     `json:"-" gorm:"column:group_id"`
-	Group              *groupitemmodel.GroupItem `json:"group" gorm:"foreignKey:Id;references:GroupId"`
+	Group              *groupitemmodel.GroupItem `json:"group" gorm:"foreignKey:GroupId"`
 	Description        string                    `json:"description" gorm:"column:description"`
 	AvatarId           int64                     `json:"-" gorm:"column:avatar_id"`
 	Avatar             *imagemodel.Image         `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
@@ -65,7 +65,7 @@ type SimpleItem struct {
 	ItemAttr           `json:",inline"`
 	ItemSystem         `json:",inline"`
 	GroupId            int64                     `json:"-" gorm:"column:group_id"`
-	Group              *groupitemmodel.GroupItem `json:"group" gorm:"foreignKey:Id;references:GroupId"`
+	Group              *groupitemmodel.GroupItem `json:"group" gorm:"foreignKey:GroupId"`
 	AvatarId           int64                     `json:"-" gorm:"column:avatar_id"`
 	Avatar             *imagemodel.Image         `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
 }
@@ -99,6 +99,7 @@ func (s *SimpleItem) Mask(isAdmin bool) {
 }
 
 type ItemCreate struct {
+	GroupId     string `json:"group_id" binding:"required"`
 	Name        string `json:"name" binding:"required"`
 	Category    string `json:"category" binding:"required"`
 	Discount    int64  `json:"discount,omitempty"`

@@ -30,5 +30,8 @@ func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging) ([]group
 		biz.logger.WithSrc().Errorln(err)
 		return nil, appCommon.ErrCannotListEntity(groupitemmodel.EntityName, err)
 	}
+	for i := range res {
+		res[i].Mask(false)
+	}
 	return res, nil
 }

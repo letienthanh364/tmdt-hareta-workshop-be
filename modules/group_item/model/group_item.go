@@ -9,10 +9,14 @@ type GroupItem struct {
 	Name string `json:"name" gorm:"column:name"`
 }
 
-type GroupCreate struct {
-	Name string `json:"name" binding:"required"`
-}
-
 func (GroupItem) TableName() string {
 	return "group_item"
+}
+
+func (s *GroupItem) Mask(isAdmin bool) {
+	s.GenUID(appCommon.DbTypeGroupItem)
+}
+
+type GroupCreate struct {
+	Name string `json:"name" binding:"required"`
 }

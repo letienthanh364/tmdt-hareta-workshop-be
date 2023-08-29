@@ -10,6 +10,7 @@ const (
 	DbTypeCart
 	DbTypeUserForgotPassword
 	DbTypeOrder
+	DbTypeGroupItem
 )
 const (
 	UserVerification     = "USER_VERIFICATION"
