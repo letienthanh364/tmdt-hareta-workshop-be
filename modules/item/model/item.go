@@ -123,6 +123,7 @@ type TypeFilter struct {
 	Collection  *string `json:"collection" form:"collection"`
 	Type        *string `json:"type" form:"type"`
 	ProductLine *string `json:"product_line" form:"product_line"`
+	Tag         *int    `json:"tag" form:"tag"`
 }
 type SearchFilter struct {
 	Name *string `json:"name" form:"name"`
