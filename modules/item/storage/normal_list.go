@@ -7,7 +7,7 @@ import (
 )
 
 func (s *sqlStore) NormalList(ctx context.Context, paging *appCommon.Paging, conditions map[string]interface{}, moreInfo ...string) ([]itemmodel.SimpleItem, error) {
-	db := s.db.Table(itemmodel.Item{}.TableName()).Where(conditions).Where("status != ", itemmodel.StatusDeleted)
+	db := s.db.Table(itemmodel.Item{}.TableName()).Where(conditions).Where("status != ?", itemmodel.StatusDeleted)
 	if err := db.Count(&paging.Total).Error; err != nil {
 		return nil, appCommon.ErrDB(err)
 	}
