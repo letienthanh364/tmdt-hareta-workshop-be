@@ -25,7 +25,6 @@ func NewCreateBiz(store createStore, groupStore groupStore) *createBiz {
 }
 
 func (biz *createBiz) Create(ctx context.Context, data *itemmodel.ItemCreate) (*itemmodel.Item, error) {
-
 	id, err := appCommon.FromBase58(data.GroupId)
 	if err != nil {
 		return nil, appCommon.ErrInvalidRequest(err)
@@ -38,6 +37,8 @@ func (biz *createBiz) Create(ctx context.Context, data *itemmodel.ItemCreate) (*
 		biz.logger.WithSrc().Errorln(err)
 		return nil, appCommon.ErrCannotGetEntity(groupitemmodel.EntityName, err)
 	}
+
+	group.Mask(false)
 
 	item := &itemmodel.Item{
 		SQLModel: appCommon.SQLModel{},

@@ -59,6 +59,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		authItem.POST("/", itemgin.Create(sc))
 		authItem.PUT("/", itemgin.Update(sc))
 		authItem.DELETE("/", itemgin.Delete(sc))
+		authItem.PUT("/default", itemgin.MakeDefault(sc))
 	}
 
 	item := r.Group("/item")
@@ -66,6 +67,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		item.GET("/", itemgin.Find(sc))
 		item.GET("/list", itemgin.List(sc))
 		item.GET("/filter", itemgin.ListType(sc))
+		item.GET("/group", itemgin.ListItemInGroup(sc))
 	}
 
 	itemImage := r.Group("/item-image")

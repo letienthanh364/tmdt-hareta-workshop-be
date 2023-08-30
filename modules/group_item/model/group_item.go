@@ -1,6 +1,8 @@
 package groupitemmodel
 
-import "hareta/appCommon"
+import (
+	"hareta/appCommon"
+)
 
 const EntityName = "GroupItem"
 

@@ -35,6 +35,7 @@ func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging, filter *
 	if filter.ProductLine != nil {
 		conditions["product_line"] = *filter.ProductLine
 	}
+	conditions["default"] = 1
 	res, err := biz.store.List(ctx, paging, &filter.SearchFilter, &filter.PriceFilter, conditions, "Avatar", "Group")
 	if err != nil {
 		biz.logger.WithSrc().Error(err)
@@ -48,6 +49,7 @@ func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging, filter *
 		if res[i].Avatar != nil {
 			res[i].Avatar.Mask(false)
 		}
+		res[i].Group.Mask(false)
 		res[i].HideSensitiveData()
 	}
 	if len(res) > 0 {

@@ -58,15 +58,17 @@ type Item struct {
 	Group              *groupitemmodel.GroupItem `json:"group" gorm:"foreignKey:GroupId"`
 	Description        string                    `json:"description" gorm:"column:description"`
 	AvatarId           int64                     `json:"-" gorm:"column:avatar_id"`
+	Default            bool                      `json:"default" gorm:"column:default"`
 	Avatar             *imagemodel.Image         `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
 }
 type SimpleItem struct {
 	appCommon.SQLModel `json:",inline"`
 	ItemAttr           `json:",inline"`
 	ItemSystem         `json:",inline"`
+	Default            bool                      `json:"default" gorm:"column:default"`
 	GroupId            int64                     `json:"-" gorm:"column:group_id"`
-	Group              *groupitemmodel.GroupItem `json:"group" gorm:"foreignKey:GroupId"`
 	AvatarId           int64                     `json:"-" gorm:"column:avatar_id"`
+	Group              *groupitemmodel.GroupItem `json:"group" gorm:"foreignKey:GroupId"`
 	Avatar             *imagemodel.Image         `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
 }
 
@@ -208,4 +210,12 @@ type ItemCronUpdate struct {
 type ItemTypeList struct {
 	Query string `json:"query" form:"query"`
 	Field string `json:"field" form:"field" binding:"required"`
+}
+
+type ItemMakeDefault struct {
+	Id string `json:"id" binding:"required"`
+}
+
+type ItemListGroup struct {
+	Id string `json:"id" form:"id" binding:"required"`
 }
