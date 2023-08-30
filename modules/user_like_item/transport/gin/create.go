@@ -5,7 +5,7 @@ import (
 	goservice "github.com/leductoan3082004/go-sdk"
 	"gorm.io/gorm"
 	"hareta/appCommon"
-	itemstorage "hareta/modules/item/storage"
+	groupitemstorage "hareta/modules/group_item/storage"
 	usermodel "hareta/modules/user/model"
 	userlikeitembiz "hareta/modules/user_like_item/biz"
 	userlikeitemmodel "hareta/modules/user_like_item/model"
@@ -22,8 +22,8 @@ func Create(sc goservice.ServiceContext) gin.HandlerFunc {
 		db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
 		db = db.Begin()
 		store := userlikeitemstorage.NewSQLStore(db)
-		itemStore := itemstorage.NewSQLStore(db)
-		biz := userlikeitembiz.NewLikeBiz(store, itemStore)
+		groupStore := groupitemstorage.NewSQLStore(db)
+		biz := userlikeitembiz.NewLikeBiz(store, groupStore)
 		user := c.MustGet(appCommon.CurrentUser).(*usermodel.User)
 
 		if err := biz.Like(c.Request.Context(), user, &data); err != nil {

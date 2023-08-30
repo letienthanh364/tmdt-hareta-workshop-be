@@ -3,18 +3,13 @@ package userlikeitemmodel
 import (
 	"errors"
 	"hareta/appCommon"
-	itemmodel "hareta/modules/item/model"
-	usermodel "hareta/modules/user/model"
 )
 
 const EntityName = "UserLikeItem"
 
 type UserLikeItem struct {
-	appCommon.SQLModel `json:",inline"`
-	UserId             int64           `json:"user_id" gorm:"column:user_id"`
-	ItemId          int64           `json:"item_id" gorm:"column:item_id"`
-	User            *usermodel.User `json:"user" gorm:"references:UserId;foreignKey:Id;"`
-	Item            *itemmodel.Item `json:"item" gorm:"references:ItemId;foreignKey:Id;"`
+	UserId  int64 `json:"-" gorm:"column:user_id"`
+	GroupId int64 `json:"-" gorm:"column:group_id"`
 }
 
 func (UserLikeItem) TableName() string {
@@ -22,10 +17,10 @@ func (UserLikeItem) TableName() string {
 }
 
 type UserLikeItemCreate struct {
-	ItemId string `json:"item_id" binding:"required"`
+	GroupId string `json:"group_id" binding:"required"`
 }
 type UserLikeItemDelete struct {
-	ItemId string `json:"item_id" binding:"required"`
+	GroupId string `json:"group_id" binding:"required"`
 }
 
 var (

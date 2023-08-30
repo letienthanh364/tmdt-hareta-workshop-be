@@ -2,6 +2,7 @@ package userlikeitembiz
 
 import (
 	"context"
+	"github.com/leductoan3082004/go-sdk/logger"
 	"hareta/appCommon"
 	itemmodel "hareta/modules/item/model"
 	usermodel "hareta/modules/user/model"
@@ -11,40 +12,54 @@ import (
 type listLikedItemStore interface {
 	List(ctx context.Context, paging *appCommon.Paging, conditions map[string]interface{}, moreInfo ...string) ([]userlikeitemmodel.UserLikeItem, error)
 }
-
+type itemStore interface {
+	ListDefaultItemInGroups(ctx context.Context, groupIds []int64, conditions map[string]interface{}, moreInfo ...string) ([]itemmodel.SimpleItem, error)
+}
 type listLikedItemBiz struct {
-	store listLikedItemStore
+	store     listLikedItemStore
+	itemStore itemStore
+	logger    logger.Logger
 }
 
-func NewListLikedItemBiz(store listLikedItemStore) *listLikedItemBiz {
-	return &listLikedItemBiz{store: store}
+func NewListLikedItemBiz(store listLikedItemStore, itemStore itemStore) *listLikedItemBiz {
+	return &listLikedItemBiz{
+		store:     store,
+		logger:    logger.GetCurrent().GetLogger("ListLikedItemBiz"),
+		itemStore: itemStore,
+	}
 }
 
-func (biz *listLikedItemBiz) ListLikedItem(ctx context.Context, user *usermodel.User, paging *appCommon.Paging) ([]itemmodel.Item, error) {
+func (biz *listLikedItemBiz) ListLikedItem(ctx context.Context, user *usermodel.User, paging *appCommon.Paging) ([]itemmodel.SimpleItem, error) {
 	if paging == nil {
 		paging = &appCommon.Paging{
 			Page:  1,
 			Limit: 50,
 		}
 	}
-	res, err := biz.store.List(ctx, paging, map[string]interface{}{"user_id": user.Id}, "Item", "Item.Avatar")
+	res, err := biz.store.List(ctx, paging, map[string]interface{}{
+		"user_id": user.Id,
+	})
 	if err != nil {
+		biz.logger.WithSrc().Errorln(err)
 		return nil, appCommon.ErrCannotListEntity(userlikeitemmodel.EntityName, err)
 	}
 
-	ans := make([]itemmodel.Item, 0)
+	id := make([]int64, len(res))
 	for i := range res {
-		if res[i].Item.Status == itemmodel.StatusDeleted {
-			continue
-		}
-		ans = append(ans, *res[i].Item)
-		ans[len(ans)-1].Mask(false)
-		if ans[len(ans)-1].Avatar != nil {
-			ans[len(ans)-1].Avatar.Mask(false)
-		}
+		id[i] = res[i].GroupId
 	}
-	if len(ans) > 0 {
-		paging.NextCursor = ans[len(ans)-1].FakeId.String()
+	ans, err := biz.itemStore.ListDefaultItemInGroups(ctx, id, map[string]interface{}{
+		"default": 1,
+	}, "Avatar", "Group")
+	if err != nil {
+		return nil, appCommon.ErrCannotListEntity(itemmodel.EntityName, err)
+	}
+	for i := range ans {
+		ans[i].Mask(false)
+		if ans[i].Avatar != nil {
+			ans[i].Avatar.Mask(false)
+		}
+		ans[i].Group.Mask(false)
 	}
 	return ans, nil
 }
