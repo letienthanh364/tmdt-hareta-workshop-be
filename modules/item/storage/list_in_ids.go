@@ -8,7 +8,7 @@ import (
 )
 
 func (s *sqlStore) ListInIds(ctx context.Context, ids []int64, moreInfo ...string) ([]itemmodel.Item, error) {
-	db := s.db.Table(cartmodel.Cart{}.TableName())
+	db := s.db.Table(cartmodel.Cart{}.TableName()).Where("status != ?", itemmodel.StatusDeleted)
 	for i := range moreInfo {
 		db = db.Preload(moreInfo[i])
 	}

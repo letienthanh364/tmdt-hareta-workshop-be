@@ -106,6 +106,8 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	{
 		groupItem.GET("/", groupitemgin.List(sc))
 		groupItem.POST("/", groupitemgin.Create(sc))
+		groupItem.DELETE("/", groupitemgin.Delete(sc))
+		groupItem.PUT("/", groupitemgin.Update(sc))
 	}
 
 }

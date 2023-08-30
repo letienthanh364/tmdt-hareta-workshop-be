@@ -22,3 +22,10 @@ func (s *GroupItem) Mask(isAdmin bool) {
 type GroupCreate struct {
 	Name string `json:"name" binding:"required"`
 }
+type GroupDelete struct {
+	Id string `json:"id" binding:"required"`
+}
+type GroupUpdate struct {
+	Id   string `json:"id" binding:"required"`
+	Name string `json:"name" binding:"required"`
+}
