@@ -22,15 +22,23 @@ func Create(sc goservice.ServiceContext) gin.HandlerFunc {
 			panic(appCommon.ErrInvalidRequest(err))
 		}
 		db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
+
+		db = db.Begin()
 		store := orderstorage.NewSQLStore(db)
 		cartStore := cartstorage.NewSQLStore(db)
 		itemStore := itemstorage.NewSQLStore(db)
 		itemOrderStore := itemorderstorage.NewSQLStore(db)
+
 		biz := orderbiz.NewCreateBiz(store, cartStore, itemStore, itemOrderStore)
 		user := c.MustGet(appCommon.CurrentUser).(*usermodel.User)
 		res, err := biz.Create(c.Request.Context(), user, &data)
 		if err != nil {
+			db.Rollback()
 			panic(err)
+		}
+
+		if err := db.Commit().Error; err != nil {
+			panic(appCommon.ErrInternal(err))
 		}
 		c.JSON(http.StatusOK, appCommon.SimpleSuccessResponse(res))
 	}

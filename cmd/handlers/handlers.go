@@ -101,6 +101,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		order.PUT("/", middleware.RequiredAdminAuth(sc), ordergin.Update(sc))
 		order.GET("/admin", middleware.RequiredAdminAuth(sc), ordergin.ListAdmin(sc))
 	}
+	r.POST("/order", ordergin.CreateWithoutLogin(sc))
 
 	groupItem := auth.Group("/group-item", middleware.RequiredAdminAuth(sc))
 	{
