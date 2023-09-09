@@ -5,6 +5,7 @@ import (
 	"github.com/go-redis/redis/v8"
 	"github.com/leductoan3082004/go-sdk/logger"
 	"hareta/appCommon"
+	"hareta/local_cache"
 	itemmodel "hareta/modules/item/model"
 	"time"
 )
@@ -15,26 +16,23 @@ type listStore interface {
 type listBiz struct {
 	store  listStore
 	logger logger.Logger
+	cache  localcache.LocalCache
 }
 
-func NewListBiz(store listStore) *listBiz {
-	return &listBiz{store: store, logger: logger.GetCurrent().GetLogger("ListItemBiz")}
+func NewListBiz(store listStore, cache localcache.LocalCache) *listBiz {
+	return &listBiz{
+		store:  store,
+		logger: logger.GetCurrent().GetLogger("ListItemBiz"),
+		cache:  cache,
+	}
 }
 
 func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging, filter *itemmodel.ItemList, rdc *redis.Client) ([]itemmodel.SimpleItem, error) {
-	key, err := appCommon.JsonToString(filter)
+	key, _ := appCommon.JsonToString(filter)
 	key = appCommon.RedisCacheItem + key
-	if err != nil {
-		return nil, appCommon.ErrInternal(err)
-	}
 
-	val, err := rdc.Get(ctx, key).Result()
-	if err == nil {
-		var list []itemmodel.SimpleItem
-		if err := appCommon.StringToJson(val, &list); err != nil {
-			return nil, appCommon.ErrInternal(err)
-		}
-
+	var list []itemmodel.SimpleItem
+	if err := biz.cache.Get(ctx, key, &list); err == nil {
 		return list, nil
 	}
 
@@ -77,10 +75,7 @@ func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging, filter *
 		paging.NextCursor = res[len(res)-1].FakeId.String()
 	}
 
-	value, err := appCommon.JsonToString(res)
-	if err == nil {
-		rdc.SetNX(ctx, key, value, time.Second*30)
-	}
+	biz.cache.SetNX(ctx, key, res, time.Second*30)
 
 	return res, nil
 }
