@@ -92,5 +92,7 @@ func (biz *createWithoutLoginBiz) Create(ctx context.Context, data *ordermodel.O
 			return nil, appCommon.ErrCannotUpdateEntity(itemmodel.EntityName, err)
 		}
 	}
+
+	order.Mask(false)
 	return order, nil
 }
