@@ -4,7 +4,9 @@ import (
 	"context"
 	"github.com/leductoan3082004/go-sdk/logger"
 	"hareta/appCommon"
+	localcache "hareta/local_cache"
 	itemmodel "hareta/modules/item/model"
+	"time"
 )
 
 type listGroupStore interface {
@@ -14,12 +16,14 @@ type listGroupStore interface {
 type listGroupBiz struct {
 	store  listGroupStore
 	logger logger.Logger
+	cache  localcache.LocalCache
 }
 
-func NewListGroupBiz(store listGroupStore) *listGroupBiz {
+func NewListGroupBiz(store listGroupStore, cache localcache.LocalCache) *listGroupBiz {
 	return &listGroupBiz{
 		store:  store,
 		logger: logger.GetCurrent().GetLogger("ItemListGroupBiz"),
+		cache:  cache,
 	}
 }
 
@@ -28,6 +32,13 @@ func (biz *listGroupBiz) ListItemInGroup(ctx context.Context, paging *appCommon.
 	if err != nil {
 		return nil, appCommon.ErrInvalidRequest(err)
 	}
+
+	key, _ := appCommon.JsonToString(paging, id)
+	var list []itemmodel.SimpleItem
+	if err := biz.cache.Get(ctx, key, &list); err == nil {
+		return list, nil
+	}
+
 	res, err := biz.store.NormalList(ctx, paging, map[string]interface{}{
 		"group_id": id.GetLocalID(),
 	}, "Group", "Avatar")
@@ -45,5 +56,7 @@ func (biz *listGroupBiz) ListItemInGroup(ctx context.Context, paging *appCommon.
 	if res != nil && len(res) > 0 {
 		paging.NextCursor = res[len(res)-1].FakeId.String()
 	}
+
+	biz.cache.SetNX(ctx, key, res, time.Second*30)
 	return res, nil
 }

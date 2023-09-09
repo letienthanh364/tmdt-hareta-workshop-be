@@ -43,7 +43,8 @@ var (
 )
 
 const (
-	RedisCacheItem = "REDIS_CACHE_ITEM_"
+	RedisCacheItem      = "REDIS_CACHE_ITEM_"
+	RediscacheItemGroup = "REDIS_CACHE_ITEM_GROUP_"
 )
 const (
 	ExpiryAccessToken  = 60 * 60 * 12 * 365

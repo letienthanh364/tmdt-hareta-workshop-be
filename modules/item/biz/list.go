@@ -28,7 +28,10 @@ func NewListBiz(store listStore, cache localcache.LocalCache) *listBiz {
 }
 
 func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging, filter *itemmodel.ItemList, rdc *redis.Client) ([]itemmodel.SimpleItem, error) {
-	key, _ := appCommon.JsonToString(filter)
+	conditions := make(map[string]interface{})
+	filter.FulFill()
+	paging.Fulfill()
+	key, _ := appCommon.JsonToString(paging, filter)
 	key = appCommon.RedisCacheItem + key
 
 	var list []itemmodel.SimpleItem
@@ -36,9 +39,6 @@ func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging, filter *
 		return list, nil
 	}
 
-	conditions := make(map[string]interface{})
-	filter.FulFill()
-	paging.Fulfill()
 	if filter.Type != nil {
 		conditions["type"] = *filter.Type
 	}

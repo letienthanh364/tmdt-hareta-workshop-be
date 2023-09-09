@@ -1,8 +1,18 @@
 package appCommon
 
-import "github.com/goccy/go-json"
+import (
+	"github.com/goccy/go-json"
+)
 
-func JsonToString(value interface{}) (string, error) {
+func MarshalData(value interface{}) (string, error) {
+	data, err := json.Marshal(value)
+	if err != nil {
+		return "", err
+	}
+	return string(data), nil
+}
+
+func JsonToString(value ...interface{}) (string, error) {
 	data, err := json.Marshal(value)
 	if err != nil {
 		return "", err

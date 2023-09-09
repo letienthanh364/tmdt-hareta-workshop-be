@@ -16,7 +16,7 @@ func NewLocalCache(rdc *redis.Client) localcache.LocalCache {
 	return &localCache{rdc: rdc}
 }
 func (s *localCache) SetNX(ctx context.Context, key string, data interface{}, ttl time.Duration) error {
-	str, err := appCommon.JsonToString(data)
+	str, err := appCommon.MarshalData(data)
 	if err != nil {
 		return err
 	}
@@ -25,7 +25,7 @@ func (s *localCache) SetNX(ctx context.Context, key string, data interface{}, tt
 func (s *localCache) Get(ctx context.Context, key string, data interface{}) error {
 	val, err := s.rdc.Get(ctx, key).Result()
 	if err == nil {
-		if err := appCommon.StringToJson(val, &data); err != nil {
+		if err := appCommon.StringToJson(val, data); err != nil {
 			return err
 		}
 		return nil
