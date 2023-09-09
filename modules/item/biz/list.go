@@ -2,9 +2,11 @@ package itembiz
 
 import (
 	"context"
+	"github.com/go-redis/redis/v8"
 	"github.com/leductoan3082004/go-sdk/logger"
 	"hareta/appCommon"
 	itemmodel "hareta/modules/item/model"
+	"time"
 )
 
 type listStore interface {
@@ -19,7 +21,23 @@ func NewListBiz(store listStore) *listBiz {
 	return &listBiz{store: store, logger: logger.GetCurrent().GetLogger("ListItemBiz")}
 }
 
-func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging, filter *itemmodel.ItemList) ([]itemmodel.SimpleItem, error) {
+func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging, filter *itemmodel.ItemList, rdc *redis.Client) ([]itemmodel.SimpleItem, error) {
+	key, err := appCommon.JsonToString(filter)
+	key = appCommon.RedisCacheItem + key
+	if err != nil {
+		return nil, appCommon.ErrInternal(err)
+	}
+
+	val, err := rdc.Get(ctx, key).Result()
+	if err == nil {
+		var list []itemmodel.SimpleItem
+		if err := appCommon.StringToJson(val, &list); err != nil {
+			return nil, appCommon.ErrInternal(err)
+		}
+
+		return list, nil
+	}
+
 	conditions := make(map[string]interface{})
 	filter.FulFill()
 	paging.Fulfill()
@@ -58,5 +76,11 @@ func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging, filter *
 	if len(res) > 0 {
 		paging.NextCursor = res[len(res)-1].FakeId.String()
 	}
+
+	value, err := appCommon.JsonToString(res)
+	if err == nil {
+		rdc.SetNX(ctx, key, value, time.Second*30)
+	}
+
 	return res, nil
 }

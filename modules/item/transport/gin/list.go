@@ -2,6 +2,7 @@ package itemgin
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/go-redis/redis/v8"
 	goservice "github.com/leductoan3082004/go-sdk"
 	"gorm.io/gorm"
 	"hareta/appCommon"
@@ -24,7 +25,8 @@ func List(sc goservice.ServiceContext) gin.HandlerFunc {
 		db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
 		store := itemstorage.NewSQLStore(db)
 		biz := itembiz.NewListBiz(store)
-		res, err := biz.List(c.Request.Context(), &paging, &data)
+		rdc := sc.MustGet(appCommon.PluginRedis).(*redis.Client)
+		res, err := biz.List(c.Request.Context(), &paging, &data, rdc)
 		if err != nil {
 			panic(err)
 		}

@@ -43,6 +43,9 @@ var (
 )
 
 const (
+	RedisCacheItem = "REDIS_CACHE_ITEM_"
+)
+const (
 	ExpiryAccessToken  = 60 * 60 * 12 * 365
 	ExpiryRefreshToken = 60 * 30 * 24 * 7
 	CurrentUser        = "user"
