@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 
+IMAGE_NAME=toan3082004/hareta:latest
 APP_NAME=hareta
 
-
 docker rm -f ${APP_NAME}
-docker image rm -f ${APP_NAME}
-docker load -i ${APP_NAME}.tar
-rm -f ${APP_NAME}.tar
+docker image rm -f ${IMAGE_NAME}
+
+docker pull ${IMAGE_NAME}
 docker run -d --name ${APP_NAME} \
     --network my-net \
     -e REDIS_GO_REDIS_URI="redis://:ngogiahan7203@redis:6379/0" \
-    -e MYSQL_GORM_DB_URI="doadmin:AVNS_nGzlFv3XsNwUL3vk9ph@tcp(db-hareta-do-user-14500431-0.b.db.ondigitalocean.com:25060)/hareta?charset=utf8mb4&parseTime=True&loc=Local" \
+    -e MYSQL_GORM_DB_URI="doadmin:AVNS_qDaTZ61ATTo1kWi0L9O@tcp(hareta-do-user-14500431-0.b.db.ondigitalocean.com:25060)/hareta?charset=utf8mb4&parseTime=True&loc=Local" \
     -e MAIL_USERNAME="leductoan3082004@gmail.com" \
     -e MAIL_PORT="587" \
     -e MAIL_PASSWORD="pyvufdtbjociioiz" \
@@ -23,6 +23,6 @@ docker run -d --name ${APP_NAME} \
     -e AWS_API_SECRET="cXM8Le7LGPbNkqCjN3ksPNERc13IoBGUpMyOYYwH" \
     -e AWS_API_KEY="AKIA3RAXFZZ4ESEBKTE5" \
     -p 3000:3000 \
-    -e VIRTUAL_HOST=api.hareta.me \
-    -e LETSENCRYPT_HOST=api.hareta.me \
+    -e VIRTUAL_HOST="api.hareta.me" \
+    -e LETSENCRYPT_HOST="api.hareta.me" \
     ${APP_NAME}
