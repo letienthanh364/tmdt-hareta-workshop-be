@@ -7,6 +7,7 @@ import (
 	"hareta/appCommon"
 	"hareta/middleware"
 	cartgin "hareta/modules/cart/transport/gin"
+	eventgin "hareta/modules/event/transport/gin"
 	groupitemgin "hareta/modules/group_item/transport/gin"
 	itemgin "hareta/modules/item/transport/gin"
 	itemimagegin "hareta/modules/item_image/transport/gin"
@@ -109,6 +110,11 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		groupItem.POST("/", groupitemgin.Create(sc))
 		groupItem.DELETE("/", groupitemgin.Delete(sc))
 		groupItem.PUT("/", groupitemgin.Update(sc))
+	}
+
+	event := r.Group("/event")
+	{
+		event.POST("/", eventgin.Create(sc))
 	}
 
 }

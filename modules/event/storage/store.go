@@ -1,4 +1,4 @@
-package itemstorage
+package eventstorage
 
 import "gorm.io/gorm"
 

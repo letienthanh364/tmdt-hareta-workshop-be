@@ -5,6 +5,8 @@ import (
 	"time"
 )
 
+const EntityName = "Event"
+
 type Event struct {
 	appCommon.SQLModel
 	DateStart      time.Time `json:"date_start" gorm:"column:date_start"`
