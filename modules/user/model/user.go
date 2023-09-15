@@ -16,7 +16,7 @@ const (
 
 type User struct {
 	appCommon.SQLModel `json:",inline"`
-	Name               string            `json:"name" column:"name"`
+	Name               string            `json:"name" gorm:"column:name"`
 	Email              string            `json:"email" gorm:"column:email"`
 	Password           string            `json:"-" gorm:"column:password"`
 	Salt               string            `json:"-" gorm:"column:salt"`

@@ -17,7 +17,7 @@ type createStore interface {
 }
 type itemStore interface {
 	UpdateWithCondition(ctx context.Context, conditions map[string]interface{}, data map[string]interface{}) error
-	ListInIds(ctx context.Context, ids []int64, moreInfo ...string) ([]itemmodel.Item, error)
+	ListInIds(ctx context.Context, ids []int64, conditions map[string]interface{}, moreInfo ...string) ([]itemmodel.Item, error)
 }
 type cartListStore interface {
 	ListInIds(ctx context.Context, ids []int64, moreInfo ...string) ([]cartmodel.Cart, error)

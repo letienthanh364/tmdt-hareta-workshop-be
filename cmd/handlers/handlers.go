@@ -7,6 +7,8 @@ import (
 	"hareta/appCommon"
 	"hareta/middleware"
 	cartgin "hareta/modules/cart/transport/gin"
+	eventgin "hareta/modules/event/transport/gin"
+	groupitemgin "hareta/modules/group_item/transport/gin"
 	itemgin "hareta/modules/item/transport/gin"
 	itemimagegin "hareta/modules/item_image/transport/gin"
 	ordergin "hareta/modules/order/transport/gin"
@@ -34,6 +36,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	r.GET("/check-verification-code/:id", usergin.CheckLink(sc))
 
 	db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
+
 	store := userstorage.NewSQLStore(db)
 
 	passwordRecovery := r.Group("/password-recovery")
@@ -57,6 +60,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		authItem.POST("/", itemgin.Create(sc))
 		authItem.PUT("/", itemgin.Update(sc))
 		authItem.DELETE("/", itemgin.Delete(sc))
+		authItem.PUT("/default", itemgin.MakeDefault(sc))
 	}
 
 	item := r.Group("/item")
@@ -64,6 +68,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		item.GET("/", itemgin.Find(sc))
 		item.GET("/list", itemgin.List(sc))
 		item.GET("/filter", itemgin.ListType(sc))
+		item.GET("/group", itemgin.ListItemInGroup(sc))
 	}
 
 	itemImage := r.Group("/item-image")
@@ -96,6 +101,20 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		order.GET("/", ordergin.List(sc))
 		order.PUT("/", middleware.RequiredAdminAuth(sc), ordergin.Update(sc))
 		order.GET("/admin", middleware.RequiredAdminAuth(sc), ordergin.ListAdmin(sc))
+	}
+	r.POST("/order", ordergin.CreateWithoutLogin(sc))
+
+	groupItem := auth.Group("/group-item", middleware.RequiredAdminAuth(sc))
+	{
+		groupItem.GET("/", groupitemgin.List(sc))
+		groupItem.POST("/", groupitemgin.Create(sc))
+		groupItem.DELETE("/", groupitemgin.Delete(sc))
+		groupItem.PUT("/", groupitemgin.Update(sc))
+	}
+
+	event := r.Group("/event")
+	{
+		event.POST("/", eventgin.Create(sc))
 	}
 
 }

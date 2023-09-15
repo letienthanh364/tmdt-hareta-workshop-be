@@ -3,6 +3,7 @@ package itemmodel
 import (
 	"github.com/mitchellh/mapstructure"
 	"hareta/appCommon"
+	groupitemmodel "hareta/modules/group_item/model"
 	imagemodel "hareta/modules/image/model"
 	"math"
 )
@@ -47,21 +48,28 @@ type ItemAttr struct {
 	Collection  string `json:"collection" gorm:"column:collection"`
 	Type        string `json:"type" gorm:"column:type"`
 	Price       int64  `json:"price" gorm:"column:price"`
+	Color       string `json:"color" gorm:"column:color"`
 }
 type Item struct {
 	appCommon.SQLModel `json:",inline"`
 	ItemAttr           `json:",inline"`
-	ItemSystem      `json:",inline"`
-	Description     string            `json:"description" gorm:"column:description"`
-	AvatarId        int64             `json:"-" gorm:"column:avatar_id"`
-	Avatar          *imagemodel.Image `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
+	ItemSystem         `json:",inline"`
+	GroupId            int64                     `json:"-" gorm:"column:group_id"`
+	Group              *groupitemmodel.GroupItem `json:"group" gorm:"foreignKey:GroupId"`
+	Description        string                    `json:"description" gorm:"column:description"`
+	AvatarId           int64                     `json:"-" gorm:"column:avatar_id"`
+	Default            bool                      `json:"default" gorm:"column:default"`
+	Avatar             *imagemodel.Image         `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
 }
 type SimpleItem struct {
 	appCommon.SQLModel `json:",inline"`
 	ItemAttr           `json:",inline"`
-	ItemSystem      `json:",inline"`
-	AvatarId        int64             `json:"-" gorm:"column:avatar_id"`
-	Avatar          *imagemodel.Image `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
+	ItemSystem         `json:",inline"`
+	Default            bool                      `json:"default" gorm:"column:default"`
+	GroupId            int64                     `json:"-" gorm:"column:group_id"`
+	AvatarId           int64                     `json:"-" gorm:"column:avatar_id"`
+	Group              *groupitemmodel.GroupItem `json:"group" gorm:"foreignKey:GroupId"`
+	Avatar             *imagemodel.Image         `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
 }
 
 const ItemTypeName = "ItemType"
@@ -93,6 +101,7 @@ func (s *SimpleItem) Mask(isAdmin bool) {
 }
 
 type ItemCreate struct {
+	GroupId     string `json:"group_id" binding:"required"`
 	Name        string `json:"name" binding:"required"`
 	Category    string `json:"category" binding:"required"`
 	Discount    int64  `json:"discount,omitempty"`
@@ -102,6 +111,7 @@ type ItemCreate struct {
 	Type        string `json:"type" binding:"required"`
 	Price       int64  `json:"price" binding:"required"`
 	ProductLine string `json:"product_line" binding:"required"`
+	Color       string `json:"color" binding:"required"`
 }
 type PriceFilter struct {
 	LowerPrice *int64 `json:"lower_price" form:"lower_price"`
@@ -113,6 +123,7 @@ type TypeFilter struct {
 	Collection  *string `json:"collection" form:"collection"`
 	Type        *string `json:"type" form:"type"`
 	ProductLine *string `json:"product_line" form:"product_line"`
+	Tag         *int    `json:"tag" form:"tag"`
 }
 type SearchFilter struct {
 	Name *string `json:"name" form:"name"`
@@ -200,4 +211,12 @@ type ItemCronUpdate struct {
 type ItemTypeList struct {
 	Query string `json:"query" form:"query"`
 	Field string `json:"field" form:"field" binding:"required"`
+}
+
+type ItemMakeDefault struct {
+	Id string `json:"id" binding:"required"`
+}
+
+type ItemListGroup struct {
+	Id string `json:"id" form:"id" binding:"required"`
 }

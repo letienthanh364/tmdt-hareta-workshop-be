@@ -34,6 +34,17 @@ func (Order) TableName() string {
 	return "order"
 }
 
+type ItemOrder struct {
+	Id       string `json:"id" binding:"required"`
+	Quantity int64  `json:"quantity" binding:"required"`
+}
+type OrderCreateWithoutLogin struct {
+	Item    []ItemOrder `json:"item" binding:"required"`
+	Address string      `json:"address" binding:"required"`
+	Email   string      `json:"email" binding:"required"`
+	Phone   string      `json:"phone" binding:"required"`
+	Name    string      `json:"name" binding:"required"`
+}
 type OrderCreate struct {
 	Id      []string `json:"id" binding:"required"`
 	Address string   `json:"address" binding:"required"`

@@ -10,6 +10,7 @@ const (
 	DbTypeCart
 	DbTypeUserForgotPassword
 	DbTypeOrder
+	DbTypeGroupItem
 )
 const (
 	UserVerification     = "USER_VERIFICATION"
@@ -41,6 +42,10 @@ var (
 	Password = os.Getenv("password")
 )
 
+const (
+	RedisCacheItem      = "REDIS_CACHE_ITEM_"
+	RediscacheItemGroup = "REDIS_CACHE_ITEM_GROUP_"
+)
 const (
 	ExpiryAccessToken  = 60 * 60 * 12 * 365
 	ExpiryRefreshToken = 60 * 30 * 24 * 7

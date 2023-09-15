@@ -1,10 +1,13 @@
-FROM golang:latest
+FROM golang:latest as builder
 
+RUN mkdir /app
+
+ADD . /app/
 WORKDIR /app
-
-COPY . ./
 RUN go mod tidy
 RUN CGO_ENABLED=0 GOOS=linux go build -o app
-EXPOSE 3000
 
+FROM alpine:latest
+WORKDIR /app/
+COPY --from=builder /app .
 CMD ["/app/app"]

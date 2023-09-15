@@ -20,6 +20,7 @@ func RateLimit(sc goservice.ServiceContext) gin.HandlerFunc {
 		//rdc.Del(c.Request.Context(), key)
 		err := rdc.Watch(c.Request.Context(), func(tx *redis.Tx) error {
 			_ = rdc.SetNX(c.Request.Context(), key, 0, time.Minute)
+
 			count, err := rdc.Incr(c.Request.Context(), key).Result()
 			if count > rateLimit {
 				panic(appCommon.ErrInvalidRequest(errors.New("You have requested so many")))

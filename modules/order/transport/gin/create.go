@@ -21,20 +21,22 @@ func Create(sc goservice.ServiceContext) gin.HandlerFunc {
 		if err := c.ShouldBind(&data); err != nil {
 			panic(appCommon.ErrInvalidRequest(err))
 		}
-		user := c.MustGet(appCommon.CurrentUser).(*usermodel.User)
 		db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
-		store := orderstorage.NewSQLStore(db)
-		itemStore := itemstorage.NewSQLStore(db)
-		cartStore := cartstorage.NewSQLStore(db)
-		itemOrderStore := itemorderstorage.NewSQLStore(db)
-		biz := orderbiz.NewCreateBiz(store, cartStore, itemStore, itemOrderStore)
 
 		db = db.Begin()
+		store := orderstorage.NewSQLStore(db)
+		cartStore := cartstorage.NewSQLStore(db)
+		itemStore := itemstorage.NewSQLStore(db)
+		itemOrderStore := itemorderstorage.NewSQLStore(db)
+
+		biz := orderbiz.NewCreateBiz(store, cartStore, itemStore, itemOrderStore)
+		user := c.MustGet(appCommon.CurrentUser).(*usermodel.User)
 		res, err := biz.Create(c.Request.Context(), user, &data)
 		if err != nil {
 			db.Rollback()
 			panic(err)
 		}
+
 		if err := db.Commit().Error; err != nil {
 			panic(appCommon.ErrInternal(err))
 		}

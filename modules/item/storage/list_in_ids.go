@@ -3,12 +3,11 @@ package itemstorage
 import (
 	"context"
 	"hareta/appCommon"
-	cartmodel "hareta/modules/cart/model"
 	itemmodel "hareta/modules/item/model"
 )
 
-func (s *sqlStore) ListInIds(ctx context.Context, ids []int64, moreInfo ...string) ([]itemmodel.Item, error) {
-	db := s.db.Table(cartmodel.Cart{}.TableName())
+func (s *sqlStore) ListInIds(ctx context.Context, ids []int64, conditions map[string]interface{}, moreInfo ...string) ([]itemmodel.Item, error) {
+	db := s.db.Table(itemmodel.Item{}.TableName()).Where("status != ?", itemmodel.StatusDeleted).Where(conditions)
 	for i := range moreInfo {
 		db = db.Preload(moreInfo[i])
 	}
