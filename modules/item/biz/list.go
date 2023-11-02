@@ -36,6 +36,7 @@ func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging, filter *
 
 	var list []itemmodel.SimpleItem
 	if err := biz.cache.Get(ctx, key, &list); err == nil {
+		paging.Total = int64(len(list))
 		return list, nil
 	}
 
