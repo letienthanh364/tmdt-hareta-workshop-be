@@ -40,5 +40,6 @@ func (biz *getOrderBiz) GetOrder(ctx context.Context, user *usermodel.User, filt
 		biz.logger.WithSrc().Errorln(err)
 		return nil, appCommon.ErrCannotGetEntity(ordermodel.EntityName, err)
 	}
+	order.Mask(false)
 	return order, nil
 }
