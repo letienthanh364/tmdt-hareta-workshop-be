@@ -11,6 +11,7 @@ import (
 	groupitemgin "hareta/modules/group_item/transport/gin"
 	itemgin "hareta/modules/item/transport/gin"
 	itemimagegin "hareta/modules/item_image/transport/gin"
+	itemordergin "hareta/modules/item_order/transport/gin"
 	ordergin "hareta/modules/order/transport/gin"
 	passwordrecoverygin "hareta/modules/password_recovery/transport/gin"
 	userstorage "hareta/modules/user/storage"
@@ -103,6 +104,12 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		order.GET("/admin", middleware.RequiredAdminAuth(sc), ordergin.ListAdmin(sc))
 	}
 	r.POST("/order", ordergin.CreateWithoutLogin(sc))
+
+	itemOrder := auth.Group("/item-order")
+	{
+		itemOrder.GET("/", itemordergin.List(sc))
+	}
+	r.GET("/item-order", itemordergin.ListWithoutLogin(sc))
 
 	groupItem := auth.Group("/group-item", middleware.RequiredAdminAuth(sc))
 	{

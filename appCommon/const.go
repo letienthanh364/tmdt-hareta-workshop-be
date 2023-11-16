@@ -11,6 +11,7 @@ const (
 	DbTypeUserForgotPassword
 	DbTypeOrder
 	DbTypeGroupItem
+	DbTypeItemOrder
 )
 const (
 	UserVerification     = "USER_VERIFICATION"

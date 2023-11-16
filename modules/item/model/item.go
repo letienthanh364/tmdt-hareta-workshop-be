@@ -55,11 +55,11 @@ type Item struct {
 	ItemAttr           `json:",inline"`
 	ItemSystem         `json:",inline"`
 	GroupId            int64                     `json:"-" gorm:"column:group_id"`
-	Group              *groupitemmodel.GroupItem `json:"group" gorm:"foreignKey:GroupId"`
+	Group              *groupitemmodel.GroupItem `json:"group,omitempty" gorm:"foreignKey:GroupId"`
 	Description        string                    `json:"description" gorm:"column:description"`
 	AvatarId           int64                     `json:"-" gorm:"column:avatar_id"`
 	Default            bool                      `json:"default" gorm:"column:default"`
-	Avatar             *imagemodel.Image         `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
+	Avatar             *imagemodel.Image         `json:"avatar,omitempty" column:"references:AvatarId;foreignKey:Id"`
 }
 type SimpleItem struct {
 	appCommon.SQLModel `json:",inline"`
@@ -68,7 +68,7 @@ type SimpleItem struct {
 	Default            bool                      `json:"default" gorm:"column:default"`
 	GroupId            int64                     `json:"-" gorm:"column:group_id"`
 	AvatarId           int64                     `json:"-" gorm:"column:avatar_id"`
-	Group              *groupitemmodel.GroupItem `json:"group" gorm:"foreignKey:GroupId"`
+	Group              *groupitemmodel.GroupItem `json:"group,omitempty" gorm:"foreignKey:GroupId"`
 	Avatar             *imagemodel.Image         `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
 }
 

@@ -20,3 +20,11 @@ type ItemOrder struct {
 func (ItemOrder) TableName() string {
 	return "item_order"
 }
+
+func (s *ItemOrder) Mask(isAdmin bool) {
+	s.GenUID(appCommon.DbTypeItemOrder)
+}
+
+type ItemOrderList struct {
+	OrderId string `form:"order_id" json:"order_id" binding:"required"`
+}

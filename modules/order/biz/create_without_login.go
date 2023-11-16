@@ -6,6 +6,7 @@ import (
 	"github.com/leductoan3082004/go-sdk/logger"
 	"hareta/appCommon"
 	itemmodel "hareta/modules/item/model"
+	itemordermodel "hareta/modules/item_order/model"
 	ordermodel "hareta/modules/order/model"
 )
 
@@ -16,18 +17,22 @@ type createWithoutLoginItemStore interface {
 	UpdateWithCondition(ctx context.Context, conditions map[string]interface{}, data map[string]interface{}) error
 	ListInIds(ctx context.Context, ids []int64, conditions map[string]interface{}, moreInfo ...string) ([]itemmodel.Item, error)
 }
-
+type createItemOrderWithoutLoginStore interface {
+	CreateMany(ctx context.Context, data []itemordermodel.ItemOrder) error
+}
 type createWithoutLoginBiz struct {
-	store     createWithoutLoginStore
-	itemStore createWithoutLoginItemStore
-	logger    logger.Logger
+	store          createWithoutLoginStore
+	itemStore      createWithoutLoginItemStore
+	itemOrderStore createItemOrderWithoutLoginStore
+	logger         logger.Logger
 }
 
-func NewCreateWithoutLoginBiz(store createWithoutLoginStore, itemStore createWithoutLoginItemStore) *createWithoutLoginBiz {
+func NewCreateWithoutLoginBiz(store createWithoutLoginStore, itemStore createWithoutLoginItemStore, itemOrderStore createItemOrderWithoutLoginStore) *createWithoutLoginBiz {
 	return &createWithoutLoginBiz{
-		store:     store,
-		itemStore: itemStore,
-		logger:    logger.GetCurrent().GetLogger("CreateOrderWithoutLoginBiz"),
+		store:          store,
+		itemStore:      itemStore,
+		itemOrderStore: itemOrderStore,
+		logger:         logger.GetCurrent().GetLogger("CreateOrderWithoutLoginBiz"),
 	}
 }
 
@@ -60,6 +65,7 @@ func (biz *createWithoutLoginBiz) Create(ctx context.Context, data *ordermodel.O
 		mp[itemIds[i]] = val.Quantity
 	}
 
+	// calculate price
 	var total int64
 	total = 0
 	for i := range items {
@@ -69,6 +75,7 @@ func (biz *createWithoutLoginBiz) Create(ctx context.Context, data *ordermodel.O
 		total += mp[items[i].Id] * (items[i].Price - items[i].Discount)
 	}
 
+	// create order with that price
 	order := &ordermodel.Order{
 		Address: data.Address,
 		Name:    data.Name,
@@ -82,6 +89,21 @@ func (biz *createWithoutLoginBiz) Create(ctx context.Context, data *ordermodel.O
 		return nil, appCommon.ErrCannotCreateEntity(ordermodel.EntityName, err)
 	}
 
+	// create item order
+	itemOrder := make([]itemordermodel.ItemOrder, len(itemIds))
+	for i := range itemOrder {
+		itemOrder[i] = itemordermodel.ItemOrder{
+			ItemId:   itemIds[i],
+			OrderId:  order.Id,
+			Quantity: mp[itemIds[i]],
+		}
+	}
+	if err := biz.itemOrderStore.CreateMany(ctx, itemOrder); err != nil {
+		biz.logger.WithSrc().Errorln(err)
+		return nil, appCommon.ErrCannotCreateEntity(itemordermodel.EntityName, err)
+	}
+
+	// subtract the quantity to each item respectively
 	for i := range items {
 		if err := biz.itemStore.UpdateWithCondition(ctx, map[string]interface{}{
 			"id": items[i].Id,
