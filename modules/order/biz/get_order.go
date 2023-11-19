@@ -28,6 +28,7 @@ func (biz *getOrderBiz) GetOrder(ctx context.Context, user *usermodel.User, filt
 	if err != nil {
 		return nil, appCommon.ErrInvalidRequest(err)
 	}
+
 	userId := int64(0)
 	if user != nil {
 		userId = user.Id

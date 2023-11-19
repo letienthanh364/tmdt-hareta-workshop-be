@@ -105,7 +105,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		order.GET("/:id", ordergin.Find(sc))
 	}
 	r.POST("/order", ordergin.CreateWithoutLogin(sc))
-	r.POST("/order/:id", ordergin.FindWithoutLogin(sc))
+	r.GET("/order/:id", ordergin.FindWithoutLogin(sc))
 
 	itemOrder := auth.Group("/item-order")
 	{
