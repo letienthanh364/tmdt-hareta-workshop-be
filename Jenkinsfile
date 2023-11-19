@@ -6,7 +6,7 @@ pipeline {
             steps {
                 script {
                     // Build the Docker image
-                    sh "docker build -t hareta ."
+                    sh "sudo docker build -t hareta ."
                 }
             }
         }
