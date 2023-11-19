@@ -4,6 +4,7 @@ pipeline {
     stages {
         stage('Build') {
             steps {
+                docker build -t hareta .
                 // Add your build steps here
                 echo 'Building the application...'
             }
