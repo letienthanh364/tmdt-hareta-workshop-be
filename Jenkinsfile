@@ -7,11 +7,20 @@ pipeline {
     }
 
     stages {
+        stage("Removing existing image and running container") {
+            steps {
+                sh 'docker image rm -f ${APP_NAME}:${VERSION}'
+                sh 'docker rm -f ${APP_NAME}'
+            }
+        }
         stage("Building image") {
             steps {
-                withDockerRegistry(credentialsId: 'Dockerhub', url: 'https://index.docker.io/v1/') {
-                    sh 'docker build -t ${APP_NAME}:${VERSION} .' // build docker image
-                }
+                sh 'docker build -t ${APP_NAME}:${VERSION} .' // build docker image
+            }
+        }
+        stage("Run the app container") {
+            steps {
+                sh './deploy/run.sh'
             }
         }
     }
