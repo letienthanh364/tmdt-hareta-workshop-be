@@ -9,7 +9,7 @@ pipeline {
     stages {
         stage("Building image") {
             steps {
-                withDockerRegistry(credentialsId: 'Dockerhub') {
+                withDockerRegistry(credentialsId: 'Dockerhub', url: 'https://index.docker.io/v1/') {
                     sh 'docker build -t ${APP_NAME}:${VERSION} .' // build docker image
                 }
             }
