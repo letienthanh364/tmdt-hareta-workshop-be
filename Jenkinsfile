@@ -8,8 +8,10 @@ pipeline {
 
     stages {
         stage("Building image") {
-            withDockerRegistry(credentialsId: 'Dockerhub') {
-                sh 'docker build -t ${APP_NAME}:${VERSION} .' // build docker image
+            steps {
+                withDockerRegistry(credentialsId: 'Dockerhub') {
+                    sh 'docker build -t ${APP_NAME}:${VERSION} .' // build docker image
+                }
             }
         }
     }
