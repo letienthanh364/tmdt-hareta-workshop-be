@@ -1,12 +1,21 @@
 pipeline {
-    agent {
-        docker { image 'node:20.9.0-alpine3.18' }
+    agent any
+
+    environment {
+        APP_NAME = 'hareta-backend'
+        VERSION = 'latest'
     }
+
     stages {
-        stage('Test') {
-            steps {
-                sh 'node --version'
+        stage("Building image") {
+            withDockerRegistry(credentialsId: 'Dockerhub') {
+                sh 'docker build -t ${APP_NAME}:${VERSION} .' // build docker image
             }
         }
     }
+    // when {
+    //     expression {
+    //         return (env.BRANCH_NAME == 'main')
+    //     }
+    // }
 }
