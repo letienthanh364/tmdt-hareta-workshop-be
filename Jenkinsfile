@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        APP_NAME = 'hareta-backend'
+        APP_NAME = 'hareta'
         VERSION = 'latest'
     }
 
@@ -20,6 +20,7 @@ pipeline {
         }
         stage("Run the app container") {
             steps {
+                sh "chmod +x -R ${env.WORKSPACE}"
                 sh './deploy/run.sh'
             }
         }
