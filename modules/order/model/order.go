@@ -57,7 +57,8 @@ type OrderUpdate struct {
 	Status int    `json:"status"`
 }
 type OrderListAdmin struct {
-	Status *int `form:"status"`
+	Status *int    `form:"status"`
+	Email  *string `form:"email"`
 }
 type OrderFind struct {
 	OrderId string `json:"order_id" binding:"required" form:"order_id"`
