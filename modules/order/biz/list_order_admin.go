@@ -24,6 +24,9 @@ func (biz *listOrderAdminBiz) List(ctx context.Context, paging *appCommon.Paging
 	if conditions.Status != nil {
 		condition["status"] = *conditions.Status
 	}
+	if conditions.Email != nil {
+		condition["email"] = *conditions.Email
+	}
 	orders, err := biz.store.List(ctx, paging, condition)
 	if err != nil {
 		biz.logger.WithSrc().Errorln(err)
