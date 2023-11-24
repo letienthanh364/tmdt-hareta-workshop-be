@@ -102,6 +102,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		order.GET("/", ordergin.List(sc))
 		order.PUT("/", middleware.RequiredAdminAuth(sc), ordergin.Update(sc))
 		order.GET("/admin", middleware.RequiredAdminAuth(sc), ordergin.ListAdmin(sc))
+		order.GET("/admin/:id", middleware.RequiredAdminAuth(sc), ordergin.FindOrderAdmin(sc))
 		order.GET("/:id", ordergin.Find(sc))
 	}
 	r.POST("/order", ordergin.CreateWithoutLogin(sc))

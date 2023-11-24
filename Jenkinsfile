@@ -25,9 +25,9 @@ pipeline {
             }
         }
     }
-    // when {
-    //     expression {
-    //         return (env.BRANCH_NAME == 'main')
-    //     }
-    // }
+    when {
+        expression {
+            return (env.BRANCH_NAME == 'main')
+        }
+    }
 }
