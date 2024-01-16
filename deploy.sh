@@ -1,5 +1,5 @@
 APP_NAME=hareta
-DEPLOY_CONNECT=root@165.232.162.142
+DEPLOY_CONNECT=root@159.223.51.24
 
 docker rm -f ${APP_NAME}
 docker image rm ${APP_NAME}

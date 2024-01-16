@@ -13,14 +13,11 @@ import (
 
 func Find(sc goservice.ServiceContext) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		var data itemmodel.ItemFind
-		if err := c.ShouldBind(&data); err != nil {
-			panic(appCommon.ErrInvalidRequest(err))
-		}
+		id := c.Param("id")
 		db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
 		store := itemstorage.NewSQLStore(db)
 		biz := itembiz.NewFindBiz(store)
-		res, err := biz.Find(c.Request.Context(), &data)
+		res, err := biz.Find(c.Request.Context(), &itemmodel.ItemFind{Id: id})
 		if err != nil {
 			panic(err)
 		}

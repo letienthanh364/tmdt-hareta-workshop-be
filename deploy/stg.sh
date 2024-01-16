@@ -9,7 +9,7 @@ rm -f ${APP_NAME}.tar
 docker run -d --name ${APP_NAME} \
     --network my-net \
     -e REDIS_GO_REDIS_URI="redis://:ngogiahan7203@redis:6379/0" \
-    -e MYSQL_GORM_DB_URI="doadmin:AVNS_CAEgMiVSVV2rJFSQUhZ@tcp(db-mysql-sgp1-78776-do-user-14786687-0.c.db.ondigitalocean.com:25060)/hareta?charset=utf8mb4&parseTime=True&loc=Local" \
+    -e MYSQL_GORM_DB_URI="root:master_root_password@tcp(159.223.51.24:32804)/my_database?charset=utf8mb4&parseTime=True&loc=Local" \
     -e MAIL_USERNAME="leductoan3082004@gmail.com" \
     -e MAIL_PORT="587" \
     -e MAIL_PASSWORD="pyvufdtbjociioiz" \
