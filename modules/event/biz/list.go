@@ -30,7 +30,7 @@ func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging) ([]event
 		}
 	}
 	paging.Fulfill()
-	res, err := biz.store.List(ctx, paging, nil)
+	res, err := biz.store.List(ctx, paging, nil, "Items", "Items.Item")
 	if err != nil {
 		biz.logger.Errorln(err)
 		return nil, appCommon.ErrCannotListEntity(eventmodel.EntityName, err)
@@ -40,6 +40,11 @@ func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging) ([]event
 	}
 	for i := range res {
 		res[i].Mask(false)
+	}
+	for i := range res {
+		for j := range res[i].Items {
+			res[i].Items[j].Item.Mask(false)
+		}
 	}
 	paging.NextCursor = res[len(res)-1].FakeId.String()
 	return res, nil

@@ -127,6 +127,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		event.POST("/", middleware.RequiredAdminAuth(sc), eventgin.Create(sc))
 		event.PUT("/", middleware.RequiredAdminAuth(sc), eventgin.Update(sc))
 		event.GET("/", eventgin.List(sc))
+		event.DELETE("/", middleware.RequiredAdminAuth(sc), eventgin.Delete(sc))
 	}
 
 }
