@@ -125,6 +125,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	event := r.Group("/event")
 	{
 		event.POST("/", eventgin.Create(sc))
+		event.PUT("/", eventgin.Update(sc))
 	}
 
 }

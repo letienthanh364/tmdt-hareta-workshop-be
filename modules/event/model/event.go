@@ -28,3 +28,12 @@ type EventCreate struct {
 	DetailContent  string    `json:"detail_content"`
 	Discount       int64     `json:"discount"`
 }
+
+type EventUpdate struct {
+	Id             string     `json:"id" binding:"required"`
+	DateStart      *time.Time `json:"date_start"`
+	DateEnd        *time.Time `json:"date_end"`
+	OverallContent *string    `json:"overall_content"`
+	DetailContent  *string    `json:"detail_content"`
+	Discount       *int64     `json:"discount"`
+}
