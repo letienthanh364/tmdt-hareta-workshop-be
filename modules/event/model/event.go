@@ -27,6 +27,7 @@ type EventCreate struct {
 	OverallContent string `json:"overall_content"`
 	DetailContent  string `json:"detail_content"`
 	Discount       int64  `json:"discount"`
+	Avatar         string `json:"avatar"`
 }
 
 type EventUpdate struct {
@@ -36,4 +37,5 @@ type EventUpdate struct {
 	OverallContent *string `json:"overall_content"`
 	DetailContent  *string `json:"detail_content"`
 	Discount       *int64  `json:"discount"`
+	Avatar         *string `json:"avatar"`
 }

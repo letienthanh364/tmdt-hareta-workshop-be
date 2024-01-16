@@ -30,6 +30,7 @@ func (biz *createBiz) Create(ctx context.Context, data *eventmodel.EventCreate) 
 		OverallContent: data.OverallContent,
 		DetailContent:  data.DetailContent,
 		Discount:       data.Discount,
+		Avatar:         data.Avatar,
 	}
 
 	if err := biz.store.Create(ctx, event); err != nil {

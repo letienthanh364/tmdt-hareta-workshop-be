@@ -45,7 +45,9 @@ func (biz *updateBiz) Update(ctx context.Context, data *eventmodel.EventUpdate) 
 	if data.Discount != nil {
 		updateData["discount"] = *data.Discount
 	}
-
+	if data.Avatar != nil {
+		updateData["avatar"] = *data.Avatar
+	}
 	conditions := map[string]interface{}{
 		"id": id.GetLocalID(),
 	}
