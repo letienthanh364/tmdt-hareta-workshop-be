@@ -38,5 +38,6 @@ func (biz *createBiz) Create(ctx context.Context, data *eventmodel.EventCreate) 
 		return nil, appCommon.ErrCannotCreateEntity(eventmodel.EntityName, err)
 	}
 
+	event.Mask(false)
 	return event, nil
 }

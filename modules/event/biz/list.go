@@ -23,10 +23,24 @@ func NewListBiz(store listStore) *listBiz {
 }
 
 func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging) ([]eventmodel.Event, error) {
+	if paging == nil {
+		paging = &appCommon.Paging{
+			Page:  1,
+			Limit: 50,
+		}
+	}
+	paging.Fulfill()
 	res, err := biz.store.List(ctx, paging, nil)
 	if err != nil {
 		biz.logger.Errorln(err)
 		return nil, appCommon.ErrCannotListEntity(eventmodel.EntityName, err)
 	}
+	if len(res) == 0 {
+		return []eventmodel.Event{}, nil
+	}
+	for i := range res {
+		res[i].Mask(false)
+	}
+	paging.NextCursor = res[len(res)-1].FakeId.String()
 	return res, nil
 }

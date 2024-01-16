@@ -7,7 +7,7 @@ import (
 )
 
 func (s *sqlStore) List(ctx context.Context, paging *appCommon.Paging, conditions map[string]interface{}, moreInfo ...string) ([]eventmodel.Event, error) {
-	db := s.db.Table(eventmodel.Event{}.TableName()).Where(conditions).Order("id desc")
+	db := s.db.Table(eventmodel.Event{}.TableName()).Where(conditions)
 	if err := db.Count(&paging.Total).Error; err != nil {
 		return nil, appCommon.ErrDB(err)
 	}
@@ -18,7 +18,7 @@ func (s *sqlStore) List(ctx context.Context, paging *appCommon.Paging, condition
 	} else {
 		db = db.Offset((paging.Page - 1) * paging.Limit)
 	}
-	result := make([]eventmodel.Event, 0)
+	var result []eventmodel.Event
 	for i := range moreInfo {
 		db = db.Preload(moreInfo[i])
 	}

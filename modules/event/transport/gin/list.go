@@ -16,6 +16,7 @@ func List(sc goservice.ServiceContext) gin.HandlerFunc {
 		if err := c.ShouldBind(&paging); err != nil {
 			panic(appCommon.ErrInvalidRequest(err))
 		}
+
 		db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
 		store := eventstorage.NewSQLStore(db)
 		biz := eventbiz.NewListBiz(store)

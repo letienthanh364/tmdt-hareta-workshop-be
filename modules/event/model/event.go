@@ -21,6 +21,10 @@ func (Event) TableName() string {
 	return "event"
 }
 
+func (s *Event) Mask(isAdmin bool) {
+	s.GenUID(appCommon.DbTypeEvent)
+}
+
 type EventCreate struct {
 	DateStart      int64  `json:"date_start" binding:"required"`
 	DateEnd        int64  `json:"date_end" binding:"required"`

@@ -12,6 +12,7 @@ const (
 	DbTypeOrder
 	DbTypeGroupItem
 	DbTypeItemOrder
+	DbTypeEvent
 )
 const (
 	UserVerification     = "USER_VERIFICATION"
