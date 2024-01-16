@@ -22,18 +22,18 @@ func (Event) TableName() string {
 }
 
 type EventCreate struct {
-	DateStart      time.Time `json:"date_start" binding:"required"`
-	DateEnd        time.Time `json:"date_end" binding:"required"`
-	OverallContent string    `json:"overall_content"`
-	DetailContent  string    `json:"detail_content"`
-	Discount       int64     `json:"discount"`
+	DateStart      int64  `json:"date_start" binding:"required"`
+	DateEnd        int64  `json:"date_end" binding:"required"`
+	OverallContent string `json:"overall_content"`
+	DetailContent  string `json:"detail_content"`
+	Discount       int64  `json:"discount"`
 }
 
 type EventUpdate struct {
-	Id             string     `json:"id" binding:"required"`
-	DateStart      *time.Time `json:"date_start"`
-	DateEnd        *time.Time `json:"date_end"`
-	OverallContent *string    `json:"overall_content"`
-	DetailContent  *string    `json:"detail_content"`
-	Discount       *int64     `json:"discount"`
+	Id             string  `json:"id" binding:"required"`
+	DateStart      *int64  `json:"date_start"`
+	DateEnd        *int64  `json:"date_end"`
+	OverallContent *string `json:"overall_content"`
+	DetailContent  *string `json:"detail_content"`
+	Discount       *int64  `json:"discount"`
 }
