@@ -7,7 +7,6 @@ import (
 	"hareta/appCommon"
 	"hareta/local_cache"
 	itemmodel "hareta/modules/item/model"
-	"time"
 )
 
 type listStore interface {
@@ -31,14 +30,6 @@ func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging, filter *
 	conditions := make(map[string]interface{})
 	filter.FulFill()
 	paging.Fulfill()
-	key, _ := appCommon.JsonToString(paging, filter)
-	key = appCommon.RedisCacheItem + key
-
-	var list []itemmodel.SimpleItem
-	if err := biz.cache.Get(ctx, key, &list); err == nil {
-		paging.Total = int64(len(list))
-		return list, nil
-	}
 
 	if filter.Type != nil {
 		conditions["type"] = *filter.Type
@@ -75,8 +66,6 @@ func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging, filter *
 	if len(res) > 0 {
 		paging.NextCursor = res[len(res)-1].FakeId.String()
 	}
-
-	biz.cache.SetNX(ctx, key, res, time.Second*30)
 
 	return res, nil
 }
