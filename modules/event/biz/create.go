@@ -5,6 +5,7 @@ import (
 	"github.com/leductoan3082004/go-sdk/logger"
 	"hareta/appCommon"
 	eventmodel "hareta/modules/event/model"
+	"time"
 )
 
 type createStore interface {
@@ -20,12 +21,16 @@ func NewCreateBiz(store createStore) *createBiz {
 }
 
 func (biz *createBiz) Create(ctx context.Context, data *eventmodel.EventCreate) (*eventmodel.Event, error) {
+
+	dateStart := time.Unix(data.DateStart, 0)
+	dateEnd := time.Unix(data.DateEnd, 0)
 	event := &eventmodel.Event{
-		DateStart:      data.DateStart,
-		DateEnd:        data.DateEnd,
+		DateStart:      dateStart,
+		DateEnd:        dateEnd,
 		OverallContent: data.OverallContent,
 		DetailContent:  data.DetailContent,
 		Discount:       data.Discount,
+		Avatar:         data.Avatar,
 	}
 
 	if err := biz.store.Create(ctx, event); err != nil {
@@ -33,5 +38,6 @@ func (biz *createBiz) Create(ctx context.Context, data *eventmodel.EventCreate) 
 		return nil, appCommon.ErrCannotCreateEntity(eventmodel.EntityName, err)
 	}
 
+	event.Mask(false)
 	return event, nil
 }

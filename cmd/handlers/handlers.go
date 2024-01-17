@@ -8,6 +8,7 @@ import (
 	"hareta/middleware"
 	cartgin "hareta/modules/cart/transport/gin"
 	eventgin "hareta/modules/event/transport/gin"
+	eventitemgin "hareta/modules/event_item/transport/gin"
 	groupitemgin "hareta/modules/group_item/transport/gin"
 	itemgin "hareta/modules/item/transport/gin"
 	itemimagegin "hareta/modules/item_image/transport/gin"
@@ -66,7 +67,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 
 	item := r.Group("/item")
 	{
-		item.GET("/", itemgin.Find(sc))
+		item.GET("/:id", itemgin.Find(sc))
 		item.GET("/list", itemgin.List(sc))
 		item.GET("/filter", itemgin.ListType(sc))
 		item.GET("/group", itemgin.ListItemInGroup(sc))
@@ -124,7 +125,16 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 
 	event := r.Group("/event")
 	{
-		event.POST("/", eventgin.Create(sc))
+		event.POST("/", middleware.RequiredAdminAuth(sc), eventgin.Create(sc))
+		event.PUT("/", middleware.RequiredAdminAuth(sc), eventgin.Update(sc))
+		event.GET("/", eventgin.List(sc))
+		event.DELETE("/", middleware.RequiredAdminAuth(sc), eventgin.Delete(sc))
+	}
+
+	eventItem := r.Group("/event-item")
+	{
+		eventItem.POST("/", middleware.RequiredAdminAuth(sc), eventitemgin.Create(sc))
+		eventItem.DELETE("/", middleware.RequiredAdminAuth(sc), eventitemgin.Delete(sc))
 	}
 
 }
