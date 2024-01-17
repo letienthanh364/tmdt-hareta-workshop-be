@@ -18,3 +18,8 @@ type EventItemCreate struct {
 	EventId string `json:"event_id" binding:"required"`
 	ItemId  string `json:"item_id" binding:"required"`
 }
+
+type EventItemDelete struct {
+	EventId string `json:"event_id" binding:"required"`
+	ItemId  string `json:"item_id" binding:"required"`
+}

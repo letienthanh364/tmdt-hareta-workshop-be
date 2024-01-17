@@ -134,6 +134,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	eventItem := r.Group("/event-item")
 	{
 		eventItem.POST("/", middleware.RequiredAdminAuth(sc), eventitemgin.Create(sc))
+		eventItem.DELETE("/", middleware.RequiredAdminAuth(sc), eventitemgin.Delete(sc))
 	}
 
 }
