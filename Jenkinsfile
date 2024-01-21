@@ -17,9 +17,6 @@ pipeline {
                     command:
                     - cat
                     tty: true
-                  - name: jnlp
-                    image: jenkins/jnlp-slave:latest
-                    tty: true
             """
         }
     }
