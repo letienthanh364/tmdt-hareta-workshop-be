@@ -39,7 +39,9 @@ pipeline {
                 }
             }
             steps {
-                sh 'docker ps'
+                container('docker') {
+                    sh 'docker ps'
+                }
             }
         }
     }
