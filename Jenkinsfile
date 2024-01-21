@@ -54,7 +54,7 @@ pipeline {
             }
             steps {
                 container('docker') {
-                    sh 'docker images remove hareta:latest'
+                    sh 'docker images rm hareta:latest'
                     sh 'docker build -t hareta:latest .'
                     sh 'docker tag hareta toan3082004/hareta:latest'
                     sh 'docker push'
