@@ -54,7 +54,6 @@ pipeline {
             }
             steps {
                 container('docker') {
-                    sh 'docker rmi hareta:latest'
                     sh 'docker build -t hareta:latest .'
                     sh 'docker tag hareta toan3082004/hareta:latest'
                     sh 'docker push'
