@@ -32,17 +32,42 @@ pipeline {
     }
 
     stages {
-        stage("Removing existing image and running container") {
+        stage("Docker login") {
             when {
                 expression {
                     return (env.BRANCH_NAME == 'develop')
                 }
             }
-            steps {
-                container('docker') {
-                    sh 'docker ps'
+            
+                }
+                stage("Docker login") {
+                    when {
+                        expression {
+                            return (env.BRANCH_NAME == 'develop')
+                        }
+                    }
+                    steps {
+                        container('docker') {
+                            withCredentials([usernamePassword(credentialsId: 'docker-hub', passwordVariable: 'DOCKER_PASSWORD', usernameVariable: 'DOCKER_USERNAME')]) {
+                                sh 'docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD'
+                            }
+                        }
+                    }
+                }
+                stage("Building and push image to docker hub") {
+                    when {
+                        expression {
+                            return (env.BRANCH_NAME == 'develop')
+                        }
+                    }
+                    steps {
+                        container('docker') {
+                            sh 'docker images remove hareta:latest'
+                            sh 'docker build -t hareta:latest .'
+                            sh 'docker tag hareta toan3082004/hareta:latest'
+                            sh 'docker push'
+                        }
+                    }
                 }
             }
         }
-    }
-}
