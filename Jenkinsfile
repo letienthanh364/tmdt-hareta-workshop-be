@@ -1,9 +1,27 @@
 pipeline {
-    agent any
-
-    environment {
-        APP_NAME = 'hareta'
-        VERSION = 'latest'
+    agent {
+        kubernetes {
+            yaml """
+                apiVersion: v1
+                kind: Pod
+                spec:
+                  serviceAccountName: jenkins
+                  containers:
+                  - name: docker
+                    image: docker:latest
+                    command:
+                    - cat
+                    tty: true
+                  - name: kubectl
+                    image: bitnami/kubectl:latest
+                    command:
+                    - cat
+                    tty: true
+                  - name: jnlp
+                    image: jenkins/jnlp-slave:latest
+                    tty: true
+            """
+        }
     }
 
     stages {
@@ -14,9 +32,8 @@ pipeline {
                 }
             }
             steps {
-                sh 'echo "toanlecute"'
+                sh 'docker ps'
             }
         }
     }
-
 }
