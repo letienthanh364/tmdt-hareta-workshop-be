@@ -56,7 +56,7 @@ pipeline {
                 container('docker') {
                     sh 'docker build -t hareta:latest .'
                     sh 'docker tag hareta toan3082004/hareta:latest'
-                    sh 'docker push'
+                    sh 'docker push toan3082004/hareta:latest'
                 }
             }
         }
