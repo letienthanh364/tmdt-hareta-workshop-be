@@ -68,6 +68,13 @@ pipeline {
             }
             steps {
                 container('kubectl') {
+                    withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG_FILE')]) {
+                        sh 'kubectl config set-context --current --namespace=backend'
+                        sh 'echo "$KUBECONFIG_FILE" > kubeconfig.yaml'
+                        sh 'kubectl config use-context default --kubeconfig=kubeconfig.yaml'
+                    }
+                }
+                container('kubectl') {
                     sh 'kubectl delete deployment/hareta-backend -n backend'
                     sh 'kubectl apply -f deploy/deployment.yaml'
                 }
