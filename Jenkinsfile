@@ -4,29 +4,40 @@ pipeline {
             yaml """
                 apiVersion: v1
                 kind: Pod
+                metadata:
+                    name: jenkins-agent
+                    namespace: jenkins
                 spec:
-                  serviceAccountName: jenkins
-                  containers:
-                  - name: docker
-                    image: docker
-                    volumeMounts:
-                    - name: docker-socket
-                      mountPath: /var/run/docker.sock
-                    command:
-                    - cat
-                    tty: true
-                  - name: kubectl
-                    image: bitnami/kubectl:latest
-                    volumeMounts:
-                    - name: docker-socket
-                      mountPath: /var/run/docker.sock
-                    command:
-                    - cat
-                    tty: true
-                  volumes:
-                  - name: docker-socket
-                    hostPath:
-                      path: /var/run/docker.sock
+                    dnsConfig:
+                        nameservers:
+                            - "8.8.8.8"
+                    serviceAccountName: jenkins
+                    containers:
+                        - name: docker
+                        image: docker:dind
+                        command:
+                            - cat
+                        tty: true
+                        securityContext:
+                            privileged: true
+                        volumeMounts:
+                            - mountPath: /var/run/docker.sock
+                                name: docker-sock
+
+                        - name: kubectl
+                        image: bitnami/kubectl:latest
+                        command:
+                            - cat
+                        tty: true
+                        securityContext:
+                            runAsUser: 1000
+                    imagePullSecrets:
+                        - name: docker
+                    volumes:
+                        - name: docker-sock
+                        hostPath:
+                            path: /var/run/docker.sock
+
             """
         }
     }
