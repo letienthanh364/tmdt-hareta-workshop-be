@@ -60,5 +60,18 @@ pipeline {
                 }
             }
         }
+        stage("Deploy to kubernetes") {
+            when {
+                expression {
+                    return (env.BRANCH_NAME == 'develop')
+                }
+            }
+            steps {
+                container('kubectl') {
+                    sh 'kubectl delete deployment/hareta-backend -n backend'
+                    sh 'kubectl apply -f deploy/deployment.yaml'
+                }
+            }
+        }
     }
 }

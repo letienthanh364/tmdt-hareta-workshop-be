@@ -1,57 +1,29 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-    namespace: backend
-    name: hareta-backend
-    labels:
-      app: app-service
+  namespace: backend
+  name: hareta-backend
+  labels:
+    component: backend
 spec:
-    replicas: 3
-    selector:
-        matchLabels:
-          app: app-service
-    template:
-        metadata:
-            labels:
-                app: app-service
-        spec:
-            restartPolicy: Always
-            containers:
-                - name: hareta-backend
-                  image: toan3082004/hareta:latest
-                  ports:
-                      - containerPort: 3000
-                  imagePullPolicy: Always
-                  env:
-                      - name: MYSQL_GORM_DB_URI
-                        value: "doadmin:AVNS_qDaTZ61ATTo1kWi0L9O@tcp(hareta-do-user-14500431-0.b.db.ondigitalocean.com:25060)/hareta?charset=utf8mb4&parseTime=True&loc=Local"
-                      - name: MAIL_USERNAME
-                        value: "leductoan3082004@gmail.com"
-                      - name: MAIL_PORT
-                        value: "587"
-                      - name: MAIL_PASSWORD
-                        value: "pyvufdtbjociioiz"
-                      - name: MAIL_HOST
-                        value: "smtp.gmail.com"
-                      - name: MAIL_ADDRESS
-                        value: "smtp.gmail.com:587"
-                      - name: JWT_SECRET_KEY
-                        value: "giahanismylover"
-                      - name: AWS_REGION
-                        value: "ap-southeast-1"
-                      - name: AWS_DOMAIN
-                        value: "d2csq352pki9k7.cloudfront.net"
-                      - name: AWS_BUCKET
-                        value: "hareta-bucket"
-                      - name: AWS_API_SECRET
-                        value: "cXM8Le7LGPbNkqCjN3ksPNERc13IoBGUpMyOYYwH"
-                      - name: AWS_API_KEY
-                        value: "AKIA3RAXFZZ4ESEBKTE5"
-                      - name: VIRTUAL_HOST
-                        value: "api.hareta.me"
-                      - name: LETSENCRYPT_HOST
-                        value: "api.hareta.me"
-                      - name: REDIS_GO_REDIS_URI
-                        value: "redis://:ngogiahan7203@redis-service.backend.svc.cluster.local:6379/0"
-            imagePullSecrets:
-                - name: docker
+  replicas: 3
+  selector:
+    matchLabels:
+      component: backend
+  template:
+    metadata:
+      labels:
+        component: backend
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: hareta-backend
+          image: toan3082004/hareta:latest
+          ports:
+            - containerPort: 3000
+          imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: backend-env
+      imagePullSecrets:
+        - name: docker
