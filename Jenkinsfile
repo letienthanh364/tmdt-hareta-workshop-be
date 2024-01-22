@@ -75,7 +75,7 @@ pipeline {
             }
             steps {
                 container('kubectl') {
-                    // sh 'kubectl delete deployment/hareta-backend -n backend'
+                    sh 'kubectl delete deployment/hareta-backend -n backend || true'
                     sh 'kubectl apply -f deploy/deployment.yaml'
                 }
             }
