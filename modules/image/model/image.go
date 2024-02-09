@@ -33,6 +33,10 @@ type ImageList struct {
 	TimeFrom *int64 `form:"time_from"`
 	TimeTo   *int64 `form:"time_to"`
 }
+type ImageFilter struct {
+	TimeFrom time.Time
+	TimeTo   time.Time
+}
 
 func (s *ImageList) FulFill() {
 	if s.TimeTo == nil {

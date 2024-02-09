@@ -5,10 +5,11 @@ import (
 	"github.com/leductoan3082004/go-sdk/logger"
 	"hareta/appCommon"
 	imagemodel "hareta/modules/image/model"
+	"time"
 )
 
 type listStore interface {
-	List(ctx context.Context, paging *appCommon.Paging, conditions map[string]interface{}, moreInfo ...string) ([]imagemodel.Image, error)
+	List(ctx context.Context, paging *appCommon.Paging, filter *imagemodel.ImageFilter, conditions map[string]interface{}, moreInfo ...string) ([]imagemodel.Image, error)
 }
 type listBiz struct {
 	store  listStore
@@ -26,22 +27,19 @@ func (biz *listBiz) ListDataWithCondition(ctx context.Context, filter *imagemode
 	filter.FulFill()
 	paging.Fulfill()
 
-	conditions := map[string]interface{}{}
-	if filter.TimeFrom != nil {
-		conditions["created_at"] = map[string]interface{}{
-			"$gte": *filter.TimeFrom,
-		}
-	}
-	if filter.TimeTo != nil {
-		conditions["created_at"] = map[string]interface{}{
-			"$lte": *filter.TimeTo,
-		}
+	conditions := imagemodel.ImageFilter{
+		TimeFrom: time.Unix(*filter.TimeFrom, 0),
+		TimeTo:   time.Unix(*filter.TimeTo, 0),
 	}
 
-	result, err := biz.store.List(ctx, paging, conditions, moreInfo...)
+	result, err := biz.store.List(ctx, paging, &conditions, nil, moreInfo...)
 	if err != nil {
 		biz.logger.WithSrc().Errorln(err)
 		return []imagemodel.Image{}, appCommon.ErrCannotListEntity(imagemodel.EntityName, err)
+	}
+
+	for i := range result {
+		result[i].Mask(false)
 	}
 	return result, nil
 }

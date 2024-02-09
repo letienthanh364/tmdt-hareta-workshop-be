@@ -6,7 +6,13 @@ import (
 	imagemodel "hareta/modules/image/model"
 )
 
-func (s *sqlStore) List(ctx context.Context, paging *appCommon.Paging, conditions map[string]interface{}, moreInfo ...string) ([]imagemodel.Image, error) {
+func (s *sqlStore) List(
+	ctx context.Context,
+	paging *appCommon.Paging,
+	filter *imagemodel.ImageList,
+	conditions map[string]interface{},
+	moreInfo ...string,
+) ([]imagemodel.Image, error) {
 	db := s.db.Table(imagemodel.Image{}.TableName()).Where(conditions)
 	if err := db.Count(&paging.Total).Error; err != nil {
 		return nil, appCommon.ErrDB(err)
@@ -19,9 +25,13 @@ func (s *sqlStore) List(ctx context.Context, paging *appCommon.Paging, condition
 		db = db.Offset((paging.Page - 1) * paging.Limit)
 	}
 	result := make([]imagemodel.Image, 0)
+
+	db = db.Where("created_at BETWEEN ? AND ?", filter.TimeFrom, filter.TimeTo)
+
 	for i := range moreInfo {
 		db = db.Preload(moreInfo[i])
 	}
+
 	if err := db.
 		Limit(paging.Limit).
 		Find(&result).Error; err != nil {

@@ -39,5 +39,6 @@ func (biz *uploadBiz) UploadImage(ctx context.Context, data []byte, fileName str
 	if err := biz.store.Create(ctx, &createData); err != nil {
 		return nil, appCommon.ErrCannotCreateEntity(imagemodel.EntityName, err)
 	}
+	createData.Mask(false)
 	return &createData, nil
 }
