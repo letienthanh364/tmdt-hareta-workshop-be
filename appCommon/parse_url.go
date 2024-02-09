@@ -9,5 +9,6 @@ func GetPathFromUrl(urlString string) (string, error) {
 	}
 	res := parsedURL.Path
 
+	res = res[1:]
 	return res, nil
 }

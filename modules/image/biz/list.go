@@ -9,7 +9,13 @@ import (
 )
 
 type listStore interface {
-	List(ctx context.Context, paging *appCommon.Paging, filter *imagemodel.ImageFilter, conditions map[string]interface{}, moreInfo ...string) ([]imagemodel.Image, error)
+	List(
+		ctx context.Context,
+		paging *appCommon.Paging,
+		filter *imagemodel.ImageFilter,
+		conditions map[string]interface{},
+		moreInfo ...string,
+	) ([]imagemodel.Image, error)
 }
 type listBiz struct {
 	store  listStore

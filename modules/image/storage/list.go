@@ -9,17 +9,18 @@ import (
 func (s *sqlStore) List(
 	ctx context.Context,
 	paging *appCommon.Paging,
-	filter *imagemodel.ImageList,
+	filter *imagemodel.ImageFilter,
 	conditions map[string]interface{},
 	moreInfo ...string,
 ) ([]imagemodel.Image, error) {
 	db := s.db.Table(imagemodel.Image{}.TableName()).Where(conditions)
+	db = db.Order("id DESC")
 	if err := db.Count(&paging.Total).Error; err != nil {
 		return nil, appCommon.ErrDB(err)
 	}
 	if v := paging.FakeCursor; v != "" {
 		if uid, err := appCommon.FromBase58(v); err == nil {
-			db = db.Where("id > ?", uid.GetLocalID())
+			db = db.Where("id < ?", uid.GetLocalID())
 		}
 	} else {
 		db = db.Offset((paging.Page - 1) * paging.Limit)
