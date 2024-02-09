@@ -10,6 +10,7 @@ import (
 	eventgin "hareta/modules/event/transport/gin"
 	eventitemgin "hareta/modules/event_item/transport/gin"
 	groupitemgin "hareta/modules/group_item/transport/gin"
+	imagegin "hareta/modules/image/transport/gin"
 	itemgin "hareta/modules/item/transport/gin"
 	itemimagegin "hareta/modules/item_image/transport/gin"
 	itemordergin "hareta/modules/item_order/transport/gin"
@@ -79,7 +80,12 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		itemImage.GET("/", itemimagegin.List(sc))
 		itemImage.DELETE("/", middleware.RequiredAuth(sc, store), middleware.RequiredAdminAuth(sc), itemimagegin.Delete(sc))
 		itemImage.PUT("/", middleware.RequiredAuth(sc, store), middleware.RequiredAdminAuth(sc), itemimagegin.Update(sc))
+	}
 
+	image := auth.Group("/image", middleware.RequiredAdminAuth(sc))
+	{
+		image.POST("/", imagegin.UploadByFile(sc))
+		image.GET("/", imagegin.List(sc))
 	}
 
 	cart := auth.Group("/cart")

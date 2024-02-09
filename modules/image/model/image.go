@@ -3,6 +3,7 @@ package imagemodel
 import (
 	"errors"
 	"hareta/appCommon"
+	"time"
 )
 
 const EntityName = "image"
@@ -26,6 +27,22 @@ func (s *Image) Mask(isAdmin bool) {
 
 type ImageDelete struct {
 	Id int64 `json:"id"`
+}
+
+type ImageList struct {
+	TimeFrom *int64 `form:"time_from"`
+	TimeTo   *int64 `form:"time_to"`
+}
+
+func (s *ImageList) FulFill() {
+	if s.TimeTo == nil {
+		s.TimeTo = new(int64)
+		*s.TimeTo = time.Now().Unix()
+	}
+	if s.TimeFrom == nil {
+		s.TimeFrom = new(int64)
+		*s.TimeFrom = 0
+	}
 }
 
 var (
