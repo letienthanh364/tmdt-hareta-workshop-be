@@ -86,6 +86,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	{
 		image.POST("/", imagegin.UploadByFile(sc))
 		image.GET("/", imagegin.List(sc))
+		image.DELETE("/", imagegin.Delete(sc))
 	}
 
 	cart := auth.Group("/cart")

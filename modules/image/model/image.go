@@ -26,7 +26,7 @@ func (s *Image) Mask(isAdmin bool) {
 }
 
 type ImageDelete struct {
-	Id int64 `json:"id"`
+	ImageId string `json:"image_id" binding:"required"`
 }
 
 type ImageList struct {
