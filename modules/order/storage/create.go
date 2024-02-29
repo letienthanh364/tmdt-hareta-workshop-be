@@ -7,7 +7,7 @@ import (
 )
 
 func (s *sqlStore) Create(ctx context.Context, data *ordermodel.Order) error {
-	db := s.db
+	db := s.db.Begin()
 	if err := db.Create(data).Error; err != nil {
 		return appCommon.ErrDB(err)
 	}

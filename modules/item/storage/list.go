@@ -2,56 +2,68 @@ package itemstorage
 
 import (
 	"context"
-	"fmt"
 	"hareta/appCommon"
 	itemmodel "hareta/modules/item/model"
 )
 
-func (s *sqlStore) List(ctx context.Context, paging *appCommon.Paging, searchFilter *itemmodel.SearchFilter, priceFilter *itemmodel.PriceFilter, conditions map[string]interface{}, moreInfo ...string) ([]itemmodel.SimpleItem, error) {
-	db := s.db.Table(itemmodel.Item{}.TableName()).Where(conditions).Where(
-		fmt.Sprintf("%s.status != ?", itemmodel.Item{}.TableName()),
-		itemmodel.StatusDeleted,
-	)
-	db = db.Where(
-		fmt.Sprintf("%s.price >= ? and %s.price <= ?", itemmodel.Item{}.TableName(), itemmodel.Item{}.TableName()),
-		*priceFilter.LowerPrice,
-		*priceFilter.UpperPrice,
-	).Order(fmt.Sprintf("%s.created_at desc", itemmodel.Item{}.TableName()))
+func (s *sqlStore) List(
+	ctx context.Context,
+	filter *itemmodel.ItemList,
+	paging *appCommon.Paging,
+	moreInfo ...string,
+) ([]itemmodel.SimpleItem, error) {
+	db := s.db.Table(itemmodel.Item{}.TableName()).Where("status != ?", itemmodel.StatusDeleted)
 
-	if searchFilter != nil && searchFilter.Name != nil {
-		db = db.Where(
-			fmt.Sprintf("%s.name LIKE ?", itemmodel.Item{}.TableName()),
-			"%"+*searchFilter.Name+"%",
-		)
-	}
-	if priceFilter != nil && priceFilter.Desc != nil {
-		if *priceFilter.Desc {
-			db = db.Order(fmt.Sprintf("%s.price desc", itemmodel.Item{}.TableName()))
-		} else {
-			db = db.Order(fmt.Sprintf("%s.price asc", itemmodel.Item{}.TableName()))
+	if filter != nil {
+		typeList := filter.TypeFilter
+		if typeList.Category != nil {
+			db = db.Where("category = ?", *typeList.Category)
+		}
+		if typeList.Collection != nil {
+			db = db.Where("collection = ?", *typeList.Collection)
+		}
+		if typeList.Type != nil {
+			db = db.Where("type = ?", *typeList.Type)
+		}
+		if typeList.ProductLine != nil {
+			db = db.Where("product_line = ?", *typeList.ProductLine)
+		}
+		if typeList.Tag != nil {
+			db = db.Where("tag = ?", *typeList.Tag)
+		}
+
+		priceList := filter.PriceFilter
+		if priceList.LowerPrice != nil {
+			db = db.Where("price >= ?", *priceList.LowerPrice)
+		}
+		if priceList.UpperPrice != nil {
+			db = db.Where("price <= ?", *priceList.UpperPrice)
+		}
+		if priceList.Desc != nil && *priceList.Desc {
+			db = db.Order("price DESC")
+		}
+
+		searchList := filter.SearchFilter
+		if searchList.Name != nil {
+			db = db.Where("name LIKE ?", "%"+*searchList.Name+"%")
 		}
 	}
-	if err := db.Count(&paging.Total).Error; err != nil {
-		return nil, appCommon.ErrDB(err)
+
+	if paging != nil {
+		db = db.Offset((paging.Page - 1) * paging.Limit).Limit(paging.Limit)
 	}
-	if v := paging.FakeCursor; v != "" {
-		if uid, err := appCommon.FromBase58(v); err == nil {
-			db = db.Where(
-				fmt.Sprintf("%s.id > ?", itemmodel.Item{}.TableName()),
-				uid.GetLocalID(),
-			)
-		}
-	} else {
-		db = db.Offset((paging.Page - 1) * paging.Limit)
-	}
-	result := make([]itemmodel.SimpleItem, 0)
+
 	for i := range moreInfo {
-		db = db.Joins(moreInfo[i])
+		db = db.Preload(moreInfo[i])
 	}
-	if err := db.
-		Limit(paging.Limit).
-		Find(&result).Error; err != nil {
-		return nil, appCommon.ErrDB(err)
+
+	var result []itemmodel.SimpleItem
+	if err := db.Find(&result).Error; err != nil {
+		return []itemmodel.SimpleItem{}, appCommon.ErrDB(err)
+	}
+
+	if result == nil {
+		return []itemmodel.SimpleItem{}, nil
 	}
 	return result, nil
 }
