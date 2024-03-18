@@ -9,19 +9,23 @@ import (
 )
 
 type deleteStore interface {
-	SoftDelete(ctx context.Context, conditions map[string]interface{}) error
+	SoftDeleteById(ctx context.Context, id int64) error
 }
-type cartStore interface {
-	DeleteWithCondition(ctx context.Context, conditions map[string]interface{}) error
+type cartDeleteStore interface {
+	SoftDeleteByItemId(ctx context.Context, itemId int64) error
 }
 type deleteBiz struct {
-	logger logger.Logger
-	store  deleteStore
-	cartStore
+	logger    logger.Logger
+	store     deleteStore
+	cartStore cartDeleteStore
 }
 
-func NewDeleteBiz(store deleteStore, cartStore cartStore) *deleteBiz {
-	return &deleteBiz{store: store, cartStore: cartStore, logger: logger.GetCurrent().GetLogger("CartDeleteBiz")}
+func NewDeleteBiz(store deleteStore, cartStore cartDeleteStore) *deleteBiz {
+	return &deleteBiz{
+		store:     store,
+		logger:    logger.GetCurrent().GetLogger("CartDeleteBiz"),
+		cartStore: cartStore,
+	}
 }
 
 func (biz *deleteBiz) Delete(ctx context.Context, itemDelete *itemmodel.ItemDelete) error {
@@ -29,15 +33,12 @@ func (biz *deleteBiz) Delete(ctx context.Context, itemDelete *itemmodel.ItemDele
 	if err != nil {
 		return appCommon.ErrInvalidRequest(err)
 	}
-	if err := biz.store.SoftDelete(ctx, map[string]interface{}{
-		"id": id.GetLocalID(),
-	}); err != nil {
+	if err := biz.store.SoftDeleteById(ctx, int64(id.GetLocalID())); err != nil {
 		biz.logger.WithSrc().Errorln(err)
 		return appCommon.ErrCannotDeleteEntity(itemmodel.EntityName, err)
 	}
-	if err := biz.cartStore.DeleteWithCondition(ctx, map[string]interface{}{
-		"item_id": id.GetLocalID(),
-	}); err != nil {
+
+	if err := biz.cartStore.SoftDeleteByItemId(ctx, int64(id.GetLocalID())); err != nil {
 		biz.logger.WithSrc().Errorln(err)
 		return appCommon.ErrCannotDeleteEntity(cartmodel.EntityName, err)
 	}

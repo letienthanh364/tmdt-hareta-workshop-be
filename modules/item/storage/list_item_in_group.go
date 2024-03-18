@@ -6,8 +6,16 @@ import (
 	itemmodel "hareta/modules/item/model"
 )
 
-func (s *sqlStore) NormalList(ctx context.Context, paging *appCommon.Paging, conditions map[string]interface{}, moreInfo ...string) ([]itemmodel.SimpleItem, error) {
-	db := s.db.Table(itemmodel.Item{}.TableName()).Where(conditions).Where("status != ?", itemmodel.StatusDeleted)
+func (s *sqlStore) ListItemInGroup(
+	ctx context.Context,
+	paging *appCommon.Paging,
+	groupId int64,
+	moreInfo ...string,
+) ([]itemmodel.SimpleItem, error) {
+	db := s.db.Table(itemmodel.Item{}.TableName()).
+		Where("group_id = ?", groupId).
+		Where("status != ?", itemmodel.StatusDeleted)
+
 	if err := db.Count(&paging.Total).Error; err != nil {
 		return nil, appCommon.ErrDB(err)
 	}

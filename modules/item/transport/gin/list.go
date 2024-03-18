@@ -28,9 +28,9 @@ func List(sc goservice.ServiceContext) gin.HandlerFunc {
 		rdc := sc.MustGet(appCommon.PluginRedis).(*redis.Client)
 
 		cache := rediscache.NewLocalCache(rdc)
-		biz := itembiz.NewListBiz(store, cache)
+		biz := itembiz.NewListDefaultItemBiz(store, cache)
 
-		res, err := biz.List(c.Request.Context(), &paging, &data, rdc)
+		res, err := biz.ListDefaultItem(c.Request.Context(), &paging, &data)
 		if err != nil {
 			panic(err)
 		}
