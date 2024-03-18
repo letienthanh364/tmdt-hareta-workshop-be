@@ -30,7 +30,7 @@ func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging) ([]event
 		}
 	}
 	paging.Fulfill()
-	res, err := biz.store.List(ctx, paging, nil, "Items", "Items.Item")
+	res, err := biz.store.List(ctx, paging, nil, "Items", "Items.Item", "Items.Item.Avatar")
 	if err != nil {
 		biz.logger.Errorln(err)
 		return nil, appCommon.ErrCannotListEntity(eventmodel.EntityName, err)

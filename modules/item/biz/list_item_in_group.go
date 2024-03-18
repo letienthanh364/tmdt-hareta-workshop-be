@@ -6,11 +6,15 @@ import (
 	"hareta/appCommon"
 	localcache "hareta/local_cache"
 	itemmodel "hareta/modules/item/model"
-	"time"
 )
 
 type listGroupStore interface {
-	NormalList(ctx context.Context, paging *appCommon.Paging, conditions map[string]interface{}, moreInfo ...string) ([]itemmodel.SimpleItem, error)
+	ListItemInGroup(
+		ctx context.Context,
+		paging *appCommon.Paging,
+		groupId int64,
+		moreInfo ...string,
+	) ([]itemmodel.SimpleItem, error)
 }
 
 type listGroupBiz struct {
@@ -33,15 +37,7 @@ func (biz *listGroupBiz) ListItemInGroup(ctx context.Context, paging *appCommon.
 		return nil, appCommon.ErrInvalidRequest(err)
 	}
 
-	key, _ := appCommon.JsonToString(paging, id)
-	var list []itemmodel.SimpleItem
-	if err := biz.cache.Get(ctx, key, &list); err == nil {
-		return list, nil
-	}
-
-	res, err := biz.store.NormalList(ctx, paging, map[string]interface{}{
-		"group_id": id.GetLocalID(),
-	}, "Group", "Avatar")
+	res, err := biz.store.ListItemInGroup(ctx, paging, int64(id.GetLocalID()), "Group", "Avatar")
 	if err != nil {
 		biz.logger.WithSrc().Errorln(err)
 		return nil, appCommon.ErrCannotListEntity(itemmodel.EntityName, err)
@@ -57,6 +53,5 @@ func (biz *listGroupBiz) ListItemInGroup(ctx context.Context, paging *appCommon.
 		paging.NextCursor = res[len(res)-1].FakeId.String()
 	}
 
-	biz.cache.SetNX(ctx, key, res, time.Second*30)
 	return res, nil
 }
