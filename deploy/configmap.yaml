@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hareta-backend  # Change this to your desired ConfigMap name
+data:
+  AWS_API_KEY: "AKIA3RAXFZZ4ESEBKTE5"
+  AWS_API_SECRET: "cXM8Le7LGPbNkqCjN3ksPNERc13IoBGUpMyOYYwH"
+  AWS_BUCKET: "hareta-bucket"
+  AWS_DOMAIN: "d2csq352pki9k7.cloudfront.net"
+  AWS_REGION: "ap-southeast-1"
+  GIN_MODE: "release"
+  JWT_SECRET_KEY: "giahanismylover"
+  MAIL_ADDRESS: "smtp.gmail.com:587"
+  MAIL_HOST: "smtp.gmail.com"
+  MAIL_PASSWORD: "pyvufdtbjociioiz"
+  MAIL_PORT: "587"
+  MAIL_USERNAME: "leductoan3082004@gmail.com"
+  MYSQL_GORM_DB_URI: "doadmin:AVNS_PJvegRIurw1AM3JDghs@tcp(hareta-sql-do-user-15850887-0.c.db.ondigitalocean.com:25060)/hareta?charset=utf8mb4&parseTime=True&loc=Local"
+  RABBITMQ_URL: "amqps://piatbmdg:qoKp8pJxnWbCdF_yo2YwdmyLNIedlvJE@armadillo.rmq.cloudamqp.com/piatbmdg"
+  REDIS_GO_REDIS_URI: "redis://:ngogiahan7203@redis:6379/0"

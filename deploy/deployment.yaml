@@ -1,19 +1,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  namespace: backend
   name: hareta-backend
   labels:
-    component: backend
+    app: hareta-backend
+    version: v1
 spec:
   replicas: 3
   selector:
     matchLabels:
-      component: backend
+      app: hareta-backend
+      version: v1
   template:
     metadata:
       labels:
-        component: backend
+        app: hareta-backend
+        version: v1
     spec:
       restartPolicy: Always
       containers:
@@ -24,6 +26,21 @@ spec:
           imagePullPolicy: Always
           envFrom:
             - configMapRef:
-                name: backend-env
+                name: hareta-backend
       imagePullSecrets:
         - name: docker
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hareta
+spec:
+  selector:
+    app: hareta-backend
+  ports:
+    - name: hareta
+      protocol: TCP
+      port: 3000
+      targetPort: 3000
+
+---
