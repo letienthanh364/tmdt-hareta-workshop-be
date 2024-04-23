@@ -21,7 +21,7 @@ type Order struct {
 	Name    string          `json:"name" gorm:"column:name"`
 	Email   string          `json:"email" gorm:"column:email"`
 	Phone   string          `json:"phone" gorm:"column:phone"`
-	UserId  int64           `json:"-" gorm:"column:user_id"`
+	UserId  int64           `json:"-" gorm:"column:user_id;uniqueIndex"`
 	Total   int64           `json:"total" gorm:"column:total"`
 	User    *usermodel.User `json:"-" gorm:"references:UserId;foreignKey:Id"`
 }

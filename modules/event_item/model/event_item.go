@@ -5,9 +5,9 @@ import itemmodel "hareta/modules/item/model"
 const EntityName = "EventItem"
 
 type EventItem struct {
-	EventId int64           `json:"-" gorm:"column:event_id"`
-	ItemId  int64           `json:"-" gorm:"column:item_id"`
-	Item    *itemmodel.Item `json:"item" gorm:"references:ItemId;foreignKey:Id"`
+	EventId int64           `json:"-" gorm:"column:event_id;primaryKey"`
+	ItemId  int64           `json:"-" gorm:"column:item_id;primaryKey"`
+	Item    *itemmodel.Item `json:"item" gorm:"foreignKey:ItemId;references:Id"`
 }
 
 func (EventItem) TableName() string {

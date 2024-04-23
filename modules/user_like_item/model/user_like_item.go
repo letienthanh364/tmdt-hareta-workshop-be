@@ -8,8 +8,8 @@ import (
 const EntityName = "UserLikeItem"
 
 type UserLikeItem struct {
-	UserId  int64 `json:"-" gorm:"column:user_id"`
-	GroupId int64 `json:"-" gorm:"column:group_id"`
+	UserId  int64 `json:"-" gorm:"column:user_id;primaryKey"`
+	GroupId int64 `json:"-" gorm:"column:group_id;primaryKey"`
 }
 
 func (UserLikeItem) TableName() string {
