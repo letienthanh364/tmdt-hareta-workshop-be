@@ -39,7 +39,7 @@ func NewBlogListUseCase(repo blogListRepo) blogListUseCase {
 
 func (biz *blogListUsecase) List(ctx context.Context, paging *appCommon.Paging, filter *BlogListDTO) ([]blogmodel.Blog, error) {
 	paging.Fulfill()
-	result, err := biz.repo.List(ctx, paging, filter, nil)
+	result, err := biz.repo.List(ctx, paging, filter, nil, "Tags")
 	if err != nil {
 		biz.logger.WithSrc().Errorln(err)
 		return []blogmodel.Blog{}, appCommon.ErrCannotListEntity(blogmodel.EntityName, err)
