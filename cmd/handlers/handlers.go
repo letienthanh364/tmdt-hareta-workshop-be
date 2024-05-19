@@ -177,6 +177,12 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 				middleware.RequiredAdminAuth(sc),
 				blogtaggin.Create(sc),
 			)
+			tag.DELETE(
+				"/",
+				middleware.RequiredAuth(sc, store),
+				middleware.RequiredAdminAuth(sc),
+				blogtaggin.Delete(sc),
+			)
 		}
 	}
 }
