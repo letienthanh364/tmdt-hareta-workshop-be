@@ -7,7 +7,11 @@ import (
 	blogmodel "hareta/modules/blog/model"
 )
 
-func (s *sqlStore) FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*blogmodel.Blog, error) {
+func (s *sqlStore) FindDataWithCondition(
+	ctx context.Context,
+	condition map[string]interface{},
+	moreInfo ...string,
+) (*blogmodel.Blog, error) {
 	db := s.db.Table(blogmodel.Blog{}.TableName()).Where(condition)
 	for i := range moreInfo {
 		db = db.Preload(moreInfo[i])

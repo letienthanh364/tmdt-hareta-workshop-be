@@ -154,5 +154,12 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 			bloggin.Create(sc),
 		)
 		blog.GET("/:id", bloggin.Find(sc))
+		blog.GET("/", bloggin.List(sc))
+		blog.PUT(
+			"/",
+			middleware.RequiredAuth(sc, store),
+			middleware.RequiredAdminAuth(sc),
+			bloggin.Update(sc),
+		)
 	}
 }
