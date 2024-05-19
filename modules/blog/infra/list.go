@@ -22,7 +22,7 @@ func (s *sqlStore) List(
 		}
 	}
 
-	if ids != nil && len(ids) > 0 {
+	if ids != nil {
 		db = db.Where("id IN (?)", ids)
 	}
 

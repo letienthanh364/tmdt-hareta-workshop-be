@@ -5,6 +5,7 @@ import (
 	goservice "github.com/leductoan3082004/go-sdk"
 	"gorm.io/gorm"
 	"hareta/appCommon"
+	blogtaginfra "hareta/modules/blog-tag/infra"
 	blogstorage "hareta/modules/blog/infra"
 	blogusecase "hareta/modules/blog/usecase"
 	"net/http"
@@ -23,7 +24,8 @@ func List(sc goservice.ServiceContext) gin.HandlerFunc {
 
 		db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
 		store := blogstorage.NewSQLStore(db)
-		biz := blogusecase.NewBlogListUseCase(store)
+		blogTagRepo := blogtaginfra.NewSQLStore(db)
+		biz := blogusecase.NewBlogListUseCase(store, blogTagRepo)
 		res, err := biz.List(c.Request.Context(), &paging, &data)
 		if err != nil {
 			panic(err)
