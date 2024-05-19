@@ -17,19 +17,19 @@ jobs:
       - name: Check out the repo
         uses: actions/checkout@v2
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v2
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-
-      - name: Build Docker
-        run: |
-          docker build -t toan3082004/hareta:latest .
-
-      - name: Upload to Registry
-        run: |
-          docker push toan3082004/hareta:latest
+#      - name: Log in to Docker Hub
+#        uses: docker/login-action@v2
+#        with:
+#          username: ${{ secrets.DOCKER_USERNAME }}
+#          password: ${{ secrets.DOCKER_PASSWORD }}
+#
+#      - name: Build Docker
+#        run: |
+#          docker build -t toan3082004/hareta:latest .
+#
+#      - name: Upload to Registry
+#        run: |
+#          docker push toan3082004/hareta:latest
 
       - name: Set up kubectl
         uses: azure/setup-kubectl@v3
@@ -40,7 +40,7 @@ jobs:
         run: |
           mkdir -p $HOME/.kube/
           touch $HOME/.kube/config
-          echo "${{ secrets.KUBECONFIG }}" > $HOME/.kube/config
+          echo ${{ secrets.KUBECONFIG }} > $HOME/.kube/config
 
       - name: Deploy to Kubernetes
         run: |
