@@ -5,6 +5,7 @@ import (
 	"github.com/leductoan3082004/go-sdk/plugin/storage/sdkgorm"
 	"gorm.io/gorm"
 	"hareta/appCommon"
+	blogtagmodel "hareta/modules/blog-tag/model"
 	blogmodel "hareta/modules/blog/model"
 	cartmodel "hareta/modules/cart/model"
 	eventmodel "hareta/modules/event/model"
@@ -44,6 +45,7 @@ func main() {
 		&eventitemmodel.EventItem{},
 		&itemordermodel.ItemOrder{},
 		&blogmodel.Blog{},
+		&blogtagmodel.BlogTag{},
 	); err != nil {
 		panic(err)
 	}

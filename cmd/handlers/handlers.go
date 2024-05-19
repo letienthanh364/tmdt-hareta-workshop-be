@@ -6,6 +6,7 @@ import (
 	"gorm.io/gorm"
 	"hareta/appCommon"
 	"hareta/middleware"
+	blogtaggin "hareta/modules/blog-tag/transport/gin"
 	bloggin "hareta/modules/blog/transport/gin"
 	cartgin "hareta/modules/cart/transport/gin"
 	eventgin "hareta/modules/event/transport/gin"
@@ -167,5 +168,15 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 			middleware.RequiredAdminAuth(sc),
 			bloggin.Delete(sc),
 		)
+
+		tag := blog.Group("/tag")
+		{
+			tag.POST(
+				"/",
+				middleware.RequiredAuth(sc, store),
+				middleware.RequiredAdminAuth(sc),
+				blogtaggin.Create(sc),
+			)
+		}
 	}
 }
