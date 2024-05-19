@@ -58,6 +58,7 @@ var rootCmd = &cobra.Command{
 		if err := service.Start(); err != nil {
 			serviceLogger.Fatalln(err)
 		}
+
 	},
 }
 

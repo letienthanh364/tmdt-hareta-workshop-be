@@ -10,9 +10,9 @@ type ItemImage struct {
 	appCommon.SQLModel
 	ItemId  int64             `json:"-" gorm:"column:item_id"`
 	ImageId int64             `json:"-" gorm:"column:image_id"`
-	Color   string            `json:"color" gorm:"column:color"`
-	Item    *itemmodel.Item   `json:"-" gorm:"references:ItemId;foreignKey:Id"`
-	Image   *imagemodel.Image `json:"image" gorm:"references:ImageId;foreignKey:Id"`
+	Color   string            `json:"color" gorm:"column:color;type:varchar(30)"`
+	Item    *itemmodel.Item   `json:"-" gorm:"foreignKey:ItemId;references:Id"`
+	Image   *imagemodel.Image `json:"image" gorm:"foreignKey:ImageId;references:Id"`
 }
 
 type ItemCreate struct {

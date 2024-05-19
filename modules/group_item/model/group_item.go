@@ -8,7 +8,7 @@ const EntityName = "GroupItem"
 
 type GroupItem struct {
 	appCommon.SQLModel
-	Name string `json:"name" gorm:"column:name"`
+	Name string `json:"name" gorm:"column:name;type:varchar(100)"`
 }
 
 func (GroupItem) TableName() string {

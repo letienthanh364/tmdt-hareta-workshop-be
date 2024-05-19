@@ -10,12 +10,12 @@ const EntityName = "image"
 
 type Image struct {
 	appCommon.SQLModel `json:",inline"`
-	URL                string `json:"url" binding:"required" gorm:"column:url"`
-	FileName           string `json:"file_name" gorm:"column:file_name"`
+	URL                string `json:"url" binding:"required" gorm:"column:url;type:varchar(200)"`
+	FileName           string `json:"file_name" gorm:"column:file_name;type:varchar(200)"`
 	Width              int    `json:"width" gorm:"column:width"`
 	Height             int    `json:"height" gorm:"column:height"`
-	CloudName          string `json:"cloud_name" gorm:"column:cloud_name"`
-	Extension          string `json:"extension" gorm:"column:extension"`
+	CloudName          string `json:"cloud_name" gorm:"column:cloud_name;type:varchar(100)"`
+	Extension          string `json:"extension" gorm:"column:extension;type:varchar(100)"`
 }
 
 func (Image) TableName() string {

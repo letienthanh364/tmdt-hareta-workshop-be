@@ -16,10 +16,10 @@ const (
 type Cart struct {
 	appCommon.SQLModel `json:",inline"`
 	UserId             int64           `json:"-" gorm:"column:user_id"`
-	ItemId          int64           `json:"-" gorm:"column:item_id"`
-	Quantity        int64           `json:"quantity" gorm:"column:quantity"`
-	User            *usermodel.User `json:"-" gorm:"references:UserId;foreignKey:Id;"`
-	Item            *itemmodel.Item `json:"item" gorm:"references:ItemId;foreignKey:Id;"`
+	ItemId             int64           `json:"-" gorm:"column:item_id"`
+	Quantity           int64           `json:"quantity" gorm:"column:quantity"`
+	User               *usermodel.User `json:"-" gorm:"foreignKey:UserId;references:Id;"`
+	Item               *itemmodel.Item `json:"item" gorm:"foreignKey:ItemId;references:Id;"`
 }
 
 type CartCreate struct {

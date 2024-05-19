@@ -6,6 +6,7 @@ import (
 	"gorm.io/gorm"
 	"hareta/appCommon"
 	"hareta/middleware"
+	bloggin "hareta/modules/blog/transport/gin"
 	cartgin "hareta/modules/cart/transport/gin"
 	eventgin "hareta/modules/event/transport/gin"
 	eventitemgin "hareta/modules/event_item/transport/gin"
@@ -144,4 +145,14 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		eventItem.DELETE("/", middleware.RequiredAdminAuth(sc), eventitemgin.Delete(sc))
 	}
 
+	blog := r.Group("/blog")
+	{
+		blog.POST(
+			"/",
+			middleware.RequiredAuth(sc, store),
+			middleware.RequiredAdminAuth(sc),
+			bloggin.Create(sc),
+		)
+		blog.GET("/:id", bloggin.Find(sc))
+	}
 }

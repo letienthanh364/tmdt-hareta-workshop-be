@@ -9,8 +9,8 @@ const EntityName = "PasswordRecovery"
 
 type PasswordRecovery struct {
 	appCommon.SQLModel
-	Email string `json:"email" gorm:"column:email"`
-	Slug  string `json:"slug" gorm:"column:slug"`
+	Email string `json:"email" gorm:"column:email;type:varchar(100)"`
+	Slug  string `json:"slug" gorm:"column:slug;type:varchar(100)"`
 }
 
 func (PasswordRecovery) TableName() string {
