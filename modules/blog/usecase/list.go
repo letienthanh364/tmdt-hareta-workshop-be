@@ -38,6 +38,7 @@ func NewBlogListUseCase(repo blogListRepo) blogListUseCase {
 }
 
 func (biz *blogListUsecase) List(ctx context.Context, paging *appCommon.Paging, filter *BlogListDTO) ([]blogmodel.Blog, error) {
+	paging.Fulfill()
 	result, err := biz.repo.List(ctx, paging, filter, nil)
 	if err != nil {
 		biz.logger.WithSrc().Errorln(err)

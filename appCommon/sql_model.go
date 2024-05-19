@@ -6,7 +6,7 @@ import (
 
 type SQLModelNew struct {
 	Id        int64      `json:"-" gorm:"column:id;primaryKey"`
-	FakeId    string     `json:"fake_id" gorm:"type:varchar(255);column:fake_id;unique;not null;"`
+	FakeId    string     `json:"id" gorm:"type:varchar(255);column:fake_id;unique;not null;"`
 	Status    int        `json:"status" gorm:"column:status;default:0;"`
 	CreatedAt *time.Time `json:"created_at,omitempty" gorm:"column:created_at;autoCreateTime;"`
 	UpdatedAt *time.Time `json:"updated_at,omitempty" gorm:"column:updated_at;autoUpdateTime"`
