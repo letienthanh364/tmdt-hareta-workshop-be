@@ -2,7 +2,6 @@ package blogusecase
 
 import (
 	"context"
-	"fmt"
 	"github.com/leductoan3082004/go-sdk/logger"
 	"hareta/appCommon"
 	blogtagmodel "hareta/modules/blog-tag/model"
@@ -56,7 +55,6 @@ func (biz *blogListUsecase) List(ctx context.Context, paging *appCommon.Paging, 
 			biz.logger.WithSrc().Errorln(err)
 			return []blogmodel.Blog{}, appCommon.ErrCannotListEntity(blogtagmodel.EntityName, err)
 		}
-		fmt.Println(res)
 		ids = res
 	} else {
 		ids = nil

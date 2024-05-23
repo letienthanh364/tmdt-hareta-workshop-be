@@ -35,7 +35,7 @@ func (biz *blogFindUsecase) Find(ctx context.Context, data *BlogFindDTO) (*blogm
 	condition := map[string]interface{}{
 		"fake_id": data.Id,
 	}
-	res, err := biz.repo.FindDataWithCondition(ctx, condition)
+	res, err := biz.repo.FindDataWithCondition(ctx, condition, "Tags")
 	if err != nil {
 		if err == appCommon.RecordNotFound {
 			return nil, appCommon.ErrEntityNotFound(blogmodel.EntityName, err)

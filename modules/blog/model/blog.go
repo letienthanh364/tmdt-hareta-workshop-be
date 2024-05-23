@@ -14,7 +14,7 @@ type Blog struct {
 	Content               string                 `json:"content" gorm:"type:text;column:content"`
 	Avatar                string                 `json:"avatar" gorm:"type:varchar(255);column:avatar"`
 	Title                 string                 `json:"title" gorm:"type:varchar(255);column:title"`
-	Tags                  []blogtagmodel.BlogTag `json:"tags" gorm:"foreignKey:BlogId;references:Id"`
+	Tags                  []blogtagmodel.BlogTag `json:"tags" gorm:"foreignKey:BlogId;references:Id;OnDelete:CASCADE"`
 }
 
 func (u *Blog) BeforeCreate(tx *gorm.DB) (err error) {
