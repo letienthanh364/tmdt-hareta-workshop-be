@@ -13,8 +13,8 @@ func (s *sqlStore) List(
 	filter *blogusecase.BlogListDTO,
 	ids []int64,
 	moreInfo ...string,
-) ([]blogmodel.Blog, error) {
-	db := s.db.Table(blogmodel.Blog{}.TableName())
+) ([]blogmodel.SimpleBlog, error) {
+	db := s.db.Table(blogmodel.SimpleBlog{}.TableName())
 
 	if filter != nil {
 		if v := filter.Title; v != nil && *v != "" {
@@ -34,7 +34,7 @@ func (s *sqlStore) List(
 	} else {
 		db = db.Offset((paging.Page - 1) * paging.Limit)
 	}
-	result := make([]blogmodel.Blog, 0)
+	result := make([]blogmodel.SimpleBlog, 0)
 	for i := range moreInfo {
 		db = db.Preload(moreInfo[i])
 	}

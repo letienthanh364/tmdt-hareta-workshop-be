@@ -14,7 +14,15 @@ type Blog struct {
 	Content               string                 `json:"content" gorm:"type:text;column:content"`
 	Avatar                string                 `json:"avatar" gorm:"type:varchar(255);column:avatar"`
 	Title                 string                 `json:"title" gorm:"type:varchar(255);column:title"`
+	Overall               string                 `json:"overall" gorm:"type:text;column:overall"`
 	Tags                  []blogtagmodel.BlogTag `json:"tags" gorm:"foreignKey:BlogId;references:Id;OnDelete:CASCADE"`
+}
+
+type SimpleBlog struct {
+	appCommon.SQLModelNew `json:",inline"`
+	Avatar                string `json:"avatar" gorm:"column:avatar"`
+	Title                 string `json:"title" gorm:"column:title"`
+	Overall               string `json:"overall" gorm:"column:overall"`
 }
 
 func (u *Blog) BeforeCreate(tx *gorm.DB) (err error) {
@@ -29,3 +37,4 @@ func (u *Blog) BeforeCreate(tx *gorm.DB) (err error) {
 func (Blog) TableName() string {
 	return "blog"
 }
+func (SimpleBlog) TableName() string { return "blog" }

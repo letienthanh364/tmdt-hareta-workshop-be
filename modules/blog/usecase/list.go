@@ -20,7 +20,7 @@ type blogListRepo interface {
 		filter *BlogListDTO,
 		ids []int64,
 		moreInfo ...string,
-	) ([]blogmodel.Blog, error)
+	) ([]blogmodel.SimpleBlog, error)
 }
 
 type blogTagListRepo interface {
@@ -28,7 +28,7 @@ type blogTagListRepo interface {
 }
 
 type blogListUseCase interface {
-	List(ctx context.Context, paging *appCommon.Paging, filter *BlogListDTO) ([]blogmodel.Blog, error)
+	List(ctx context.Context, paging *appCommon.Paging, filter *BlogListDTO) ([]blogmodel.SimpleBlog, error)
 }
 
 type blogListUsecase struct {
@@ -45,7 +45,7 @@ func NewBlogListUseCase(repo blogListRepo, blogTagRepo blogTagListRepo) blogList
 	}
 }
 
-func (biz *blogListUsecase) List(ctx context.Context, paging *appCommon.Paging, filter *BlogListDTO) ([]blogmodel.Blog, error) {
+func (biz *blogListUsecase) List(ctx context.Context, paging *appCommon.Paging, filter *BlogListDTO) ([]blogmodel.SimpleBlog, error) {
 	paging.Fulfill()
 	var ids []int64
 
@@ -53,17 +53,17 @@ func (biz *blogListUsecase) List(ctx context.Context, paging *appCommon.Paging, 
 		res, err := biz.blogTagRepo.GetBlogIds(ctx, *filter.Tag)
 		if err != nil {
 			biz.logger.WithSrc().Errorln(err)
-			return []blogmodel.Blog{}, appCommon.ErrCannotListEntity(blogtagmodel.EntityName, err)
+			return []blogmodel.SimpleBlog{}, appCommon.ErrCannotListEntity(blogtagmodel.EntityName, err)
 		}
 		ids = res
 	} else {
 		ids = nil
 	}
 
-	result, err := biz.repo.List(ctx, paging, filter, ids, "Tags")
+	result, err := biz.repo.List(ctx, paging, filter, ids)
 	if err != nil {
 		biz.logger.WithSrc().Errorln(err)
-		return []blogmodel.Blog{}, appCommon.ErrCannotListEntity(blogmodel.EntityName, err)
+		return []blogmodel.SimpleBlog{}, appCommon.ErrCannotListEntity(blogmodel.EntityName, err)
 	}
 	if result != nil && len(result) > 0 {
 		paging.NextCursor = result[len(result)-1].FakeId

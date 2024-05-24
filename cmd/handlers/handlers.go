@@ -71,7 +71,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	item := r.Group("/item")
 	{
 		item.GET("/:id", itemgin.Find(sc))
-		item.GET("/list", itemgin.List(sc))
+		item.GET("/", itemgin.List(sc))
 		item.GET("/filter", itemgin.ListType(sc))
 		item.GET("/group", itemgin.ListItemInGroup(sc))
 	}

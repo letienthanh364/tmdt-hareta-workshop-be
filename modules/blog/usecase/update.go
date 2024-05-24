@@ -12,6 +12,7 @@ type BlogUpdateDTO struct {
 	Title   *string `json:"title"`
 	Content *string `json:"content"`
 	Avatar  *string `json:"avatar"`
+	Overall *string `json:"overall"`
 }
 
 type IBlogUpdateRepo interface {
@@ -57,6 +58,10 @@ func (biz *blogUpdateUseCase) Update(ctx context.Context, dto *BlogUpdateDTO) er
 	if dto.Avatar != nil {
 		blog.Avatar = *dto.Avatar
 	}
+	if dto.Overall != nil {
+		blog.Overall = *dto.Overall
+	}
+
 	if err := biz.repo.Save(ctx, blog); err != nil {
 		biz.logger.WithSrc().Errorln(err)
 		return appCommon.ErrCannotUpdateEntity(blogmodel.EntityName, err)

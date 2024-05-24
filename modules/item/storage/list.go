@@ -12,8 +12,8 @@ func (s *sqlStore) List(
 	paging *appCommon.Paging,
 	moreInfo ...string,
 ) ([]itemmodel.SimpleItem, error) {
-	db := s.db.Table(itemmodel.Item{}.TableName()).Where("status != ?", itemmodel.StatusDeleted)
-
+	db := s.db.Table(itemmodel.Item{}.TableName()).Where("status != ?", itemmodel.StatusDeleted).
+		Where("`default` = ?", 1)
 	if filter != nil {
 		typeList := filter.TypeFilter
 		if typeList.Category != nil {
