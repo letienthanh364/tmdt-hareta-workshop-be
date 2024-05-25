@@ -48,8 +48,11 @@ func (s *sqlStore) List(
 			db = db.Where("name LIKE ?", "%"+*searchList.Name+"%")
 		}
 	}
-
 	if paging != nil {
+		if err := db.Count(&paging.Total).Error; err != nil {
+			return []itemmodel.SimpleItem{}, appCommon.ErrDB(err)
+		}
+
 		db = db.Offset((paging.Page - 1) * paging.Limit).Limit(paging.Limit)
 	}
 

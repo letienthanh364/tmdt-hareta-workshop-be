@@ -11,6 +11,7 @@ type BlogCreateDTO struct {
 	Title   string `json:"title"`
 	Content string `json:"content"`
 	Avatar  string `json:"avatar"`
+	Overall string `json:"overall"`
 }
 
 type IBlogCreateRepo interface {
@@ -37,6 +38,7 @@ func (biz *blogCreateUsecase) Create(ctx context.Context, data *BlogCreateDTO) (
 		Title:   data.Title,
 		Content: data.Content,
 		Avatar:  data.Avatar,
+		Overall: data.Overall,
 	}
 
 	if err := biz.repo.Create(ctx, createData); err != nil {
