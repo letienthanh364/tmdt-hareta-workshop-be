@@ -60,7 +60,7 @@ func (biz *blogListUsecase) List(ctx context.Context, paging *appCommon.Paging, 
 		ids = nil
 	}
 
-	result, err := biz.repo.List(ctx, paging, filter, ids)
+	result, err := biz.repo.List(ctx, paging, filter, ids, "Tags")
 	if err != nil {
 		biz.logger.WithSrc().Errorln(err)
 		return []blogmodel.SimpleBlog{}, appCommon.ErrCannotListEntity(blogmodel.EntityName, err)

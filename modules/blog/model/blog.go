@@ -20,9 +20,10 @@ type Blog struct {
 
 type SimpleBlog struct {
 	appCommon.SQLModelNew `json:",inline"`
-	Avatar                string `json:"avatar" gorm:"column:avatar"`
-	Title                 string `json:"title" gorm:"column:title"`
-	Overall               string `json:"overall" gorm:"column:overall"`
+	Avatar                string                 `json:"avatar" gorm:"column:avatar"`
+	Title                 string                 `json:"title" gorm:"column:title"`
+	Overall               string                 `json:"overall" gorm:"column:overall"`
+	Tags                  []blogtagmodel.BlogTag `json:"tags" gorm:"foreignKey:BlogId;references:Id;OnDelete:CASCADE"`
 }
 
 func (u *Blog) BeforeCreate(tx *gorm.DB) (err error) {
