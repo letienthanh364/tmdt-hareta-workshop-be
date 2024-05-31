@@ -5,10 +5,11 @@ import (
 	"fmt"
 	"hareta/appCommon"
 	eventmodel "hareta/modules/event/model"
+	"time"
 )
 
 func (s *sqlStore) List(ctx context.Context, paging *appCommon.Paging, conditions map[string]interface{}, moreInfo ...string) ([]eventmodel.Event, error) {
-	db := s.db.Table(eventmodel.Event{}.TableName()).Where(conditions)
+	db := s.db.Table(eventmodel.Event{}.TableName()).Where(conditions).Where("? BETWEEN date_start AND date_end", time.Now())
 	if err := db.Count(&paging.Total).Error; err != nil {
 		return nil, appCommon.ErrDB(err)
 	}
