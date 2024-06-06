@@ -29,7 +29,7 @@ func (biz *findEventBiz) FindDataWithCondition(ctx context.Context, id string) (
 	data, err := biz.store.FindDataWithCondition(
 		ctx,
 		map[string]interface{}{"id": realId.GetLocalID()},
-		"Items",
+		"Items", "Items.Item",
 	)
 	if err != nil {
 		if err == appCommon.RecordNotFound {
