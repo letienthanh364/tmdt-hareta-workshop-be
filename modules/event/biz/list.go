@@ -2,13 +2,21 @@ package eventbiz
 
 import (
 	"context"
+	"fmt"
 	"github.com/leductoan3082004/go-sdk/logger"
 	"hareta/appCommon"
 	eventmodel "hareta/modules/event/model"
+	usermodel "hareta/modules/user/model"
 )
 
 type listStore interface {
-	List(ctx context.Context, paging *appCommon.Paging, conditions map[string]interface{}, moreInfo ...string) ([]eventmodel.Event, error)
+	List(
+		ctx context.Context,
+		paging *appCommon.Paging,
+		conditions map[string]interface{},
+		isAdmin bool,
+		moreInfo ...string,
+	) ([]eventmodel.Event, error)
 }
 type listBiz struct {
 	store  listStore
@@ -22,15 +30,26 @@ func NewListBiz(store listStore) *listBiz {
 	}
 }
 
-func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging) ([]eventmodel.Event, error) {
+func (biz *listBiz) List(ctx context.Context, paging *appCommon.Paging, user *usermodel.User) ([]eventmodel.Event, error) {
 	if paging == nil {
 		paging = &appCommon.Paging{
 			Page:  1,
 			Limit: 50,
 		}
 	}
+
+	fmt.Println(user)
+
 	paging.Fulfill()
-	res, err := biz.store.List(ctx, paging, nil, "Items", "Items.Item", "Items.Item.Avatar")
+	res, err := biz.store.List(
+		ctx,
+		paging,
+		nil,
+		user != nil && user.Role == "admin",
+		"Items",
+		"Items.Item",
+		"Items.Item.Avatar",
+	)
 	if err != nil {
 		biz.logger.Errorln(err)
 		return nil, appCommon.ErrCannotListEntity(eventmodel.EntityName, err)

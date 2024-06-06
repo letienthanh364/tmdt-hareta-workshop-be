@@ -20,7 +20,9 @@ func List(sc goservice.ServiceContext) gin.HandlerFunc {
 		db := sc.MustGet(appCommon.PluginGorm).(*gorm.DB)
 		store := eventstorage.NewSQLStore(db)
 		biz := eventbiz.NewListBiz(store)
-		res, err := biz.List(c.Request.Context(), &paging)
+
+		res, err := biz.List(c.Request.Context(), &paging, nil)
+
 		if err != nil {
 			panic(err)
 		}

@@ -134,11 +134,16 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 
 	event := r.Group("/event")
 	{
-		event.POST("/", middleware.RequiredAdminAuth(sc), eventgin.Create(sc))
-		event.PUT("/", middleware.RequiredAdminAuth(sc), eventgin.Update(sc))
 		event.GET("/", eventgin.List(sc))
-		event.DELETE("/", middleware.RequiredAdminAuth(sc), eventgin.Delete(sc))
 		event.GET("/:id", eventgin.Find(sc))
+
+		authEvent := event.Group("/", middleware.RequiredAuth(sc, store))
+		{
+			authEvent.POST("/", middleware.RequiredAdminAuth(sc), eventgin.Create(sc))
+			authEvent.PUT("/", middleware.RequiredAdminAuth(sc), eventgin.Update(sc))
+			authEvent.DELETE("/", middleware.RequiredAdminAuth(sc), eventgin.Delete(sc))
+			authEvent.GET("/admin", middleware.RequiredAdminAuth(sc), eventgin.ListAdmin(sc))
+		}
 	}
 
 	eventItem := r.Group("/event-item")
