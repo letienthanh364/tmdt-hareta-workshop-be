@@ -1,12 +1,14 @@
 package eventitemmodel
 
-import itemmodel "hareta/modules/item/model"
+import (
+	itemmodel "hareta/modules/item/model"
+)
 
 const EntityName = "EventItem"
 
 type EventItem struct {
 	EventId int64           `json:"-" gorm:"column:event_id;primaryKey"`
-	ItemId  int64           `json:"-" gorm:"column:item_id;primaryKey"`
+	ItemId  int64           `json:"-" gorm:"column:item_id;unique;primaryKey"`
 	Item    *itemmodel.Item `json:"item" gorm:"foreignKey:ItemId;references:Id"`
 }
 

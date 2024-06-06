@@ -15,7 +15,7 @@ type SQLModelNew struct {
 const ShardId = 7022004
 
 type SQLModel struct {
-	Id        int64      `json:"-" gorm:"column:id;primaryKey"`
+	Id        int64      `json:"-" gorm:"column:id;primaryKey;autoIncrement"`
 	FakeId    *UID       `json:"id" gorm:"-"`
 	Status    int        `json:"status" gorm:"column:status;default:0;"`
 	CreatedAt *time.Time `json:"created_at,omitempty" gorm:"column:created_at;autoCreateTime;"`

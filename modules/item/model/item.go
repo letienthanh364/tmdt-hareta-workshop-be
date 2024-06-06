@@ -59,7 +59,7 @@ type Item struct {
 	Description        string                    `json:"description" gorm:"column:description"`
 	AvatarId           int64                     `json:"-" gorm:"column:avatar_id"`
 	Default            bool                      `json:"default" gorm:"column:default"`
-	Avatar             *imagemodel.Image         `json:"avatar,omitempty" column:"references:AvatarId;foreignKey:Id"`
+	Avatar             *imagemodel.Image         `json:"avatar,omitempty"`
 }
 type SimpleItem struct {
 	appCommon.SQLModel `json:",inline"`

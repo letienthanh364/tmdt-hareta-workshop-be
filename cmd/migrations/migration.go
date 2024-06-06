@@ -35,6 +35,7 @@ func main() {
 	if err := db.AutoMigrate(
 		&itemmodel.Item{},
 		&ordermodel.Order{},
+		&itemordermodel.ItemOrder{},
 		&cartmodel.Cart{},
 		&usermodel.User{},
 		&passwordrecoverymodel.PasswordRecovery{},
@@ -43,7 +44,6 @@ func main() {
 		&groupitemmodel.GroupItem{},
 		&eventmodel.Event{},
 		&eventitemmodel.EventItem{},
-		&itemordermodel.ItemOrder{},
 		&blogmodel.Blog{},
 		&blogtagmodel.BlogTag{},
 	); err != nil {
