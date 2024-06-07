@@ -34,13 +34,14 @@ func main() {
 	sc.Logger("migrations").Info("Migrating database")
 	if err := db.AutoMigrate(
 		&itemmodel.Item{},
+		&itemimagemodel.ItemImage{},
+
 		&ordermodel.Order{},
 		&itemordermodel.ItemOrder{},
 		&cartmodel.Cart{},
 		&usermodel.User{},
 		&passwordrecoverymodel.PasswordRecovery{},
 		&userlikeitemmodel.UserLikeItem{},
-		&itemimagemodel.ItemImage{},
 		&groupitemmodel.GroupItem{},
 		&eventmodel.Event{},
 		&eventitemmodel.EventItem{},

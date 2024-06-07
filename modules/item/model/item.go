@@ -59,7 +59,7 @@ type Item struct {
 	Description        string                    `json:"description" gorm:"column:description"`
 	AvatarId           int64                     `json:"-" gorm:"column:avatar_id"`
 	Default            bool                      `json:"default" gorm:"column:default"`
-	Avatar             *imagemodel.Image         `json:"avatar,omitempty"`
+	Avatar             *imagemodel.Image         `json:"avatar,omitempty" gorm:"foreignKey:AvatarId"`
 }
 type SimpleItem struct {
 	appCommon.SQLModel `json:",inline"`
@@ -69,7 +69,7 @@ type SimpleItem struct {
 	GroupId            int64                     `json:"-" gorm:"column:group_id"`
 	AvatarId           int64                     `json:"-" gorm:"column:avatar_id"`
 	Group              *groupitemmodel.GroupItem `json:"group,omitempty" gorm:"foreignKey:GroupId"`
-	Avatar             *imagemodel.Image         `json:"avatar" column:"references:AvatarId;foreignKey:Id"`
+	Avatar             *imagemodel.Image         `json:"avatar"`
 }
 
 const ItemTypeName = "ItemType"

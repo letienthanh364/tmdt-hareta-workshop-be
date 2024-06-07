@@ -16,14 +16,14 @@ const (
 const EntityName = "Order"
 
 type Order struct {
-	appCommon.SQLModel
-	Address string          `json:"address" gorm:"column:address;type:varchar(200)"`
-	Name    string          `json:"name" gorm:"column:name;type:varchar(100)"`
-	Email   string          `json:"email" gorm:"column:email;type:varchar(100)"`
-	Phone   string          `json:"phone" gorm:"column:phone;type:varchar(30)"`
-	UserId  int64           `json:"-" gorm:"column:user_id;uniqueIndex"`
-	Total   int64           `json:"total" gorm:"column:total"`
-	User    *usermodel.User `json:"-" gorm:"foreignKey:UserId;references:Id"`
+	appCommon.SQLModel `json:",inline"`
+	Address            string          `json:"address" gorm:"column:address;type:varchar(200)"`
+	Name               string          `json:"name" gorm:"column:name;type:varchar(100)"`
+	Email              string          `json:"email" gorm:"column:email;type:varchar(100)"`
+	Phone              string          `json:"phone" gorm:"column:phone;type:varchar(30)"`
+	UserId             int64           `json:"-" gorm:"column:user_id"`
+	Total              int64           `json:"total" gorm:"column:total"`
+	User               *usermodel.User `json:"-" gorm:"foreignKey:UserId;references:Id"`
 }
 
 func (s *Order) Mask(isAdmin bool) {

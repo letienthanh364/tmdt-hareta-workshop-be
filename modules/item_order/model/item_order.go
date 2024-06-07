@@ -13,8 +13,8 @@ type ItemOrder struct {
 	ItemId   int64             `json:"-" gorm:"column:item_id;index:idx_item_order,unique"`  // Part of composite unique index
 	OrderId  int64             `json:"-" gorm:"column:order_id;index:idx_item_order,unique"` // Part of composite unique index
 	Quantity int64             `json:"quantity" gorm:"column:quantity"`
-	Item     *itemmodel.Item   `json:"item"`
-	Order    *ordermodel.Order `json:"-"`
+	Item     *itemmodel.Item   `json:"item" gorm:"foreignKey:ItemId;references:Id"`
+	Order    *ordermodel.Order `json:"-" gorm:"foreignKey:OrderId;references:Id"`
 }
 
 func (ItemOrder) TableName() string {
