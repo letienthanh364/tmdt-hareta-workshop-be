@@ -29,7 +29,7 @@ func (biz *findEventBiz) FindDataWithCondition(ctx context.Context, id string) (
 	data, err := biz.store.FindDataWithCondition(
 		ctx,
 		map[string]interface{}{"id": realId.GetLocalID()},
-		"Items", "Items.Item",
+		"Items", "Items.Item", "Items.Item.Avatar",
 	)
 	if err != nil {
 		if err == appCommon.RecordNotFound {
@@ -40,6 +40,11 @@ func (biz *findEventBiz) FindDataWithCondition(ctx context.Context, id string) (
 	}
 
 	data.Mask(false)
-
+	for i := range data.Items {
+		data.Items[i].Item.Mask(false)
+		if data.Items[i].Item.Avatar != nil {
+			data.Items[i].Item.Avatar.Mask(false)
+		}
+	}
 	return data, nil
 }
