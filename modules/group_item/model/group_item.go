@@ -29,3 +29,8 @@ type GroupUpdate struct {
 	Id   string `json:"id" binding:"required"`
 	Name string `json:"name" binding:"required"`
 }
+
+type GroupPriceUpdate struct {
+	Price         *int64 `json:"price"`
+	OriginalPrice *int64 `json:"original_price"`
+}

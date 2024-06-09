@@ -130,6 +130,7 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 		groupItem.POST("/", groupitemgin.Create(sc))
 		groupItem.DELETE("/", groupitemgin.Delete(sc))
 		groupItem.PUT("/", groupitemgin.Update(sc))
+		groupItem.PUT("/price/:group-id", groupitemgin.UpdatePrice(sc))
 	}
 
 	event := r.Group("/event")

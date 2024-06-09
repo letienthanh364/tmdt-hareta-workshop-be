@@ -31,6 +31,7 @@ func (biz *updateBiz) Update(ctx context.Context, data *itemmodel.ItemUpdate) er
 	}
 
 	updateData, err := data.ToMap()
+
 	if err != nil {
 		return err
 	}

@@ -40,15 +40,16 @@ func (s *ItemSystem) HideSensitiveData() {
 }
 
 type ItemAttr struct {
-	Name        string `json:"name" gorm:"column:name"`
-	ProductLine string `json:"product_line" gorm:"column:product_line"`
-	Category    string `json:"category" gorm:"column:category"`
-	Quantity    int64  `json:"quantity" gorm:"column:quantity"`
-	Discount    int64  `json:"discount" gorm:"column:discount"`
-	Collection  string `json:"collection" gorm:"column:collection"`
-	Type        string `json:"type" gorm:"column:type"`
-	Price       int64  `json:"price" gorm:"column:price"`
-	Color       string `json:"color" gorm:"column:color"`
+	Name          string `json:"name" gorm:"column:name"`
+	ProductLine   string `json:"product_line" gorm:"column:product_line"`
+	Category      string `json:"category" gorm:"column:category"`
+	Quantity      int64  `json:"quantity" gorm:"column:quantity"`
+	Discount      int64  `json:"discount" gorm:"column:discount"`
+	Collection    string `json:"collection" gorm:"column:collection"`
+	Type          string `json:"type" gorm:"column:type"`
+	Price         int64  `json:"price" gorm:"column:price"`
+	OriginalPrice int64  `json:"original_price" gorm:"column:original_price"`
+	Color         string `json:"color" gorm:"column:color"`
 }
 type Item struct {
 	appCommon.SQLModel `json:",inline"`
@@ -70,6 +71,10 @@ type SimpleItem struct {
 	AvatarId           int64                     `json:"-" gorm:"column:avatar_id"`
 	Group              *groupitemmodel.GroupItem `json:"group,omitempty" gorm:"foreignKey:GroupId"`
 	Avatar             *imagemodel.Image         `json:"avatar"`
+}
+
+func (SimpleItem) TableName() string {
+	return "item"
 }
 
 const ItemTypeName = "ItemType"
@@ -101,17 +106,18 @@ func (s *SimpleItem) Mask(isAdmin bool) {
 }
 
 type ItemCreate struct {
-	GroupId     string `json:"group_id" binding:"required"`
-	Name        string `json:"name" binding:"required"`
-	Category    string `json:"category" binding:"required"`
-	Discount    int64  `json:"discount,omitempty"`
-	Quantity    int64  `json:"quantity" binding:"required"`
-	Description string `json:"description" binding:"required"`
-	Collection  string `json:"collection" binding:"required"`
-	Type        string `json:"type" binding:"required"`
-	Price       int64  `json:"price" binding:"required"`
-	ProductLine string `json:"product_line" binding:"required"`
-	Color       string `json:"color" binding:"required"`
+	GroupId       string `json:"group_id" binding:"required"`
+	Name          string `json:"name" binding:"required"`
+	Category      string `json:"category" binding:"required"`
+	Discount      int64  `json:"discount,omitempty"`
+	Quantity      int64  `json:"quantity" binding:"required"`
+	Description   string `json:"description" binding:"required"`
+	Collection    string `json:"collection" binding:"required"`
+	Type          string `json:"type" binding:"required"`
+	OriginalPrice int64  `json:"original_price" binding:"required"`
+	Price         int64  `json:"price" binding:"required"`
+	ProductLine   string `json:"product_line" binding:"required"`
+	Color         string `json:"color" binding:"required"`
 }
 type PriceFilter struct {
 	LowerPrice *int64 `json:"lower_price" form:"lower_price"`
@@ -135,16 +141,17 @@ type ItemList struct {
 }
 
 type ItemUpdateAttr struct {
-	Status      *int    `json:"status" mapstructure:"status,omitempty"`
-	Name        *string `json:"name" mapstructure:"name,omitempty"`
-	Category    *string `json:"category" mapstructure:"category,omitempty"`
-	Quantity    *int64  `json:"quantity" mapstructure:"quantity,omitempty"`
-	Description *string `json:"description" mapstructure:"description,omitempty"`
-	Collection  *string `json:"collection" mapstructure:"collection,omitempty"`
-	Type        *string `json:"type" mapstructure:"type,omitempty"`
-	Price       *int64  `json:"price" mapstructure:"price,omitempty"`
-	ProductLine *string `json:"product_line" mapstructure:"product_line,omitempty"`
-	Discount    *int64  `json:"discount" mapstructure:"discount,omitempty"`
+	Status        *int    `json:"status" mapstructure:"status,omitempty"`
+	Name          *string `json:"name" mapstructure:"name,omitempty"`
+	Category      *string `json:"category" mapstructure:"category,omitempty"`
+	Quantity      *int64  `json:"quantity" mapstructure:"quantity,omitempty"`
+	Description   *string `json:"description" mapstructure:"description,omitempty"`
+	Collection    *string `json:"collection" mapstructure:"collection,omitempty"`
+	Type          *string `json:"type" mapstructure:"type,omitempty"`
+	Price         *int64  `json:"price" mapstructure:"price,omitempty"`
+	OriginalPrice *int64  `json:"original_price" mapstructure:"original_price,omitempty"`
+	ProductLine   *string `json:"product_line" mapstructure:"product_line,omitempty"`
+	Discount      *int64  `json:"discount" mapstructure:"discount,omitempty"`
 }
 
 type ItemUpdateSystem struct {
