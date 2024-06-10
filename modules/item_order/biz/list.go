@@ -63,6 +63,7 @@ func (biz *itemOrderBiz) List(ctx context.Context, user *usermodel.User, paging 
 		return []itemordermodel.ItemOrder{}, nil
 	}
 	for i := range res {
+		res[i].Mask(false)
 		if res[i].Item != nil {
 			res[i].Item.Mask(false)
 			if res[i].Item.Avatar != nil {
@@ -73,6 +74,7 @@ func (biz *itemOrderBiz) List(ctx context.Context, user *usermodel.User, paging 
 			}
 		}
 	}
+
 	if len(res) > 0 {
 		paging.NextCursor = res[len(res)-1].FakeId.String()
 	}
