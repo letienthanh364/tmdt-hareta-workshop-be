@@ -14,7 +14,7 @@ func (s *sqlStore) List(
 	ids []int64,
 	moreInfo ...string,
 ) ([]blogmodel.SimpleBlog, error) {
-	db := s.db.Table(blogmodel.SimpleBlog{}.TableName())
+	db := s.db.Table(blogmodel.SimpleBlog{}.TableName()).Order("id DESC")
 
 	if filter != nil {
 		if v := filter.Title; v != nil && *v != "" {
@@ -30,7 +30,7 @@ func (s *sqlStore) List(
 		return nil, appCommon.ErrDB(err)
 	}
 	if v := paging.FakeCursor; v != "" {
-		db = db.Where("fake_id > ?", paging.FakeCursor)
+		db = db.Where("fake_id < ?", paging.FakeCursor)
 	} else {
 		db = db.Offset((paging.Page - 1) * paging.Limit)
 	}

@@ -29,14 +29,13 @@ func (biz *getOrderBiz) GetOrder(ctx context.Context, user *usermodel.User, filt
 		return nil, appCommon.ErrInvalidRequest(err)
 	}
 
-	userId := int64(0)
+	mp := make(map[string]interface{})
+	mp["id"] = orderId.GetLocalID()
 	if user != nil {
-		userId = user.Id
+		mp["user_id"] = user.Id
 	}
-	order, err := biz.store.FindDataWithCondition(ctx, map[string]interface{}{
-		"user_id": userId,
-		"id":      orderId.GetLocalID(),
-	})
+
+	order, err := biz.store.FindDataWithCondition(ctx, mp)
 	if err != nil {
 		biz.logger.WithSrc().Errorln(err)
 		return nil, appCommon.ErrCannotGetEntity(ordermodel.EntityName, err)

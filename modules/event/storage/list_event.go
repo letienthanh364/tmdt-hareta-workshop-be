@@ -15,7 +15,7 @@ func (s *sqlStore) List(
 	isAdmin bool,
 	moreInfo ...string,
 ) ([]eventmodel.Event, error) {
-	db := s.db.Table(eventmodel.Event{}.TableName()).Where(conditions)
+	db := s.db.Table(eventmodel.Event{}.TableName()).Where(conditions).Order("id DESC")
 	if !isAdmin {
 		db = db.Where("? BETWEEN date_start AND date_end", time.Now())
 	}
@@ -25,7 +25,7 @@ func (s *sqlStore) List(
 	}
 	if v := paging.FakeCursor; v != "" {
 		if uid, err := appCommon.FromBase58(v); err == nil {
-			db = db.Where(fmt.Sprintf("%s.id > ?", eventmodel.Event{}.TableName()), uid.GetLocalID())
+			db = db.Where(fmt.Sprintf("%s.id < ?", eventmodel.Event{}.TableName()), uid.GetLocalID())
 		}
 	} else {
 		db = db.Offset((paging.Page - 1) * paging.Limit)
