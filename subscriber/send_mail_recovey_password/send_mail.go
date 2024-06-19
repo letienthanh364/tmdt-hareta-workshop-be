@@ -42,7 +42,7 @@ func SendMailRecoveryPassword(sc goservice.ServiceContext, topic string, numWork
 			}
 			body := string(htmlContent)
 			body = strings.Replace(body, "{{.link}}", fmt.Sprintf("http://localhost:3000/password-recovery/%s", data.Slug), -1)
-
+			body = strings.Replace(body, "{{.email}}", data.Email, -1)
 			mailContent := mailengine.Mail{
 				Subject:  "Recovery password for hareta",
 				Body:     body,

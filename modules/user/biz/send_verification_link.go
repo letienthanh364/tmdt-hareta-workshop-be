@@ -9,6 +9,9 @@ import (
 	mailengine "github.com/leductoan3082004/go-sdk/plugin/mailer/mail"
 	"hareta/appCommon"
 	usermodel "hareta/modules/user/model"
+	"io/ioutil"
+	"os"
+	"strings"
 	"time"
 )
 
@@ -59,9 +62,24 @@ func (biz *sendLinkBiz) SendLink(ctx context.Context, email string, mail mailplu
 		return appCommon.ErrInternal(err)
 	}
 
+	htmlFilePath := "./verifyEmail.html"
+	htmlFile, err := os.Open(htmlFilePath)
+	if err != nil {
+		return appCommon.ErrInternal(err)
+	}
+	defer htmlFile.Close()
+
+	htmlContent, err := ioutil.ReadAll(htmlFile)
+	if err != nil {
+		return appCommon.ErrInternal(err)
+	}
+	body := string(htmlContent)
+	body = strings.Replace(body, "{{.link}}", fmt.Sprintf("http://localhost:3000/verify-email/%s", link), -1)
+	body = strings.Replace(body, "{{.email}}", user.Email, -1)
+
 	data := mailengine.Mail{
 		Subject:  "Your verification link for hareta",
-		Body:     fmt.Sprintf("Click this link to verify your email: <a href='https://hareta.me/check-verification-code/%s'>Link</a>", link),
+		Body:     body,
 		Receiver: email,
 	}
 	if err := mail.SendMail(data); err != nil {
