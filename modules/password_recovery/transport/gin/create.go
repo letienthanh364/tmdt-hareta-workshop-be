@@ -25,10 +25,10 @@ func Create(sc goservice.ServiceContext) gin.HandlerFunc {
 		userStore := userstorage.NewSQLStore(db)
 		rabbitMQ := sc.MustGet(appCommon.PluginRabbitMQ).(pubsub.PubSub)
 		biz := passwordrecoverybiz.NewCreateBiz(store, userStore, rabbitMQ)
-		res, err := biz.Create(c.Request.Context(), &data)
+		_, err := biz.Create(c.Request.Context(), &data)
 		if err != nil {
 			panic(err)
 		}
-		c.JSON(http.StatusOK, appCommon.SimpleSuccessResponse(res))
+		c.JSON(http.StatusOK, appCommon.SimpleSuccessResponse("success"))
 	}
 }
