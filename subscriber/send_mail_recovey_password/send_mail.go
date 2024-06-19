@@ -29,7 +29,7 @@ func SendMailRecoveryPassword(sc goservice.ServiceContext, topic string, numWork
 			}
 			mail := sc.MustGet(appCommon.PluginMailer).(mailplugin.MailEngine)
 
-			htmlFilePath := "./verifyEmail.html"
+			htmlFilePath := "./passwordRecovery.html"
 			htmlFile, err := os.Open(htmlFilePath)
 			if err != nil {
 				return appCommon.ErrInternal(err)
@@ -41,7 +41,7 @@ func SendMailRecoveryPassword(sc goservice.ServiceContext, topic string, numWork
 				return appCommon.ErrInternal(err)
 			}
 			body := string(htmlContent)
-			body = strings.Replace(body, "{{.Slug}}", fmt.Sprintf("http://localhost:3000/password-recovery/%s", data.Slug), -1)
+			body = strings.Replace(body, "{{.link}}", fmt.Sprintf("http://localhost:3000/password-recovery/%s", data.Slug), -1)
 
 			mailContent := mailengine.Mail{
 				Subject:  "Recovery password for hareta",
