@@ -1,38 +1,31 @@
 networks:
   my-net:
     name: my-net
-    external: true
 services:
-  mysql-master:
+  mysql:
+    container_name: mysql
     image: 'bitnami/mysql:latest'
+    restart: always
     ports:
-      - '3306'
+      - 3306:3306
     volumes:
       - ~/mysql:/bitnami/mysql/data
     environment:
-      - MYSQL_REPLICATION_MODE=master
-      - MYSQL_REPLICATION_USER=repl_user
-      - MYSQL_REPLICATION_PASSWORD=repl_password
-      - MYSQL_ROOT_PASSWORD=master_root_password
-      - MYSQL_USER=my_user
-      - MYSQL_PASSWORD=my_password
-      - MYSQL_DATABASE=my_database
-  mysql-slave:
-    image: 'bitnami/mysql:latest'
-    ports:
-      - '3306'
-    depends_on:
-      - mysql-master
-    environment:
-      - MYSQL_REPLICATION_MODE=slave
-      - MYSQL_REPLICATION_USER=repl_user
-      - MYSQL_REPLICATION_PASSWORD=repl_password
-      - MYSQL_MASTER_HOST=mysql-master
-      - MYSQL_MASTER_PORT_NUMBER=3306
-      - MYSQL_MASTER_ROOT_PASSWORD=master_root_password
+      - MYSQL_ROOT_PASSWORD=0E123W9h1234g46
+      - MYSQL_DATABASE=hareta
+    networks:
+      - my-net
 
   redis:
+    container_name: redis
     image: bitnami/redis:latest
+    restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: "0.1"
+          memory: "100M"
+
     ports:
       - 6379:6379
     environment:
@@ -40,26 +33,64 @@ services:
     networks:
       - my-net
 
+  hareta-backend:
+    container_name: hareta-backend
+    image: toan3082004/hareta:latest
+    ports:
+      - "3000:3000"
+    restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: "0.3"
+          memory: "200M"
+    environment:
+      - AWS_API_KEY=AKIA3RAXFZZ4ESEBKTE5
+      - AWS_API_SECRET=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
+      - AWS_BUCKET=hareta-bucket
+      - AWS_DOMAIN=d2csq352pki9k7.cloudfront.net
+      - AWS_REGION=ap-southeast-1
+      - JWT_SECRET_KEY=thisisthebestsecretkeyeverproduceintheuniversefuckyou
+      - LETSENCRYPT_HOST=api.haretaworkshop.com
+      - MAIL_ADDRESS=smtp.gmail.com:587
+      - MAIL_PASSWORD=uqmcilkcpuoucujz
+      - MAIL_PORT=587
+      - MAIL_USERNAME=noreply.hareta@gmail.com
+      - MYSQL_GORM_DB_URI=root:0E123W9h1234g46@tcp(mysql:3306)/hareta?charset=utf8mb4&parseTime=True&loc=Local
+      - RABBITMQ_URL=amqps://ibofudsk:TzUhYQOcU6PyzvSNyNhT3S0EMIEjSLMb@armadillo.rmq.cloudamqp.com/ibofudsk
+      - REDIS_GO_REDIS_URI=redis://:ngogiahan7203@redis:6379/0
+      - VIRTUAL_HOST=api.haretaworkshop.com
+    depends_on:
+      - redis
+      - mysql
+    networks:
+      - my-net
 
   nginx-proxy:
     image: jwilder/nginx-proxy
+    container_name: nginx-proxy
     ports:
-      - 80:80
-      - 443:443
+      - "80:80"
+      - "443:443"
     volumes:
-      - /path/to/certs:/etc/nginx/certs:ro
-      - /etc/nginx/vhost.d
-      - /usr/share/nginx/html
+      - /etc/nginx/certs:/etc/nginx/certs:rw
+      - /etc/nginx/vhost.d:/etc/nginx/vhost.d
+      - /usr/share/nginx/html:/usr/share/nginx/html
       - /var/run/docker.sock:/tmp/docker.sock:ro
+    depends_on:
+      - hareta-backend
     networks:
       - my-net
 
   letsencrypt:
     image: jrcs/letsencrypt-nginx-proxy-companion
-    volumes:
-      - /path/to/certs:/etc/nginx/certs:rw
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+    container_name: letsencrypt
+    depends_on:
+      - nginx-proxy
     volumes_from:
       - nginx-proxy
+    volumes:
+      - /etc/nginx/certs:/etc/nginx/certs:rw
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
       - my-net
