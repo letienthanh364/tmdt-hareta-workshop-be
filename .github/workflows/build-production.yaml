@@ -30,18 +30,3 @@ jobs:
       - name: Upload to Registry
         run: |
           docker push toan3082004/hareta:latest
-
-      - name: Set up kubectl
-        uses: azure/setup-kubectl@v3
-        with:
-          version: 'v1.20.0'  # Adjust this to the version you need
-
-      - name: Configure kubeconfig
-        run: |
-          mkdir -p $HOME/.kube/
-          touch $HOME/.kube/config
-          echo "${{ secrets.KUBECONFIG }}" | base64 --decode > $HOME/.kube/config
-
-      - name: Deploy to Kubernetes
-        run: |
-          kubectl rollout restart deployment/hareta-backend
