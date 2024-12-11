@@ -33,9 +33,11 @@ func (biz *uploadBiz) Upload(ctx context.Context, user *usermodel.User, dataByte
 		if err := biz.s3.DeleteImages(ctx, []string{user.Avatar.FileName}); err != nil {
 			return appCommon.ErrInternal(err)
 		}
-		if err := biz.imgStore.DeleteWithCondition(ctx, map[string]interface{}{
-			"id": user.Avatar.Id,
-		}); err != nil {
+		if err := biz.imgStore.DeleteWithCondition(
+			ctx, map[string]interface{}{
+				"id": user.Avatar.Id,
+			},
+		); err != nil {
 			return appCommon.ErrCannotDeleteEntity(imagemodel.EntityName, err)
 		}
 	}
@@ -49,17 +51,19 @@ func (biz *uploadBiz) Upload(ctx context.Context, user *usermodel.User, dataByte
 		return appCommon.ErrInternal(err)
 	}
 	createData := imagemodel.Image{
-		URL:      "https://d2csq352pki9k7.cloudfront.net/image/" + fileName,
+		URL:      "https://asset.haretaworkshop.com/image/" + fileName,
 		FileName: fileName,
 	}
 	if err := biz.imgStore.Create(ctx, &createData); err != nil {
 		return appCommon.ErrCannotCreateEntity(imagemodel.EntityName, err)
 	}
-	if err := biz.store.UpdateWithCondition(ctx, map[string]interface{}{
-		"id": user.Id,
-	}, map[string]interface{}{
-		"avatar_id": createData.Id,
-	}); err != nil {
+	if err := biz.store.UpdateWithCondition(
+		ctx, map[string]interface{}{
+			"id": user.Id,
+		}, map[string]interface{}{
+			"avatar_id": createData.Id,
+		},
+	); err != nil {
 		return appCommon.ErrCannotUpdateEntity(usermodel.EntityName, err)
 	}
 	return nil

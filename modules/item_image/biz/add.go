@@ -19,7 +19,9 @@ type addImageStore interface {
 	Create(ctx context.Context, data *imagemodel.Image) error
 }
 type addItemStore interface {
-	FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*itemmodel.Item, error)
+	FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (
+		*itemmodel.Item, error,
+	)
 }
 type addBiz struct {
 	store     addStore
@@ -31,15 +33,19 @@ type addBiz struct {
 func NewAddBiz(store addStore, imgStore addImageStore, s3 aws.S3, itemStore addItemStore) *addBiz {
 	return &addBiz{store: store, s3: s3, imgStore: imgStore, itemStore: itemStore}
 }
-func (biz *addBiz) Add(ctx context.Context, data []byte, fileName string, query *itemimagemodel.ItemCreate) (*itemimagemodel.ItemImage, error) {
+func (biz *addBiz) Add(
+	ctx context.Context, data []byte, fileName string, query *itemimagemodel.ItemCreate,
+) (*itemimagemodel.ItemImage, error) {
 
 	id, err := appCommon.FromBase58(query.ItemId)
 	if err != nil {
 		return nil, appCommon.ErrInvalidRequest(err)
 	}
-	_, err = biz.itemStore.FindDataWithCondition(ctx, map[string]interface{}{
-		"id": id.GetLocalID(),
-	})
+	_, err = biz.itemStore.FindDataWithCondition(
+		ctx, map[string]interface{}{
+			"id": id.GetLocalID(),
+		},
+	)
 	if err != nil {
 		if err == appCommon.RecordNotFound {
 			return nil, appCommon.ErrEntityNotFound(itemmodel.EntityName, err)
@@ -58,7 +64,7 @@ func (biz *addBiz) Add(ctx context.Context, data []byte, fileName string, query 
 	}
 
 	createData := imagemodel.Image{
-		URL:      "https://d2csq352pki9k7.cloudfront.net/image/" + fileName,
+		URL:      "https://asset.haretaworkshop.com/image/" + fileName,
 		FileName: fileName,
 	}
 

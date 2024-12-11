@@ -45,10 +45,10 @@ services:
           cpus: "0.1"
           memory: "80M"
     environment:
-      - AWS_API_KEY=AKIA3RAXFZZ4ESEBKTE5
-      - AWS_API_SECRET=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
-      - AWS_BUCKET=hareta-bucket
-      - AWS_DOMAIN=d2csq352pki9k7.cloudfront.net
+      - AWS_API_KEY=AKIAYS2NUKWSNN3CC5OZ
+      - AWS_API_SECRET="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"
+      - AWS_BUCKET=hareta-asset
+      - AWS_DOMAIN=asset.haretaworkshop.com
       - AWS_REGION=ap-southeast-1
       - JWT_SECRET_KEY=thisisthebestsecretkeyeverproduceintheuniversefuckyou
       - LETSENCRYPT_HOST=api.haretaworkshop.com

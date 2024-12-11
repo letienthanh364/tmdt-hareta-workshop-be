@@ -33,7 +33,7 @@ func (biz *uploadBiz) UploadImage(ctx context.Context, data []byte, fileName str
 		return nil, imagemodel.ErrCannotUploadImage
 	}
 	createData := imagemodel.Image{
-		URL:      "https://d2csq352pki9k7.cloudfront.net/image/" + fileName,
+		URL:      "https://asset.haretaworkshop.com/image/" + fileName,
 		FileName: fileName,
 	}
 	if err := biz.store.Create(ctx, &createData); err != nil {
