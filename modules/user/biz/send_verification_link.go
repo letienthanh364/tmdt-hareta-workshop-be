@@ -78,7 +78,7 @@ func (biz *sendLinkBiz) SendLink(
 		return appCommon.ErrInternal(err)
 	}
 	body := string(htmlContent)
-	body = strings.Replace(body, "{{.link}}", fmt.Sprintf("https://haretaworkshop.com/verify-email/%s", link), -1)
+	body = strings.Replace(body, "{{.link}}", fmt.Sprintf("https://www.haretaworkshop.com/verify-email/%s", link), -1)
 	body = strings.Replace(body, "{{.email}}", user.Email, -1)
 
 	data := mailengine.Mail{
