@@ -9,7 +9,9 @@ import (
 )
 
 type userStore interface {
-	FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*usermodel.User, error)
+	FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (
+		*usermodel.User, error,
+	)
 	Create(ctx context.Context, user *usermodel.User) error
 }
 
@@ -33,7 +35,6 @@ func (biz *userBiz) Register(ctx context.Context, user *usermodel.UserCreate) er
 	hash := sha256.New()
 	hash.Write([]byte(user.Password + salt))
 
-	fmt.Println(string(hash.Sum(nil)))
 	userCreate := usermodel.User{
 		Email:    user.Email,
 		Password: fmt.Sprintf("%x", hash.Sum(nil)),

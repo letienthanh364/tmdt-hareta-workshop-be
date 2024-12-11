@@ -16,7 +16,9 @@ import (
 )
 
 type sendLinkStore interface {
-	FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*usermodel.User, error)
+	FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (
+		*usermodel.User, error,
+	)
 }
 
 type sendLinkBiz struct {
@@ -28,7 +30,9 @@ func NewSendLinkBiz(store sendLinkStore) *sendLinkBiz {
 	return &sendLinkBiz{store: store, logger: logger.GetCurrent().GetLogger("SendLinkBiz")}
 }
 
-func (biz *sendLinkBiz) SendLink(ctx context.Context, email string, mail mailplugin.MailEngine, rdc *redis.Client) error {
+func (biz *sendLinkBiz) SendLink(
+	ctx context.Context, email string, mail mailplugin.MailEngine, rdc *redis.Client,
+) error {
 	user, err := biz.store.FindDataWithCondition(ctx, map[string]interface{}{"email": email})
 	if err != nil {
 		biz.logger.WithSrc().Errorln(err)
@@ -74,7 +78,7 @@ func (biz *sendLinkBiz) SendLink(ctx context.Context, email string, mail mailplu
 		return appCommon.ErrInternal(err)
 	}
 	body := string(htmlContent)
-	body = strings.Replace(body, "{{.link}}", fmt.Sprintf("http://localhost:3000/verify-email/%s", link), -1)
+	body = strings.Replace(body, "{{.link}}", fmt.Sprintf("https://haretaworkshop.com/verify-email/%s", link), -1)
 	body = strings.Replace(body, "{{.email}}", user.Email, -1)
 
 	data := mailengine.Mail{

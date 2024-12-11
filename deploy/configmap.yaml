@@ -15,6 +15,6 @@ data:
   MAIL_PASSWORD: "pyvufdtbjociioiz"
   MAIL_PORT: "587"
   MAIL_USERNAME: "leductoan3082004@gmail.com"
-  MYSQL_GORM_DB_URI: "doadmin:AVNS_PJvegRIurw1AM3JDghs@tcp(hareta-sql-do-user-15850887-0.c.db.ondigitalocean.com:25060)/hareta?charset=utf8mb4&parseTime=True&loc=Local"
+  MYSQL_GORM_DB_URI: "root:0E123W9h1234g46>@tcp(127.0.0.1:3306)/hareta?charset=utf8mb4&parseTime=True&loc=Local"
   RABBITMQ_URL: "amqps://piatbmdg:qoKp8pJxnWbCdF_yo2YwdmyLNIedlvJE@armadillo.rmq.cloudamqp.com/piatbmdg"
-  REDIS_GO_REDIS_URI: "redis://:ngogiahan7203@redis:6379/0"
+  REDIS_GO_REDIS_URI: "redis://:ngogiahan7203@127.0.0.1:6379/0"

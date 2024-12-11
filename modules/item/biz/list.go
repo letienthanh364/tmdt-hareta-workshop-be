@@ -4,7 +4,6 @@ import (
 	"context"
 	"github.com/leductoan3082004/go-sdk/logger"
 	"hareta/appCommon"
-	"hareta/local_cache"
 	itemmodel "hareta/modules/item/model"
 )
 
@@ -19,14 +18,12 @@ type listStore interface {
 type listDefaultItemBiz struct {
 	store  listStore
 	logger logger.Logger
-	cache  localcache.LocalCache
 }
 
-func NewListDefaultItemBiz(store listStore, cache localcache.LocalCache) *listDefaultItemBiz {
+func NewListDefaultItemBiz(store listStore) *listDefaultItemBiz {
 	return &listDefaultItemBiz{
 		store:  store,
 		logger: logger.GetCurrent().GetLogger("ListDefaultItemBiz"),
-		cache:  cache,
 	}
 }
 

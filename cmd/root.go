@@ -11,7 +11,6 @@ import (
 	"github.com/spf13/cobra"
 	"hareta/appCommon"
 	"hareta/cmd/handlers"
-	"hareta/plugin/locker"
 	"hareta/plugin/rabbitmq"
 	"hareta/subscriber"
 	"os"
@@ -26,16 +25,14 @@ func newService() goservice.Service {
 		goservice.WithInitRunnable(sdkgorm.NewGormDB("gorm", appCommon.PluginGorm)),
 		goservice.WithInitRunnable(aws.New(appCommon.PluginAws)),
 		goservice.WithInitRunnable(sdkredis.NewRedisDB(appCommon.PluginRedis, appCommon.PluginRedis)),
-		goservice.WithInitRunnable(rabbitmq.NewRabbitMQ(
-			appCommon.PluginRabbitMQ,
-			appCommon.TopicSendMailRecoveryPassword,
-		)),
+		goservice.WithInitRunnable(
+			rabbitmq.NewRabbitMQ(
+				appCommon.PluginRabbitMQ,
+				appCommon.TopicSendMailRecoveryPassword,
+			),
+		),
 	)
 	if err := service.Init(); err != nil {
-		panic(err)
-	}
-	service.Add(goservice.WithInitRunnable(locker.NewLocker(appCommon.PluginLocker, service)))
-	if err := service.InitPrefix(appCommon.PluginLocker); err != nil {
 		panic(err)
 	}
 	return service
@@ -48,9 +45,11 @@ var rootCmd = &cobra.Command{
 		service := newService()
 		serviceLogger := service.Logger("service")
 
-		service.HTTPServer().AddHandler(func(engine *gin.Engine) {
-			handlers.MainRoute(engine, service)
-		})
+		service.HTTPServer().AddHandler(
+			func(engine *gin.Engine) {
+				handlers.MainRoute(engine, service)
+			},
+		)
 
 		if err := subscriber.NewEngine(service).Start(); err != nil {
 			serviceLogger.Fatalln(err)

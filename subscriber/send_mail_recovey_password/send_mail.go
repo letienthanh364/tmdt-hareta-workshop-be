@@ -41,7 +41,9 @@ func SendMailRecoveryPassword(sc goservice.ServiceContext, topic string, numWork
 				return appCommon.ErrInternal(err)
 			}
 			body := string(htmlContent)
-			body = strings.Replace(body, "{{.link}}", fmt.Sprintf("http://localhost:3000/password-recovery/%s", data.Slug), -1)
+			body = strings.Replace(
+				body, "{{.link}}", fmt.Sprintf("https://www.haretaworkshop.com/password-recovery/%s", data.Slug), -1,
+			)
 			body = strings.Replace(body, "{{.email}}", data.Email, -1)
 			mailContent := mailengine.Mail{
 				Subject:  "Recovery password for hareta",
