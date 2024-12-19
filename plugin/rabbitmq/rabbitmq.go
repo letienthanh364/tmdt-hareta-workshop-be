@@ -4,9 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"flag"
-	"fmt"
 	"github.com/leductoan3082004/go-sdk/logger"
 	"github.com/streadway/amqp"
+	"hareta/components/asyncjob"
 	"hareta/plugin/pubsub"
 )
 
@@ -41,7 +41,10 @@ func (r *rabbitMQ) Name() string {
 }
 
 func (r *rabbitMQ) InitFlags() {
-	flag.StringVar(&r.url, r.name+"-url", "amqps://zzxkuiqx:NsgCCzZk3zz3J_0gqvxkNAATnHrJxnQ5@armadillo.rmq.cloudamqp.com/zzxkuiqx", "RabbitMQ URL")
+	flag.StringVar(
+		&r.url, r.name+"-url", "amqps://zzxkuiqx:NsgCCzZk3zz3J_0gqvxkNAATnHrJxnQ5@armadillo.rmq.cloudamqp.com/zzxkuiqx",
+		"RabbitMQ URL",
+	)
 }
 
 func (r *rabbitMQ) Configure() error {
@@ -79,7 +82,7 @@ func (r *rabbitMQ) Configure() error {
 	return nil
 }
 
-func (r *rabbitMQ) Reconnect() error {
+func (r *rabbitMQ) reconnect(ctx context.Context) error {
 	r.logger.Infoln("Reconnecting to RabbitMQ service...")
 	conn, err := amqp.Dial(r.url)
 
@@ -95,6 +98,14 @@ func (r *rabbitMQ) Reconnect() error {
 	return nil
 }
 
+func (r *rabbitMQ) Reconnect() error {
+	job := asyncjob.NewJob(r.reconnect)
+	if err := job.ExecuteWithRetry(context.Background()); err != nil {
+		r.logger.WithSrc().Fatalln(err) // fatalln here and restart service
+	}
+	return nil
+}
+
 func (r *rabbitMQ) Run() error {
 	return r.Configure()
 }
@@ -104,17 +115,38 @@ func (r *rabbitMQ) Stop() <-chan bool {
 	go func() {
 		r.conn.Close()
 		r.channel.Close()
-		c <- true
 	}()
+	close(c)
 	return c
 }
 
-func (r *rabbitMQ) Publish(ctx context.Context, channel string, data *pubsub.Message) error {
+func (r *rabbitMQ) getChannel(ctx context.Context) (*amqp.Channel, error) {
 	pubChannel, err := r.conn.Channel()
+	if err == amqp.ErrClosed {
+		r.logger.Errorln("Channel closed")
+		r.Reconnect()
+	} else if err != nil {
+		r.logger.Errorln(err)
+		return nil, err
+	} else {
+		return pubChannel, nil
+	}
+
+	pubChannel, err = r.conn.Channel()
+	if err != nil {
+		r.logger.Errorln(err)
+		return nil, err
+	}
+	return pubChannel, nil
+}
+
+func (r *rabbitMQ) Publish(ctx context.Context, channel string, data *pubsub.Message) error {
+	pubChannel, err := r.getChannel(ctx)
 	if err != nil {
 		r.logger.Errorln(err)
 		return err
 	}
+
 	msgData, err := json.Marshal(data.Data())
 
 	if err != nil {
@@ -130,7 +162,8 @@ func (r *rabbitMQ) Publish(ctx context.Context, channel string, data *pubsub.Mes
 		amqp.Publishing{
 			ContentType: "application/json",
 			Body:        msgData,
-		}); err != nil {
+		},
+	); err != nil {
 		r.logger.Errorln(err)
 		return err
 	}
@@ -140,51 +173,71 @@ func (r *rabbitMQ) Publish(ctx context.Context, channel string, data *pubsub.Mes
 	return nil
 }
 
-func (r *rabbitMQ) Subscribe(ctx context.Context, channel string) (ch <-chan *pubsub.Message, close func() error) {
-
+func (r *rabbitMQ) Subscribe(ctx context.Context, channelName string) (
+	ch <-chan *pubsub.Message, closeFn func() error,
+) {
 	msgChan := make(chan *pubsub.Message)
+	closeChan := make(chan *amqp.Error)
+	r.channel.NotifyClose(closeChan)
 
 	go func() {
-
-		defer func() {
-			if r := recover(); r != nil {
-				fmt.Println("Recovered in defer", r)
+		for {
+			sub, err := r.channel.Consume(
+				channelName, // queue
+				"",          // consumer
+				false,       // auto-ack
+				false,       // exclusive
+				false,       // no-local (deprecated, usually false)
+				false,       // no-wait
+				nil,         // arguments
+			)
+			if err != nil {
+				if err == amqp.ErrClosed {
+					r.logger.WithSrc().Errorln("Channel closed, attempting to reconnect...")
+					if reconnectErr := r.Reconnect(); reconnectErr != nil {
+						r.logger.WithSrc().Errorln("Failed to reconnect:", reconnectErr)
+						break
+					}
+					continue
+				}
+				r.logger.WithSrc().Errorln("Failed to start consuming:", err)
+				continue
 			}
-		}()
+			r.channel.NotifyClose(closeChan)
 
-		sub, err := r.channel.Consume(
-			channel, // queue
-			"",      // consumer
-			false,   // auto ack
-			false,   // exclusive
-			false,   // no local
-			false,   // no wait
-			nil,     // arguments
-		)
-		if err != nil {
-			r.logger.WithSrc().Errorln(err)
-			return
+			for {
+				select {
+				case d := <-sub:
+					msgData := make(map[string]interface{})
+					if err := json.Unmarshal(d.Body, &msgData); err != nil {
+						r.logger.WithSrc().Errorln("Error unmarshalling message:", err)
+						if nackErr := d.Nack(false, false); nackErr != nil {
+							r.logger.WithSrc().Errorln("Failed to Nack message:", nackErr)
+						}
+						continue
+					}
+
+					appMsg := pubsub.NewMessage(msgData)
+					appMsg.SetChannel(channelName)
+					appMsg.SetAckFunc(
+						func() error {
+							return d.Ack(false)
+						},
+					)
+					appMsg.SetNackFunc(
+						func() error {
+							return d.Nack(false, true)
+						},
+					)
+					msgChan <- appMsg
+				case <-ctx.Done():
+					return
+				case <-closeChan:
+					break
+				}
+			}
+
 		}
-
-		for d := range sub {
-			msgData := make(map[string]interface{})
-			l := make(chan bool)
-			_ = json.Unmarshal(d.Body, &msgData)
-			appMsg := pubsub.NewMessage(msgData)
-			appMsg.SetChannel(channel)
-			appMsg.SetAckFunc(func() error {
-				l <- true
-				return d.Ack(false)
-			})
-			appMsg.SetNackFunc(func() error {
-				l <- true
-				return d.Nack(false, true)
-			})
-
-			msgChan <- appMsg
-			<-l // wait for ack
-		}
-		r.logger.WithSrc().Infoln("Close channel")
 	}()
 
 	return msgChan, r.conn.Close
