@@ -11,7 +11,7 @@ func AllowCORS() gin.HandlerFunc {
 		allowedOrigin := "https://www.haretaworkshop.com"
 
 		if origin == allowedOrigin {
-			c.Writer.Header().Set("Access-Control-Allow-Origin", origin)
+			c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
 		}
 
 		c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
