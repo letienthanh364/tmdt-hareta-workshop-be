@@ -7,13 +7,7 @@ import (
 
 func AllowCORS() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		origin := c.GetHeader("Origin")
-		allowedOrigin := "https://www.haretaworkshop.com"
-
-		if origin == allowedOrigin {
-			c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
-		}
-
+		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
 		c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
 		c.Writer.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS, GET, PUT, DELETE")
 		c.Writer.Header().Set(
