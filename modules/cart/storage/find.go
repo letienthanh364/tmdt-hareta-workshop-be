@@ -22,6 +22,5 @@ func (s *sqlStore) FindDataWithCondition(ctx context.Context, condition map[stri
 		}
 		return nil, appCommon.ErrDB(err)
 	}
-	
 	return &data, nil
 }
