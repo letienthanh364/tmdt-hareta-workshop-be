@@ -3,9 +3,10 @@ package cartstorage
 import (
 	"context"
 	"fmt"
-	"gorm.io/gorm"
 	"hareta/appCommon"
 	cartmodel "hareta/modules/cart/model"
+
+	"gorm.io/gorm"
 )
 
 func (s *sqlStore) FindDataWithCondition(ctx context.Context, condition map[string]interface{}, moreInfo ...string) (*cartmodel.Cart, error) {
@@ -21,5 +22,6 @@ func (s *sqlStore) FindDataWithCondition(ctx context.Context, condition map[stri
 		}
 		return nil, appCommon.ErrDB(err)
 	}
+	
 	return &data, nil
 }
