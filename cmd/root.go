@@ -1,6 +1,12 @@
 package cmd
 
 import (
+	"hareta/appCommon"
+	"hareta/cmd/handlers"
+	"hareta/plugin/rabbitmq"
+	"hareta/subscriber"
+	"os"
+
 	"github.com/gin-gonic/gin"
 	goservice "github.com/leductoan3082004/go-sdk"
 	"github.com/leductoan3082004/go-sdk/plugin/aws"
@@ -9,11 +15,6 @@ import (
 	"github.com/leductoan3082004/go-sdk/plugin/storage/sdkredis"
 	jwtProvider "github.com/leductoan3082004/go-sdk/plugin/tokenprovider/jwt"
 	"github.com/spf13/cobra"
-	"hareta/appCommon"
-	"hareta/cmd/handlers"
-	"hareta/plugin/rabbitmq"
-	"hareta/subscriber"
-	"os"
 )
 
 func newService() goservice.Service {
@@ -22,7 +23,7 @@ func newService() goservice.Service {
 		goservice.WithVersion("1.0.0"),
 		goservice.WithInitRunnable(jwtProvider.NewJwtProvider("jwt", appCommon.PluginJwt)),
 		goservice.WithInitRunnable(mailer.NewMailEngine("mail", appCommon.PluginMailer)),
-		goservice.WithInitRunnable(sdkgorm.NewGormDB("gorm", appCommon.PluginGorm)),
+		goservice.WithInitRunnable(sdkgorm.NewGormDB("gorm", appCommon.PluginGorm, "postgres")),
 		goservice.WithInitRunnable(aws.New(appCommon.PluginAws)),
 		goservice.WithInitRunnable(sdkredis.NewRedisDB(appCommon.PluginRedis, appCommon.PluginRedis)),
 		goservice.WithInitRunnable(
