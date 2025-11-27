@@ -13,6 +13,12 @@ const (
 	StatusRejected
 )
 
+const (
+	PaymentStatusPending = iota
+	PaymentStatusPaid
+	PaymentStatusFailed
+)
+
 const EntityName = "Order"
 
 type Order struct {
@@ -23,6 +29,8 @@ type Order struct {
 	Phone              string          `json:"phone" gorm:"column:phone;type:varchar(30)"`
 	UserId             int64           `json:"-" gorm:"column:user_id"`
 	Total              int64           `json:"total" gorm:"column:total"`
+	StripeSessionId    string          `json:"-" gorm:"column:stripe_session_id;type:varchar(255)"`
+	PaymentStatus      int             `json:"payment_status" gorm:"column:payment_status;default:0"`
 	User               *usermodel.User `json:"-" gorm:"foreignKey:UserId;references:Id"`
 }
 

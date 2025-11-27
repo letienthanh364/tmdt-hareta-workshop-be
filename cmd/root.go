@@ -4,6 +4,7 @@ import (
 	"hareta/appCommon"
 	"hareta/cmd/handlers"
 	"hareta/plugin/rabbitmq"
+	"hareta/plugin/stripe"
 	"hareta/subscriber"
 	"os"
 
@@ -23,7 +24,7 @@ func newService() goservice.Service {
 		goservice.WithVersion("1.0.0"),
 		goservice.WithInitRunnable(jwtProvider.NewJwtProvider("jwt", appCommon.PluginJwt)),
 		goservice.WithInitRunnable(mailer.NewMailEngine("mail", appCommon.PluginMailer)),
-		goservice.WithInitRunnable(sdkgorm.NewGormDB("gorm", appCommon.PluginGorm, "postgres")),
+		goservice.WithInitRunnable(sdkgorm.NewGormDB("gorm", appCommon.PluginGorm)),
 		goservice.WithInitRunnable(aws.New(appCommon.PluginAws)),
 		goservice.WithInitRunnable(sdkredis.NewRedisDB(appCommon.PluginRedis, appCommon.PluginRedis)),
 		goservice.WithInitRunnable(
@@ -32,6 +33,7 @@ func newService() goservice.Service {
 				appCommon.TopicSendMailRecoveryPassword,
 			),
 		),
+		goservice.WithInitRunnable(stripe.NewStripePlugin(appCommon.PluginStripe)),
 	)
 	if err := service.Init(); err != nil {
 		panic(err)

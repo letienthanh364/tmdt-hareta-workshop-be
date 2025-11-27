@@ -28,6 +28,7 @@ const (
 	PluginRedis    = "redis"
 	PluginLocker   = "locker"
 	PluginRabbitMQ = "rabbitmq"
+	PluginStripe   = "stripe"
 )
 const (
 	LockOrder = "LOCK_ORDER_"

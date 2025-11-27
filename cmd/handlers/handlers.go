@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"net/http"
+
 	"github.com/gin-gonic/gin"
 	goservice "github.com/leductoan3082004/go-sdk"
 	"gorm.io/gorm"
@@ -18,10 +20,10 @@ import (
 	itemordergin "hareta/modules/item_order/transport/gin"
 	ordergin "hareta/modules/order/transport/gin"
 	passwordrecoverygin "hareta/modules/password_recovery/transport/gin"
+	paymentgin "hareta/modules/payment/transport/gin"
 	userstorage "hareta/modules/user/storage"
 	usergin "hareta/modules/user/transport/gin"
 	userlikeitemgin "hareta/modules/user_like_item/transport/gin"
-	"net/http"
 )
 
 func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
@@ -117,6 +119,14 @@ func MainRoute(r *gin.Engine, sc goservice.ServiceContext) {
 	}
 	r.POST("/order", ordergin.CreateWithoutLogin(sc))
 	r.GET("/order/:id", ordergin.FindWithoutLogin(sc))
+
+	payment := auth.Group("/payment")
+	{
+		payment.POST("/checkout", paymentgin.CreateCheckout(sc))
+	}
+
+	// Stripe webhook endpoint (no auth - uses Stripe signature verification).
+	r.POST("/stripe/webhook", paymentgin.HandleWebhook(sc))
 
 	itemOrder := auth.Group("/item-order")
 	{
