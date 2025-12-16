@@ -11,8 +11,8 @@ services:
     volumes:
       - ~/mysql:/bitnami/mysql/data
     environment:
-      - MYSQL_ROOT_PASSWORD=0E123W9h1234g46
-      - MYSQL_DATABASE=hareta
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-changeme-root-password}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:-hareta}
     networks:
       - my-net
 
@@ -29,7 +29,7 @@ services:
     ports:
       - 6379:6379
     environment:
-      - REDIS_PASSWORD=ngogiahan7203
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-changeme-redis-password}
     networks:
       - my-net
 
@@ -45,22 +45,22 @@ services:
           cpus: "0.1"
           memory: "80M"
     environment:
-      - AWS_API_KEY=AKIAYS2NUKWSNN3CC5OZ
-      - AWS_API_SECRET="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"
-      - AWS_BUCKET=hareta-asset
-      - AWS_DOMAIN=asset.haretaworkshop.com
-      - AWS_REGION=ap-southeast-1
-      - JWT_SECRET_KEY=thisisthebestsecretkeyeverproduceintheuniversefuckyou
-      - LETSENCRYPT_HOST=api.haretaworkshop.com
-      - MAIL_ADDRESS=smtp.gmail.com:587
-      - MAIL_HOST="smtp.gmail.com"
-      - MAIL_PASSWORD=uqmcilkcpuoucujz
-      - MAIL_PORT=587
-      - MAIL_USERNAME=noreply.hareta@gmail.com
-      - MYSQL_GORM_DB_URI=root:0E123W9h1234g46@tcp(mysql:3306)/hareta?charset=utf8mb4&parseTime=True&loc=Local
-      - RABBITMQ_URL=amqps://ibofudsk:TzUhYQOcU6PyzvSNyNhT3S0EMIEjSLMb@armadillo.rmq.cloudamqp.com/ibofudsk
-      - REDIS_GO_REDIS_URI=redis://:ngogiahan7203@redis:6379/0
-      - VIRTUAL_HOST=api.haretaworkshop.com
+      - AWS_API_KEY=${AWS_API_KEY:-aws-access-key}
+      - AWS_API_SECRET=${AWS_API_SECRET:-aws-secret-key}
+      - AWS_BUCKET=${AWS_BUCKET:-hareta-asset}
+      - AWS_DOMAIN=${AWS_DOMAIN:-asset.example.com}
+      - AWS_REGION=${AWS_REGION:-ap-southeast-1}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-replace-me}
+      - LETSENCRYPT_HOST=${LETSENCRYPT_HOST:-api.example.com}
+      - MAIL_ADDRESS=${MAIL_ADDRESS:-smtp.gmail.com:587}
+      - MAIL_HOST=${MAIL_HOST:-smtp.gmail.com}
+      - MAIL_PASSWORD=${MAIL_PASSWORD:-mail-password}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_USERNAME=${MAIL_USERNAME:-noreply@example.com}
+      - MYSQL_GORM_DB_URI=${MYSQL_GORM_DB_URI:-root:password@tcp(mysql:3306)/hareta?charset=utf8mb4&parseTime=True&loc=Local}
+      - RABBITMQ_URL=${RABBITMQ_URL:-amqp://guest:guest@rabbitmq:5672/}
+      - REDIS_GO_REDIS_URI=${REDIS_GO_REDIS_URI:-redis://:password@redis:6379/0}
+      - VIRTUAL_HOST=${VIRTUAL_HOST:-api.example.com}
     depends_on:
       - redis
       - mysql

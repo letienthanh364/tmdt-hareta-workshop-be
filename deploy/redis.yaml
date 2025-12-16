@@ -11,7 +11,7 @@ spec:
         image: bitnami/redis:latest
         env:
           - name: REDIS_PASSWORD
-            value: "ngogiahan7203"
+            value: "changeme-redis-password"
         ports:
           - containerPort: 6379
 ---

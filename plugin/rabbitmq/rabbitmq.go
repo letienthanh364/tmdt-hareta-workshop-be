@@ -42,7 +42,7 @@ func (r *rabbitMQ) Name() string {
 
 func (r *rabbitMQ) InitFlags() {
 	flag.StringVar(
-		&r.url, r.name+"-url", "amqps://zzxkuiqx:NsgCCzZk3zz3J_0gqvxkNAATnHrJxnQ5@armadillo.rmq.cloudamqp.com/zzxkuiqx",
+		&r.url, r.name+"-url", "amqps://user:password@rabbitmq.example.com/vhost",
 		"RabbitMQ URL",
 	)
 }

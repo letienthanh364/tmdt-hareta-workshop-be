@@ -16,6 +16,7 @@ hareta
 .env
 .env.local
 .env.*.local
+deploy/.env
 
 # IDE
 .idea/

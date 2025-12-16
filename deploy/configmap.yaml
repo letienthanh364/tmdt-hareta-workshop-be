@@ -1,20 +1,21 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: hareta-backend  # Change this to your desired ConfigMap name
+  name: hareta-backend
 data:
-  AWS_API_KEY: "AKIA3RAXFZZ4ESEBKTE5"
-  AWS_API_SECRET: "cXM8Le7LGPbNkqCjN3ksPNERc13IoBGUpMyOYYwH"
+  # Copy this file to configmap.local.yaml (ignored) and replace the placeholders.
+  AWS_API_KEY: "your-aws-access-key-id"
+  AWS_API_SECRET: "your-aws-secret-access-key"
   AWS_BUCKET: "hareta-bucket"
-  AWS_DOMAIN: "d2csq352pki9k7.cloudfront.net"
+  AWS_DOMAIN: "your-cloudfront-domain"
   AWS_REGION: "ap-southeast-1"
   GIN_MODE: "release"
-  JWT_SECRET_KEY: "giahanismylover"
+  JWT_SECRET_KEY: "replace-me"
   MAIL_ADDRESS: "smtp.gmail.com:587"
   MAIL_HOST: "smtp.gmail.com"
-  MAIL_PASSWORD: "pyvufdtbjociioiz"
+  MAIL_PASSWORD: "your-app-password"
   MAIL_PORT: "587"
-  MAIL_USERNAME: "leductoan3082004@gmail.com"
-  MYSQL_GORM_DB_URI: "root:0E123W9h1234g46>@tcp(127.0.0.1:3306)/hareta?charset=utf8mb4&parseTime=True&loc=Local"
-  RABBITMQ_URL: "amqps://piatbmdg:qoKp8pJxnWbCdF_yo2YwdmyLNIedlvJE@armadillo.rmq.cloudamqp.com/piatbmdg"
-  REDIS_GO_REDIS_URI: "redis://:ngogiahan7203@127.0.0.1:6379/0"
+  MAIL_USERNAME: "you@example.com"
+  MYSQL_GORM_DB_URI: "root:password@tcp(mysql:3306)/hareta?charset=utf8mb4&parseTime=True&loc=Local"
+  RABBITMQ_URL: "amqps://user:password@host/vhost"
+  REDIS_GO_REDIS_URI: "redis://:password@redis:6379/0"

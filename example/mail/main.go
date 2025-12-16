@@ -22,8 +22,8 @@ func parseTemplate(filepath string, data interface{}) (string, error) {
 
 func main() {
 	e := email.NewEmail()
-	e.From = "Toàn Lê <leductoan3082004@gmail.com>"
-	e.To = []string{"teddylethal@gmail.com"}
+	e.From = "Example Sender <noreply@example.com>"
+	e.To = []string{"user@example.com"}
 	e.Subject = "Your subject"
 	html, err := parseTemplate("example/mail/test.html", map[string]string{
 		"ahihi": "chothanh",
@@ -32,5 +32,8 @@ func main() {
 		panic(err)
 	}
 	e.HTML = []byte(html)
-	fmt.Println(e.Send("smtp.gmail.com:587", smtp.PlainAuth("", "leductoan3082004@gmail.com", "pyvufdtbjociioiz", "smtp.gmail.com")))
+	fmt.Println(e.Send(
+		"smtp.gmail.com:587",
+		smtp.PlainAuth("", "noreply@example.com", "app-specific-password", "smtp.gmail.com"),
+	))
 }
